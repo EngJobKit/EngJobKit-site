@@ -7,7 +7,7 @@ import { py } from "./python.js";
 import { allMessages, getKV } from "./store.js";
 import { copyText, esc, fmtFull, mount, topnav } from "./ui.js";
 
-const SOURCE = "https://github.com/JarLowrey/engJobKit/tree/master/jobs/job-search";
+const SOURCE = "https://github.com/EngJobKit/EngJobKit-site/tree/master/jobs/job-search";
 const values = Object.fromEntries(SKILLS.map((s) => [s.id, {}])); // what you typed, kept while the page is open
 const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 
