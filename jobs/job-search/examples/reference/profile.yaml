@@ -36,8 +36,8 @@ location:
 
 # Fields with a fixed set of answers hold a key, not the wording a form uses; the
 # skill picks the form option with the same meaning. The allowed keys are listed
-# below and in profile.schema.json in the job-search folder (the source of truth, and
-# what your editor validates against). Yes/no answers are true / false.
+# below. (The repo's profile.schema.json defines them too, for editors that can
+# validate against it.) Yes/no answers are true / false.
 work_authorization:
   # us_citizen | us_permanent_resident | work_visa | other
   citizenship: us_citizen
@@ -82,10 +82,9 @@ military:
   military_spouse: false
   national_guard_or_reserves: false
 
-# Standing answers to routine consent questions. true = you agree; see
-# profile.schema.json. Privacy policies, terms and attestations are still left
-# for you to accept. The example keeps these false so nothing is consented to
-# until you choose.
+# Standing answers to routine consent questions. true = you agree. Privacy
+# policies, terms and attestations are still left for you to accept. The example
+# keeps these false so nothing is consented to until you choose.
 consents:
   sms_contact: false
   ai_application_review: false

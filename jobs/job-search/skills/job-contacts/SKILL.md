@@ -5,7 +5,7 @@ description: Find people at a target company on LinkedIn (recruiters, talent par
 
 # Job contacts
 
-Finds `contacts.count` people (default 3) at a company whom the user could message about a specific role, and drafts a note for each. Settings come from the user's profile: the file `profile` names in `job-paths.json` (the job-apply skill saves it), otherwise `reference/profile.yaml`. Both are in the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it has `job-paths.json`, `profile.schema.json` or `reference/profile.yaml`, otherwise `~/job-search`.
+Finds `contacts.count` people (default 3) at a company whom the user could message about a specific role, and drafts a note for each. Settings come from the user's profile: the file `profile` names in `job-paths.json` (the job-apply skill saves it), otherwise `reference/profile.yaml`. Both are in the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it has `job-paths.json`, `profile.schema.json` or `reference/profile.yaml`, otherwise `~/job-search`. With no profile, ask the user in one message for their city, where they'd work, and any schools, past employers or groups to look for, and find 3 people.
 
 The user does the outreach. This skill doesn't send connection requests, messages or InMail, and doesn't follow, like or endorse anything. Each of those goes out under the user's name, so it's their call.
 
@@ -60,7 +60,7 @@ Keep the voice plain, specific and brief, with no flattery. Mention a shared con
 
 ## Output
 
-Write `contacts.md` in the application folder, or reply in chat if there's no folder (see `examples/applications/*/contacts.md`):
+Write `contacts.md` in the application folder, or reply in chat if there's no folder:
 
 ```markdown
 # Contacts: <Company> (<Role>)

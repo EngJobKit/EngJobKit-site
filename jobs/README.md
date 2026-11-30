@@ -11,13 +11,13 @@ Three tools for the job search, on one page of the site:
   something that isn't an application, and hand any application to an AI skill.
 - **Job finder** (`#/finder`): charts the recent LinkedIn and Indeed postings that the job-find
   skill read: postings per day by site, the companies posting most, advertised pay, and a table
-  that hands any posting to the job-apply prompt. You import the files the skill saves (or load
+  that hands any posting to the job-apply skill. You import the files the skill saves (or load
   the sample, `job-search/examples/postings.json`); the page never searches on its own.
-- **AI skills** (`#/skills`): five agent skills (SKILL.md) that find postings and do the busywork of applying. One
-  "Before you start" list covers the kit download, setup and the reference docs to collect; each
-  skill's card takes any details and builds the prompt to copy into your AI agent. The page asks
-  for nothing personal (the job-apply skill collects your profile when you run it) and never runs
-  a skill: your agent does, on your computer.
+- **AI skills** (`#/skills`): five agent skills that find postings and do the busywork of applying.
+  One "Before you start" list covers the agent and the reference docs to collect; each skill's card
+  takes any details, and its **Copy skill** button copies the whole skill, to paste into your AI
+  agent. Nothing is downloaded or installed. The page asks for nothing personal (the job-apply skill
+  collects your profile when you run it) and never runs a skill: your agent does, on your computer.
 
 It also has an **Open jobs** page (`#/open`, `web/open.js`): no listings yet, just the address
 employers write to to post a position (`CONTACT_EMAIL`, a placeholder for now).
@@ -51,13 +51,15 @@ the browser's IndexedDB (database `swe-prac-jobs`). Export and Import (on the Ge
 move them between browsers; the export holds the full text of your job emails, so keep it private.
 The script's files hold it too, and can be deleted once imported.
 
-**The downloads.** The AI skills page links two files the build makes: `job-search.zip` (the whole
-kit) and `career-record.md` (the one skill meant for a work computer).
+**The skill text.** The build writes `skills.json`: for each skill, its `SKILL.md` followed by
+every file it names, taken from the list in `build.py`. The Copy skill button puts your details in
+front of that text. An agent gets the text alone, so no skill may call a script or ask for a
+download (a test checks this), and each tells the agent to install nothing.
 
-**The AI agent.** A static page can't drive your agent or your browser, so it hands off a prompt.
-The skills that fill forms and search LinkedIn and Indeed need the agent connected to Chrome.
-The same goes for the Job finder: the job-find skill searches in your Chrome and saves what the
-results show, and the page does the rest when you import it. `tracker/postings.py`, run in the
+**The AI agent.** A static page can't drive your agent or your browser, so it hands off text to
+paste. The skills that fill forms and search LinkedIn and Indeed need the agent connected to
+Chrome. The same goes for the Job finder: the job-find skill searches in your Chrome and saves what
+the results show, and the page does the rest when you import it. `tracker/postings.py`, run in the
 same Pyodide, works out dates, pay and workplace, and merges the postings without duplicates.
 
 ## Layout
@@ -71,7 +73,7 @@ web/          the page: jobs.js (router), tracker.js, finder.js + finder-data.js
               any mail is imported; retake it when the graphs change)
 tracker/      job_tracker.py (the rules; also a command-line tool), gmail_message.py, postings.py
               (the Job finder's cleanup), tracker_api.py
-job-search/   the AI skills kit, zipped into the site as job-search.zip (see its README)
+job-search/   the AI skills' text and example files (see its README)
 tests/        Python tests; tests/js/ runs the built page's modules and the tracker in Pyodide in Node
 build.py      writes site/jobs/ (the root build.py calls it)
 ```
@@ -92,14 +94,14 @@ python jobs/tracker/job_tracker.py scan job-tracker-2026-11-26.json --since 2026
   interview services" setting, which each visitor fills in.
 - Personal job-search data never goes in the repo. The kit's `.gitignore` keeps out its
   `reference/`, `applications/`, `guides/` and `tracker.csv`, the root `.gitignore` keeps out
-  `emails*.json`, `applications*.json` and exports, and `build.py` zips the kit from a fixed list
-  of its parts, so a personal folder in it never reaches the site.
+  `emails*.json`, `applications*.json` and exports, and `build.py` takes only the kit files it
+  names, so a personal folder in it never reaches the site.
 
 ## Tests
 
 From the repo root, after `python build.py`:
 
 ```
-.venv\Scripts\python -m unittest discover -s jobs\tests   # the rules, the Gmail parsing, the build and the zip
-node --test "jobs/tests/js/*.test.mjs"                     # the tracker in Pyodide, the prompts, the export script
+.venv\Scripts\python -m unittest discover -s jobs\tests   # the rules, the parsing, the build and the skill text
+node --test "jobs/tests/js/*.test.mjs"                     # the Python in Pyodide, the copied text, the export script
 ```

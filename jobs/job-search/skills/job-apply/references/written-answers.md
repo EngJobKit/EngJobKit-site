@@ -7,12 +7,12 @@ Draft first-pass answers to application questions ("why this company", a project
 - **Questions:** exact wording plus any length limit (characters or words), from the form or the user.
 - **The job:** `job.md` in the application folder. If there's no folder, use the posting text or URL the user gave.
 - **Profile:** `reference_docs`, `resume`, `background` and `preferences`.
-- **Reference folder:** every file in it except the profile and the resume. Read `.md`, `.txt` and `.pdf` files directly. For `.docx`, run `python <this skill's directory>/scripts/docx_to_text.py "<file>"` (pass several files at once if you like), since no Word reader may be installed. If the folder holds many files, read the ones whose names fit the question first. This folder is the user's main store of stories and project write-ups.
+- **Reference folder:** every file in it except the profile and the resume. Read `.md`, `.txt`, `.pdf` and `.docx` files; if you have no way to read one, name it to the user and ask for a PDF or text copy. If the folder holds many files, read the ones whose names fit the question first. This folder is the user's main store of stories and project write-ups.
 - **Resume:** the Google Doc at `resume.google_doc_url` if set, otherwise the PDF at `resume.path`.
 - **Reference docs:** each `reference_docs[].url`. For a Google Doc, the file ID is the part of the URL between `/d/` and the next `/`. Read it through your Google Drive access, which also covers PDFs and Word files in Drive. If a doc won't load (no Drive access, permissions, deleted, wrong link), name it to the user and carry on with what you have.
 - **Past answers:** earlier `applications/*/answers.md` files. Skim them for similar questions. Reusing good material keeps the user's stories consistent across applications, but tailor each answer to this company rather than copying.
 
-Read the reference material once per session and reuse it for later questions. `examples/reference/` shows the kinds of files that work well there (a brag doc, behavioral stories, a project write-up); those are fake, so never draw facts from `examples/`.
+Read the reference material once per session and reuse it for later questions. The kinds of files that work well there are a brag doc, behavioral stories and project write-ups.
 
 ## Write
 
@@ -30,7 +30,7 @@ Hiring managers for experienced roles read a lot of these. The ones that stand o
 
 ## Output
 
-Write or add to `answers.md` in the application folder (see `examples/applications/*/answers.md`):
+Write or add to `answers.md` in the application folder:
 
 ```markdown
 # Answers: <Company>, <Role>

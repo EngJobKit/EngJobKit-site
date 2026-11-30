@@ -19,16 +19,31 @@ The **job-search folder** holds what this skill writes: `$JOB_SEARCH_DIR` if set
 | Profile (personal data, EEO answers, location rules, target roles, resume path, reference docs) | the file the user names (default `reference/profile.yaml`) |
 | Resume, career record, stories and project write-ups | the reference folder the user names (default `reference/`) |
 | One folder per application | `applications/<YYYY-MM-DD>-<company>-<role>/` (lowercase, hyphens, under ~60 characters) |
-| Tracker (CSV, opens in Excel) | `tracker.csv`, managed by this skill's `scripts/tracker.py` |
+| Tracker (CSV, opens in Excel) | `tracker.csv` (see The tracker, below) |
 | Questions to ask when there's no profile | this skill's `references/profile-questions.md` |
 | How to draft written answers and cover letters | this skill's `references/written-answers.md` |
 | Site-specific tips (Greenhouse, Lever, Ashby, Workday, LinkedIn, ...) | this skill's `references/ats-notes.md` |
 | Finding people to contact | the `job-contacts` skill |
-| What each file looks like, with fake data | `examples/` |
+| What a profile looks like, with fake data | `examples/reference/profile.yaml` |
 
-Write personal data only to the reference folder, the profile, `job-paths.json`, the application folders and the tracker, never into the skills or `examples/`.
+Write personal data only to the reference folder, the profile, `job-paths.json`, the application folders and the tracker.
 
-Run the tracker by its absolute path so it works from either shell: `python <this skill's directory>/scripts/tracker.py <find|add|update|list> ...` (add `--help` for options). It finds the job-search folder the same way.
+## The tracker
+
+`tracker.csv` in the job-search folder holds one row per application, under this header:
+
+```
+id,date_added,company,role,location,url,ats,status,date_updated,folder,notes
+```
+
+Edit the file directly, and carefully, since it's the user's record of what they've applied to:
+
+- If it's missing, create it with that header. Keep it UTF-8, and leave other rows and the column order as they are.
+- Quote any field that holds a comma, a quote or a line break, and double the quotes inside it.
+- **Looking up a link:** the same job turns up under different links, so compare them with these differences ignored: `http` or `https`, `www.`, letter case, a trailing `/`, a trailing `/apply` or `/application`, and tracking parameters (`utm_*`, `gh_src`, `source`, `src`, `ref`, `referrer`, `lever-source`, `lever-origin`, `trk`, `trackingid`, `refid`). `boards.greenhouse.io` and `job-boards.greenhouse.io` are the same site. Check every row before adding one.
+- **Adding a row:** only for a link that isn't there; otherwise update its row. `id` is one more than the highest `id`; `date_added` and `date_updated` are today (YYYY-MM-DD).
+- **Updating a row:** change only the fields that changed, and set `date_updated`. Add a note to the end of `notes` as `YYYY-MM-DD: text`, separated from earlier ones by ` | `. Never drop earlier notes.
+- Read the file back after writing, and check that the row count and the changed row are right. If it can't be written, it's probably open in Excel: ask the user to close it.
 
 ## Start of a run
 
@@ -61,7 +76,7 @@ Work through links one at a time, since they share one browser.
 
 ### 1. Read the posting and check fit
 
-- Check the tracker first: `tracker.py find --url "<link>"`. If it's already submitted or ready for review, tell the user and skip it unless they say otherwise.
+- Check the tracker first: look the link up as The tracker describes. If it's already submitted or ready for review, tell the user and skip it unless they say otherwise.
 - Open the link and read the page text. Pull out company, job title, team, location(s), workplace type (onsite / hybrid / remote), pay range if listed, and the full description.
 - Location fit, against `location.acceptable_locations`: a posting is fine if any of its locations matches one of the user's options. If none do (say, hybrid in a city the user didn't list, or remote only in another country), don't fill anything: tell the user why, log it with status `skipped-location`, and move on. If it's unclear ("Multiple locations", "Remote – Americas"), continue and raise it in the summary.
 - If the role is clearly below the level in `preferences.target_roles` (for example intern, new grad or junior when the user wants senior roles), mention it before filling.
@@ -126,7 +141,7 @@ Use the `job-contacts` skill for the company and role; it writes `contacts.md`. 
 
 ### 7. Log it
 
-`tracker.py add --company "..." --role "..." --url "..." --location "..." --ats "..." --folder "<folder path>" --status ready-for-review --note "<anything notable>"`
+Add the application's row to the tracker (or update the one it has): company, role, link, location, ATS, the folder's path, status `ready-for-review`, and a note of anything notable.
 
 ## Summary for the user
 
@@ -144,4 +159,4 @@ When the user only wants answers or a cover letter (they pasted questions, or th
 
 ## Tracker updates
 
-When the user reports progress ("I submitted the Northwind one", "Contoso rejected me", "got a recruiter screen at Fabrikam"), find the row with `tracker.py find --company ...` and run `tracker.py update <id> --status <status> --note "..."`. For "what have I applied to?" run `tracker.py list`. Statuses: `ready-for-review`, `submitted`, `skipped-location`, `skipped`, `interviewing`, `rejected`, `offer`, `withdrawn`.
+When the user reports progress ("I submitted the Northwind one", "Contoso rejected me", "got a recruiter screen at Fabrikam"), find the row by company and update its status and notes. If more than one row fits, ask which. For "what have I applied to?" list the rows and how many have each status. Statuses: `ready-for-review`, `submitted`, `skipped-location`, `skipped`, `interviewing`, `rejected`, `offer`, `withdrawn`.

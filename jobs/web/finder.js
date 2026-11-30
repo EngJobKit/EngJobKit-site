@@ -1,6 +1,6 @@
 // Job finder: the postings the Find open positions skill read, imported into this browser and
 // charted: postings per day by source, the companies posting most, advertised pay, and a table
-// that hands any posting to the job-apply prompt. The skill does the searching; this page cleans
+// that hands any posting to the job-apply skill. The skill does the searching; this page cleans
 // what it saved, merges it with earlier imports and charts it.
 
 import {
@@ -299,7 +299,7 @@ function table(shown, tracked) {
   const rows = shown.map((p) => {
     const link = p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title);
     const also = p.also_on.length ? ` <span class="dim">+ ${p.also_on.map((x) => SOURCES[x.split(":")[0]]).join(", ")}</span>` : "";
-    const apply = p.url ? `<a class="button-like small" href="#/skills/job-apply?${new URLSearchParams({ links: p.url })}">Apply prompt</a>` : "";
+    const apply = p.url ? `<a class="button-like small" href="#/skills/job-apply?${new URLSearchParams({ links: p.url })}">Apply skill</a>` : "";
     return `<tr>
       <td class="t-role">${link}${p.easy_apply ? ' <span class="tag">Easy apply</span>' : ""}</td>
       <td>${esc(p.company)}${tracked.has(normCompany(p.company)) ? ' <span class="tag on">In tracker</span>' : ""}</td>

@@ -1,41 +1,46 @@
-// The AI skills page: one "Before you start" list with the kit to download, then a card per skill
-// with the details to fill in and the prompt to copy into your AI agent. The page never runs a
-// skill: the agent does, on your computer, with your own browser.
+// The AI skills page: a short "Before you start" list, then a card per skill with the details to
+// fill in and a button that copies the whole skill, to paste into your AI agent. The page never
+// runs a skill: the agent does, on your computer, with your own browser.
 
-import { SKILLS, skill } from "./prompts.js";
+import { SKILLS, compose, skill } from "./prompts.js";
 import { py } from "./python.js";
 import { allMessages, getKV } from "./store.js";
-import { bindCopy, copyBlock, esc, fmtFull, mount, topnav } from "./ui.js";
+import { copyText, esc, fmtFull, mount, topnav } from "./ui.js";
 
 const SOURCE = "https://github.com/JarLowrey/engJobKit/tree/master/jobs/job-search";
 const values = Object.fromEntries(SKILLS.map((s) => [s.id, {}])); // what you typed, kept while the page is open
 const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 
-const INSTALL_WIN = `Expand-Archive "$HOME\\Downloads\\job-search.zip" "$HOME"
-cd "$HOME\\job-search"`;
-const INSTALL_UNIX = `unzip ~/Downloads/job-search.zip -d ~
-cd ~/job-search`;
+// Each skill's instructions, from the build. Loaded with the page, so that a click can copy at once.
+let instructions = null;
+async function loadInstructions() {
+  if (instructions) return instructions;
+  try {
+    const res = await fetch("skills.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    instructions = await res.json();
+  } catch (err) {
+    console.error(err);
+    return {}; // the cards say so, and the next visit tries again
+  }
+  return instructions;
+}
 
 function beforeSection() {
   return `<section class="panel">
     <h2>Before you start</h2>
     <ol class="setup-steps">
-      <li><strong>Download the kit</strong>, with all the skills.
-        <div class="actions kit-download"><a class="button-like primary" href="job-search.zip" download>Download job-search.zip</a></div></li>
-      <li><strong>Unzip it and start your AI agent there.</strong> Any agent that runs skills (SKILL.md) works.
-        <div class="two-col">
-          <div><div class="sub-label">Windows (PowerShell)</div>${copyBlock(INSTALL_WIN)}</div>
-          <div><div class="sub-label">macOS or Linux</div>${copyBlock(INSTALL_UNIX)}</div>
-        </div></li>
-      <li><strong>Put your resume and docs in a reference folder</strong>, such as the kit's <code>reference/</code>.
-        The skills use only facts from there:
+      <li><strong>Use an AI agent that can read and write files on your computer.</strong> Copy a skill below and
+        paste it into the agent. Paste it again in each new session.</li>
+      <li><strong>Put your resume and docs in a reference folder</strong>, such as <code>job-search/reference/</code>
+        in your home folder. The skills use only facts from there:
         <ul class="doc-list">
           <li><strong>Career record</strong>: projects, timeline and awards. <em>Record your career</em> below writes it.</li>
           <li><strong>Brag doc</strong>: your wins, with numbers.</li>
           <li><strong>Behavioral stories</strong>: situation, action, result.</li>
           <li><strong>Project write-ups</strong>: the problem, your part, the outcome.</li>
         </ul>
-        Markdown, PDF, .txt or .docx; see <code>examples/reference/</code>.</li>
+        Markdown, PDF, .txt or .docx; see the ${link(`${SOURCE}/examples/reference`, "examples")}.</li>
       <li><strong>For skills that use Chrome</strong>, connect your agent to Chrome and sign in to LinkedIn and the
         job sites there.</li>
     </ol>
@@ -65,28 +70,17 @@ function field(s, f, apps) {
   return `<label class="field" for="${id}"><span>${esc(f.label)}</span>${input}</label>`;
 }
 
-function promptArea(s) {
-  const v = values[s.id];
-  const text = s.prompt(v);
-  const batch = s.batch?.(v) || "";
-  const missingText = { "job-contacts": "Add the company.", "interview-prep": "Pick an application or add the company." }[s.id];
-  return `<div class="sub-label">Prompt</div>
-    ${text ? copyBlock(text, "prompt") : `<div class="empty-prompt">${esc(missingText)}</div>`}
-    ${v.contextNote ? `<p class="dim small">${esc(v.contextNote)}</p>` : ""}
-    ${s.after ? `<p class="dim small">${s.after}</p>` : ""}
-    ${batch ? `<div class="sub-label">Or run them as a batch, from the job-search folder</div>
-      ${copyBlock(batch)}
-      <p class="dim small">Each step runs as its own agent. First run <code>/job-apply</code> once, so it knows where your profile is, and set <code>JOB_SEARCH_AGENT</code> (see the kit's README). Re-running skips finished steps.</p>` : ""}`;
-}
-
 function card(s, apps) {
   return `<article class="skill-card" id="skill-${s.id}" data-skill="${s.id}">
-    <header><h2>${esc(s.title)}</h2>${s.browser ? '<span class="chip">Uses Chrome</span>' : ""}<code class="skill-name">/${s.id}</code></header>
+    <header><h2>${esc(s.title)}</h2>${s.browser ? '<span class="chip">Uses Chrome</span>' : ""}</header>
     <p>${esc(s.does)}</p>
-    ${s.download ? `<p>That computer needs only this file, not the kit: <a href="${s.download}" download>${s.download}</a>.
-      Save it as <code>${s.id}/SKILL.md</code> in your agent's skills folder, or attach it and ask the agent to follow it.</p>` : ""}
     ${s.fields.length ? `<div class="fields">${s.fields.map((f) => field(s, f, apps)).join("")}</div>` : ""}
-    <div class="prompt-area">${promptArea(s)}</div>
+    <div class="copy-area">
+      <div class="actions"><button class="primary" data-copy-skill>Copy skill</button><span class="dim small" data-missing></span></div>
+      <p class="dim small" data-note></p>
+      <details class="skill-text"><summary>See what gets copied</summary><pre></pre></details>
+      ${s.after ? `<p class="dim small">${s.after}</p>` : ""}
+    </div>
   </article>`;
 }
 
@@ -104,7 +98,7 @@ async function pickApp(key, apps) {
   const same = apps.filter((x) => x.company === a.company);
   try {
     v.context = await py("prep_context", { applications: same, messages: await allMessages() });
-    v.contextNote = "Adds your latest emails from this company, without addresses. Check it before you paste it.";
+    v.contextNote = "Adds your latest emails from this company, without addresses. Check them under “See what gets copied” before you paste.";
   } catch (err) {
     v.context = "";
     v.contextNote = `Couldn't read the emails: ${err.message}`;
@@ -115,6 +109,7 @@ async function pickApp(key, apps) {
 // links (job-apply), and app (an application's key, which interview-prep reads the emails for).
 export async function renderSkills(focus, params = new URLSearchParams()) {
   const apps = (await getKV("apps", [])) ?? [];
+  const texts = await loadInstructions();
   const target = skill(focus);
   if (target) {
     for (const f of ["company", "role", "links"]) {
@@ -125,7 +120,7 @@ export async function renderSkills(focus, params = new URLSearchParams()) {
   }
   const root = mount(`${topnav("skills")}<main class="page jobs">
     <h1>AI skills</h1>
-    <p class="lead">Skills your AI agent runs on your computer. Copy a prompt into it; nothing is submitted or sent for you.</p>
+    <p class="lead">Instructions your AI agent follows on your computer. Copy one and paste it in; nothing is submitted or sent for you.</p>
     ${beforeSection()}
     <div class="skill-list">${SKILLS.map((s) => card(s, apps)).join("")}</div>
     <section class="panel">
@@ -140,10 +135,29 @@ export async function renderSkills(focus, params = new URLSearchParams()) {
       <p class="dim small">Your files stay on your computer. Source: ${link(SOURCE, "jobs/job-search")}.</p>
     </section>
   </main>`);
-  bindCopy(root);
 
-  // Skill cards
-  const refresh = (s) => { root.querySelector(`[data-skill="${s.id}"] .prompt-area`).innerHTML = promptArea(s); };
+  // Bring one card's button and preview up to date with what's typed in it.
+  const refresh = (s) => {
+    const area = root.querySelector(`[data-skill="${s.id}"] .copy-area`);
+    const v = values[s.id];
+    const text = compose(s, v, texts[s.id]);
+    area.querySelector("[data-copy-skill]").disabled = !text;
+    area.querySelector("[data-missing]").textContent = texts[s.id]
+      ? s.missing?.(v) || "" : "Couldn't load the skill. Reload the page.";
+    const note = area.querySelector("[data-note]");
+    note.textContent = v.contextNote || "";
+    note.hidden = !v.contextNote;
+    area.querySelector("details").hidden = !text;
+    area.querySelector("pre").textContent = text;
+  };
+  SKILLS.forEach(refresh);
+
+  root.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-copy-skill]");
+    if (!button) return;
+    const pre = button.closest(".copy-area").querySelector("pre");
+    copyText(pre.textContent, button, pre);
+  });
   root.querySelector(".skill-list").addEventListener("input", (e) => {
     const el = e.target.closest("[data-field]");
     const s = skill(el?.closest("[data-skill]")?.dataset.skill);

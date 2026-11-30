@@ -1,5 +1,6 @@
-"""The site build: the landing page, both sections side by side, and a skills zip that can never
-carry anyone's own job-search data. Also that the kit's skills agree with each other."""
+"""The site build: the landing page, both sections side by side, and the skill text the AI skills
+page copies, which can never carry anyone's own job-search data. Also that each skill's text holds
+everything it names, with no program to run or download."""
 
 from __future__ import annotations
 
@@ -10,7 +11,6 @@ import shutil
 import sys
 import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -41,9 +41,9 @@ class SiteBuild(unittest.TestCase):
 
     def test_layout(self):
         for rel in ("index.html", ".nojekyll", "practice/index.html", "practice/data.json", "jobs/index.html",
-                    "jobs/jobs.js", "jobs/tracker-worker.js", "jobs/job-search.zip",
+                    "jobs/jobs.js", "jobs/tracker-worker.js", "jobs/skills.json",
                     "jobs/py/job_tracker.py", "jobs/py/gmail_message.py", "jobs/py/postings.py", "jobs/py/tracker_api.py",
-                    "jobs/finder.js", "jobs/finder-data.js", "jobs/sample-postings.json", "jobs/career-record.md",
+                    "jobs/finder.js", "jobs/finder-data.js", "jobs/sample-postings.json",
                     "jobs/mail-import.js", "jobs/apps-script/Code.gs", "jobs/apps-script/appsscript.json"):
             self.assertTrue((self.out / rel).is_file(), rel)
 
@@ -70,40 +70,62 @@ class SiteBuild(unittest.TestCase):
     def test_the_job_finder_sample_is_the_kits_example(self):
         self.assertEqual((self.out / "jobs" / "sample-postings.json").read_bytes(), jobs_build.SAMPLE_POSTINGS.read_bytes())
 
-    def test_zip_holds_the_kit_under_one_folder(self):
-        names = zipfile.ZipFile(self.out / "jobs" / "job-search.zip").namelist()
-        self.assertTrue(all(n.startswith("job-search/") for n in names))
-        skills = {n.split("/")[2] for n in names if n.startswith("job-search/skills/")}
-        self.assertEqual(skills, {"career-record", "job-find", "job-apply", "job-contacts", "interview-prep"})
-        for skill in skills:
-            self.assertIn(f"job-search/skills/{skill}/SKILL.md", names)
-        for rel in ("README.md", "profile.schema.json", ".gitignore", "examples/reference/profile.yaml"):
-            self.assertIn(f"job-search/{rel}", names)
+    def test_nothing_is_offered_for_download(self):
+        jobs = self.out / "jobs"
+        self.assertEqual([p.name for p in jobs.rglob("*") if p.suffix in (".zip", ".md")], [])
 
 
-class KitZip(unittest.TestCase):
-    """Someone's own data in the kit folder (it's where the skills keep it) stays out of the zip."""
+class SkillText(unittest.TestCase):
+    """What each Copy skill button copies: it has to work with nothing else from this repo."""
 
-    def test_personal_files_are_left_out(self):
+    @classmethod
+    def setUpClass(cls):
+        cls.texts = {skill: jobs_build.skill_text(skill) for skill in jobs_build.SKILLS}
+
+    def test_every_skill_in_the_kit_can_be_copied(self):
+        folders = {p.name for p in (jobs_build.KIT / "skills").iterdir() if p.is_dir()}
+        self.assertEqual(folders, set(jobs_build.SKILLS))
+
+    def test_a_skill_carries_every_document_in_its_folder(self):
+        for skill, files in jobs_build.SKILLS.items():
+            folder = jobs_build.KIT / "skills" / skill
+            docs = {p.relative_to(jobs_build.KIT).as_posix() for p in folder.rglob("*.md") if p.name != "SKILL.md"}
+            self.assertLessEqual(docs, set(files.values()), skill)
+
+    def test_the_text_is_the_files_without_their_settings_block(self):
+        for skill, text in self.texts.items():
+            self.assertTrue(text.startswith("# "), skill)
+            self.assertNotIn("\ndescription: ", text, skill)
+            for name in jobs_build.SKILLS[skill]:
+                self.assertIn(f"\n===== {name} =====\n", text, skill)
+
+    def test_every_file_a_skill_names_is_in_its_text(self):
+        for skill, text in self.texts.items():
+            named = set(re.findall(r"(?:references|examples)/[\w./-]*\.\w+|[\w-]+(?:briefs|outline)\.md", text))
+            self.assertLessEqual(named, set(jobs_build.SKILLS[skill]), skill)
+
+    def test_a_skill_that_hands_on_to_another_includes_it(self):
+        self.assertIn("job-contacts skill", jobs_build.SKILLS["job-apply"])
+        self.assertIn("\n# Job contacts\n", self.texts["job-apply"])
+
+    def test_no_skill_needs_a_program(self):
+        """An agent gets the text alone: nothing may send it to a script, or to fetch one."""
+        program = re.compile(r"scripts/|\w\.py\b|\bpython\b|pip install|\.zip\b", re.IGNORECASE)
+        for skill, text in self.texts.items():
+            self.assertIsNone(program.search(text), skill)
+
+    def test_only_the_named_files_reach_the_site(self):
+        """Someone's own data in the kit folder (it's where the skills keep it) stays out."""
         with tempfile.TemporaryDirectory() as d:
             kit = Path(d) / "job-search"
             shutil.copytree(jobs_build.KIT, kit, ignore=shutil.ignore_patterns("__pycache__"))
-            for rel in ("reference/profile.yaml", "reference/resume.pdf", "applications/x/job.md", "tracker.csv", "postings.json", "job-paths.json",
-                        "guides/northwind-interview-guide.md", ".env", "skills/settings.local.json",
-                        "skills/job-apply/scripts/__pycache__/tracker.cpython-312.pyc", "emails.json"):
+            for rel in ("reference/profile.yaml", "reference/resume.md", "applications/x/job.md", "tracker.csv",
+                        "job-paths.json", "guides/northwind-interview-guide.md", "skills/job-apply/notes.md"):
                 (kit / rel).parent.mkdir(parents=True, exist_ok=True)
-                (kit / rel).write_text("private", encoding="utf-8")
+                (kit / rel).write_text("PRIVATE-DATA", encoding="utf-8")
             with mock.patch.object(jobs_build, "KIT", kit):
-                jobs_build.write_kit(Path(d) / "kit.zip")
-            names = zipfile.ZipFile(Path(d) / "kit.zip").namelist()
-            leaked = [n for n in names if n.endswith(("profile.yaml", "resume.pdf", "job.md", "tracker.csv", ".md", ".env",
-                                                         ".json", ".pyc"))
-                      and not n.startswith(("job-search/examples/", "job-search/skills/"))
-                      and n not in ("job-search/README.md", "job-search/profile.schema.json",
-                                    "job-search/.vscode/settings.json")]
-            self.assertEqual(leaked, [])
-            self.assertNotIn("job-search/skills/settings.local.json", names)
-            self.assertFalse(any("__pycache__" in n for n in names))
+                jobs_build.write_skills(Path(d) / "skills.json")
+            self.assertNotIn("PRIVATE-DATA", (Path(d) / "skills.json").read_text(encoding="utf-8"))
 
 
 class Skills(unittest.TestCase):
@@ -122,14 +144,10 @@ class Skills(unittest.TestCase):
                     if value:
                         self.assertIn(value, asked, f"{section}.{key}: {value}")
 
-    def test_files_the_skills_point_to_exist(self):
-        skills = jobs_build.KIT / "skills"
-        for skill in (p for p in skills.iterdir() if p.is_dir()):
-            for doc in skill.rglob("*.md"):
-                for rel in re.findall(r"(?:references|scripts)/[\w.-]+\.(?:md|py)", doc.read_text(encoding="utf-8")):
-                    # "skills/<name>/..." names another skill's file; otherwise it's this skill's own
-                    self.assertTrue((skill / rel).is_file() or any((s / rel).is_file() for s in skills.iterdir()),
-                                    f"{doc.relative_to(skills)}: {rel}")
+    def test_the_tracker_header_is_the_sample_trackers(self):
+        """job-apply writes tracker.csv by hand, so the header it is told must be the real one."""
+        header = (jobs_build.KIT / "examples" / "tracker.csv").read_text(encoding="utf-8-sig").splitlines()[0]
+        self.assertIn(f"\n{header}\n", self.skill_text("job-apply", "SKILL.md"))
 
     def test_the_search_job_find_saves_is_one_the_page_reads(self):
         sys.path.insert(0, str(jobs_build.TRACKER))
@@ -142,7 +160,7 @@ class Skills(unittest.TestCase):
         self.assertEqual(data["postings"][0]["salary_min"], 150000)
 
     def test_career_record_stands_alone(self):
-        """It is copied to a work computer by itself, so it can't lean on the rest of the kit."""
+        """It is used on a work computer by itself, so it can't lean on the rest of the kit."""
         self.assertEqual([p.name for p in (jobs_build.KIT / "skills" / "career-record").iterdir()], ["SKILL.md"])
         text = self.skill_text("career-record", "SKILL.md")
         for other in ("job-apply", "scripts/", "references/", "profile.yaml", "examples/"):

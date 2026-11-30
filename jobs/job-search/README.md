@@ -1,12 +1,12 @@
 # job-search
 
-Five AI agent skills (SKILL.md) that do the busywork of finding and applying for software engineering jobs, plus the folder layout they read and write. They're part of the Eng Job Kit site: its **Jobs > AI skills** page explains each skill and builds the prompt to paste into your AI agent. This folder is what that page's `job-search.zip` holds.
+Five AI agent skills (SKILL.md) that do the busywork of finding and applying for software engineering jobs, plus the folder layout they read and write. They're part of the Eng Job Kit site: its **Jobs > AI skills** page explains each skill, and its **Copy skill** button copies the skill's whole text from this folder, to paste into your AI agent. There is nothing to download or install.
 
 - **career-record**: writes a reference folder with a record of your career (major projects worked on or led, an overview of each, a brief timeline, awards), leaving confidential detail out. It's one short file, made to run on your work computer.
 - **job-find**: searches LinkedIn and Indeed in your browser for jobs posted in the last day (or 3, 7 or 14) that match your target roles and locations, reading only the results pages, and saves what it read to a file in `postings-raw/`. Import that file on the site's **Jobs > Job finder** page, which cleans and merges the postings and charts them by day, company, workplace and pay. **It never applies or saves a job.**
 - **job-apply**: asks where your reference folder and profile are (with no profile yet, it asks you the questions and writes it) and which job links to apply to. For each, it reads the posting, checks the location against yours, fills the application in Chrome (contact details, work authorization, self-ID, resume upload), drafts written answers and cover letters from your own docs, finds people to contact, logs it in a tracker, and **stops before Submit** so you can review. It only uses facts you've written down and leaves `[ADD: ...]` placeholders for anything it doesn't know.
 - **job-contacts**: finds a recruiter, an engineer and the likely hiring manager on LinkedIn and drafts a connection note and follow-up for each. **It never sends anything.**
-- **interview-prep**: researches how a company interviews (the loop, behavioral, coding and system design rounds) with four research agents, and writes a sourced study guide that maps likely behavioral questions onto your stories and links the Eng Job Kit study pages. On the Skills page, pick an application from your tracker to add what your emails say about the loop.
+- **interview-prep**: researches how a company interviews (the loop, behavioral, coding and system design rounds) with four research agents, and writes a sourced study guide that maps likely behavioral questions onto your stories and links the Eng Job Kit study pages. On the AI skills page, pick an application from your tracker to add what your emails say about the loop.
 
 Finding postings, filling forms and searching LinkedIn need your agent connected to Chrome, signed in to your accounts. Reading reference docs from Google Drive needs Google Drive access for your agent. interview-prep writes its guide as a doc when your agent has a docs connector, and as a markdown file in `guides/` otherwise.
 
@@ -30,13 +30,15 @@ guides/                interview study guides written as files │
 postings-raw/          one file per job-find run               ┘
 ```
 
+The layout of your own files is the same in whatever folder you start your agent in; by default it's `job-search/` in your home folder.
+
 Everything personal lives in the gitignored paths. The skills and `examples/` contain no real names, contact details or employer material, so the repo is safe to push. Check `git status` before committing anyway. A reference folder or profile you keep somewhere else isn't covered by this folder's `.gitignore`.
 
 ## Setup
 
 1. Make a reference folder: your resume PDF, plus material for written answers, such as a career record, a brag doc (your wins, with numbers), behavioral stories (situation, the actions you took, result, lesson) and high-level project write-ups. Markdown, PDF, .txt and .docx all work. See `examples/reference/` for the shape. `reference/` in this folder is the default.
-2. Start your AI agent in this folder and point it at `skills/`, or copy those folders to where your agent looks for skills.
-3. Run `/job-apply`. It asks for three things: the reference folder, the profile file and the job links. If there's no profile yet, it asks you the questions (contact details, acceptable locations, work authorization, voluntary self-ID, where `decline` is always fine, target roles and resume) and writes `profile.yaml`. It saves both locations in `job-paths.json`, so next time you only confirm them and the other skills use the same ones.
+2. On the site's AI skills page, press **Copy skill** on **Fill in applications** and paste it into your AI agent. (If you cloned this repo, you can install the folders in `skills/` as agent skills instead: see below.)
+3. It asks for three things: the reference folder, the profile file and the job links. If there's no profile yet, it asks you the questions (contact details, acceptable locations, work authorization, voluntary self-ID, where `decline` is always fine, target roles and resume) and writes `profile.yaml`. It saves both locations in `job-paths.json`, so next time you only confirm them and the other skills use the same ones.
 
 To write the profile by hand instead, copy the template and replace every value:
 
@@ -48,11 +50,11 @@ Fixed-answer fields take a key such as `us_citizen` or `not_a_protected_veteran`
 
 ### Building the reference folder on a work computer
 
-`skills/career-record/SKILL.md` stands alone (the Skills page offers it as a separate download), so copy only that file to the work computer, not the kit. Save it as `career-record/SKILL.md` in your agent's skills folder, or attach it and ask the agent to follow it. It writes `reference/career-record.md` and shows you the draft before saving. It's told to leave out internal names, customers, non-public figures, unreleased work and security detail, but it can't guarantee that: use it only with an AI tool your employer allows, read the file yourself, and follow company policy before it leaves that computer.
+The career-record skill stands alone: on the work computer, open the AI skills page, copy **Record your career** and paste it into your agent there. It writes `reference/career-record.md` and shows you the draft before saving. It's told to leave out internal names, customers, non-public figures, unreleased work and security detail, but it can't guarantee that: use it only with an AI tool your employer allows, read the file yourself, and follow company policy before it leaves that computer.
 
-### Using the skills from any folder
+### Installing the skills from a clone
 
-To use the skills from any folder, link them into your agent's personal skills folder and keep this folder at `~/job-search` (or set `JOB_SEARCH_DIR` to wherever it is). Set the first line to your agent's personal skills folder:
+Pasting needs none of this. If you've cloned the repo and would rather your agent keep the skills installed, link them into your agent's personal skills folder and keep this folder at `~/job-search` (or set `JOB_SEARCH_DIR` to wherever it is). Set the first line to your agent's personal skills folder:
 
 ```powershell
 # Windows (junctions need no admin rights)
@@ -70,19 +72,21 @@ for s in career-record job-find job-apply job-contacts interview-prep; do ln -s 
 
 ## Use
 
+After pasting a skill, or with it installed, just say what you want:
+
 - `/job-find` or "Find backend jobs posted this week in Denver": job-find searches both sites and saves a file to import on Job finder.
 - `/job-apply`, or "Apply to these: \<link\> \<link\>": job-apply confirms your reference folder and profile, then fills each link's application and leaves its tab open on the filled form.
 - "Draft answers for these questions: ...": job-apply drafts them without filling a form.
 - `/career-record` (on the work computer): writes the career record for your reference folder.
 - "Find me people to talk to at Northwind about the payments role": job-contacts on its own.
 - "I submitted the Northwind one" / "What have I applied to?": tracker updates and listing.
-- `/interview-prep Northwind`: a study guide for Northwind's interviews. The Skills page's prompt adds the role, status and your email context.
+- `/interview-prep Northwind`: a study guide for Northwind's interviews. The AI skills page adds the role, status and your email context to what it copies.
 
-The Skills page builds each of these prompts from what you type, so you don't have to remember the wording.
+The slash commands work only for installed skills. The AI skills page puts what you type ahead of the copied skill, so you don't have to remember any wording.
 
-### Batches that can't skip a step
+### Batches that can't skip a step (from a clone)
 
-Working through several links in one conversation lets steps slip (the form gets filled, the LinkedIn contacts don't). `apply.py` runs each step as its own short, headless agent and then checks the file the step must leave behind. It needs an agent that runs from the command line without a chat window (below). Anything missing is retried, then reported as FAILED. The tracker row is written by the script, not left to an agent.
+Working through several links in one conversation lets steps slip (the form gets filled, the LinkedIn contacts don't). `apply.py` runs each step as its own short, headless agent and then checks the file the step must leave behind. It's for a clone of the repo with the skills installed: the site doesn't offer it, and the pasted skills never use it. It needs an agent that runs from the command line without a chat window (below). Anything missing is retried, then reported as FAILED. The tracker row is written by the script, not left to an agent.
 
 ```sh
 python skills/job-apply/scripts/apply.py run <link> <link> ...   # read, fill, contacts, log for each
@@ -120,7 +124,7 @@ JOB_SEARCH_DIR=examples python skills/job-apply/scripts/tracker.py list   # the 
 
 ## How the skills find your data
 
-They look for the job-search folder in this order: `$JOB_SEARCH_DIR`, then the current directory if it has `job-paths.json`, `profile.schema.json` or `reference/profile.yaml`, then `~/job-search`. The Python scripts also check the kit they live in before falling back to `~/job-search`.
+They look for the job-search folder in this order: `$JOB_SEARCH_DIR`, then the current directory if it has `job-paths.json`, `profile.schema.json` or `reference/profile.yaml`, then `~/job-search`. The batch runner's scripts also check the kit they live in before falling back to `~/job-search`.
 
 `job-paths.json` there names your reference folder and profile; without it they are `reference/` and `reference/profile.yaml`. A relative `resume.path` in the profile is looked up in the reference folder, then in the job-search folder.
 

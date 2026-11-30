@@ -369,7 +369,7 @@ function trail(a, state, guide) {
     <div class="edit"><label for="${sid}">Status</label><select id="${sid}" data-act="override">${opts}</select>
       <button data-act="hide">${a.hidden ? "Restore to list" : "Not a job application"}</button></div>
     <p class="dim small">A status you set holds until a newer email arrives.</p>
-    <div class="handoff"><span class="lbl">AI prompts</span>
+    <div class="handoff"><span class="lbl">AI skills</span>
       <a class="button-like" href="${esc(params("interview-prep"))}">Interview prep</a>
       <a class="button-like" href="${esc(params("job-contacts"))}">Find contacts</a></div>
     <div class="handoff"><span class="lbl">Study guide</span>

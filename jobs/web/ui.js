@@ -51,6 +51,7 @@ export async function copyText(text, button, selectEl) {
     button.textContent = "Copied";
   } catch {
     if (selectEl) {
+      selectEl.closest("details")?.setAttribute("open", ""); // the text has to be showing
       const range = document.createRange();
       range.selectNodeContents(selectEl);
       const sel = getSelection();

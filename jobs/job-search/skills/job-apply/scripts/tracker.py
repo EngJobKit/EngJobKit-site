@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Job application tracker used by the job-apply skill.
+"""Job application tracker used by the batch runner (apply.py). The skill's own text has the agent
+edit the same file by hand, by the same rules.
 
 Keeps one row per application in tracker.csv inside the job-search folder:
 JOB_SEARCH_DIR if set, otherwise the current directory if it is one (it has

@@ -33,7 +33,7 @@ Replace each section's placeholder with `## <heading>` and its body, in the doc 
 **`## Behavioral`** (from brief 2 + the user's stories in `reference/`)
 - First sentence: how behavioral is assessed (its own round or folded into each round).
 - The company's values, each one line, linked to the official page.
-- A table: `Likely question | Value it probes | Your story | Reports`. "Your story" names the user's story that best fits the question, by the title it has in their stories file. 8-12 rows, most-reported first. "Reports" = count and newest date ("3, Oct 2026"). No stories in `reference/`: drop the column and say in one line that adding them (see `examples/reference/behavioral-stories.md`) lets the guide match questions to them.
+- A table: `Likely question | Value it probes | Your story | Reports`. "Your story" names the user's story that best fits the question, by the title it has in their stories file. 8-12 rows, most-reported first. "Reports" = count and newest date ("3, Oct 2026"). No stories in `reference/`: drop the column and say in one line that adding behavioral stories (situation, action, result) lets the guide match questions to them.
 - One line on what reportedly separates senior answers.
 
 **`## Coding`** (from brief 3)

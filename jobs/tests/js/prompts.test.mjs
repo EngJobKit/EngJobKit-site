@@ -1,63 +1,73 @@
-// The prompts the AI skills page builds for your agent.
+// The text the AI skills page copies into your agent.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { test } from "node:test";
-import { REPO, importSite, readJobsText } from "./harness.mjs";
+import { importSite, readJobsText } from "./harness.mjs";
 
-const { SKILLS, skill } = await importSite("jobs/prompts.js");
+const { SKILLS, compose, skill } = await importSite("jobs/prompts.js");
+const instructions = JSON.parse(await readJobsText("skills.json"));
 
-test("every skill has what the page shows", () => {
-  assert.deepEqual(SKILLS.map((s) => s.id), ["career-record", "job-find", "job-apply", "job-contacts", "interview-prep"]);
-  // these run with nothing typed in (the skill asks, or uses your profile); the others need input
+test("every skill has what the page shows, and instructions to copy", () => {
+  const ids = ["career-record", "job-find", "job-apply", "job-contacts", "interview-prep"];
+  assert.deepEqual(SKILLS.map((s) => s.id), ids);
+  assert.deepEqual(Object.keys(instructions), ids);
+  // these can be copied with nothing typed in (the skill asks, or uses your profile); the others need input
   const bare = ["career-record", "job-find", "job-apply"];
   for (const s of SKILLS) {
     assert.ok(s.title && s.does && Array.isArray(s.fields), s.id);
-    assert.equal(s.prompt({}), bare.includes(s.id) ? `/${s.id}` : "", `${s.id} with nothing filled in`);
+    const text = compose(s, {}, instructions[s.id]);
+    if (!bare.includes(s.id)) {
+      assert.ok(s.missing({}), s.id);
+      assert.equal(text, "", `${s.id} with nothing filled in`);
+      continue;
+    }
+    assert.ok(text.endsWith(instructions[s.id]), `${s.id}: the whole skill is in the copied text`);
+    assert.doesNotMatch(text, /My request:/);
   }
+});
+
+test("the copied text is the request, then the whole skill", () => {
+  const s = skill("job-contacts");
+  const text = compose(s, { company: "Northwind" }, "# Job contacts\n\nDo it.");
+  assert.match(text, /^Follow the instructions below\./);
+  assert.match(text, /Don't download or install any software or scripts/);
+  assert.ok(text.endsWith(
+    "\n\nMy request:\nFind people to contact at Northwind.\n\n===== Instructions: job-contacts =====\n\n# Job contacts\n\nDo it."));
+  assert.equal(compose(s, { company: "Northwind" }, undefined), "", "nothing to copy until the instructions load");
 });
 
 test("the skills that drive a browser are marked as using Chrome", () => {
   assert.deepEqual(SKILLS.filter((s) => s.browser).map((s) => s.id), ["job-find", "job-apply", "job-contacts"]);
 });
 
-test("job-apply: one link per line, and a batch command for several", () => {
+test("job-apply: one link per line", () => {
   const s = skill("job-apply");
-  assert.equal(s.prompt({ links: " \n " }), "/job-apply", "no links: the skill asks for them");
-  assert.equal(s.prompt({ links: " https://a.example/1 \n\n" }), "/job-apply https://a.example/1");
-  assert.equal(s.batch({ links: "https://a.example/1" }), "");
-  const v = { links: "https://a.example/1\r\nhttps://b.example/2" };
-  assert.equal(s.prompt(v), "/job-apply https://a.example/1\nhttps://b.example/2");
-  assert.equal(s.batch(v), "python skills/job-apply/scripts/apply.py run https://a.example/1 https://b.example/2");
-});
-
-test("the career-record skill is a download of its own, the same file the kit holds", async () => {
-  const s = skill("career-record");
-  const kit = await readFile(join(REPO, "jobs", "job-search", "skills", s.id, "SKILL.md"), "utf8");
-  assert.equal(await readJobsText(s.download), kit);
+  assert.equal(s.request({ links: " \n " }), "", "no links: the skill asks for them");
+  assert.equal(s.request({ links: " https://a.example/1 \r\n\nhttps://b.example/2" }),
+    "Job links:\nhttps://a.example/1\nhttps://b.example/2");
 });
 
 test("job-contacts needs the company", () => {
   const s = skill("job-contacts");
-  assert.equal(s.prompt({ role: "SRE" }), "");
-  assert.equal(s.prompt({ company: "Northwind", role: "SRE", team: "Payments" }),
-    "/job-contacts Find people to contact at Northwind about the SRE role.\nTeam: Payments");
+  assert.equal(s.missing({ role: "SRE" }), "Add the company.");
+  assert.equal(s.missing({ company: "Northwind" }), "");
+  assert.equal(s.request({ company: "Northwind", role: "SRE", team: "Payments" }),
+    "Find people to contact at Northwind about the SRE role.\nTeam: Payments");
 });
 
 test("interview-prep adds the tracker's status and the email context", () => {
   const s = skill("interview-prep");
-  assert.equal(s.prompt({ company: "Northwind" }), "/interview-prep Northwind\n\nRole: not stated");
-  const text = s.prompt({ company: "Northwind", role: "Backend Engineer", status: "interviewing",
+  assert.equal(s.request({ company: "Northwind" }), "Company: Northwind\nRole: not stated");
+  const text = s.request({ company: "Northwind", role: "Backend Engineer", status: "interviewing",
     lastDate: "Oct 24, 2026", context: "## Applications at Northwind (1)" });
-  assert.match(text, /^\/interview-prep Northwind\n\nRole: Backend Engineer\nStatus: interviewing \(latest email Oct 24, 2026\)\n/);
+  assert.match(text, /^Company: Northwind\nRole: Backend Engineer\nStatus: interviewing \(latest email Oct 24, 2026\)\n/);
   assert.match(text, /Keep names, email text, links and ids out of any web search\./);
   assert.ok(text.endsWith("## Applications at Northwind (1)"));
 });
 
-test("job-find: only what differs from the defaults goes in the prompt", () => {
+test("job-find: only what differs from the defaults goes in the request", () => {
   const s = skill("job-find");
-  assert.equal(s.prompt({ days: "1", sources: "both", locations: "\n \n" }), "/job-find");
-  assert.equal(s.prompt({ keywords: " platform engineer ", locations: "Denver, CO\r\nRemote", days: "7", sources: "indeed" }),
-    "/job-find\nKeywords: platform engineer\nLocations: Denver, CO; Remote\nPosted within: 7 days\nSites: Indeed only");
+  assert.equal(s.request({ days: "1", sources: "both", locations: "\n \n" }), "");
+  assert.equal(s.request({ keywords: " platform engineer ", locations: "Denver, CO\r\nRemote", days: "7", sources: "indeed" }),
+    "Keywords: platform engineer\nLocations: Denver, CO; Remote\nPosted within: 7 days\nSites: Indeed only");
   assert.ok(s.fields.filter((f) => f.kind === "select").every((f) => f.options[0][0] && f.options.length > 1));
 });

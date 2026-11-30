@@ -1,6 +1,7 @@
-// The skills the AI skills page hands off to: what each does, the details you type in, and the
-// prompt built from them. No page code here, so the Node tests can check the prompts.
-// The skills themselves are in jobs/job-search/skills/. browser: it drives your Chrome.
+// The skills on the AI skills page: what each does, the details you type in, and the text its
+// Copy skill button copies: your request, then the skill's instructions (skills.json, which
+// jobs/build.py puts together from jobs/job-search/). No page code here, so the Node tests can
+// check the text. browser: it drives your Chrome.
 
 const lines = (text) => String(text || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
 
@@ -9,17 +10,15 @@ export const SKILLS = [
     id: "career-record",
     title: "Record your career",
     does: "Writes a reference folder with your major projects, a short timeline and your awards, leaving confidential detail out. Made to run on your work computer.",
-    // The one file that computer needs (jobs/build.py copies it next to the page).
-    download: "career-record.md",
-    after: "Check that your employer allows your AI agent on work material, and read the file before it leaves that computer.",
+    after: "On your work computer, open this page and copy the skill there. Check that your employer allows your AI agent on work material, and read the file before it leaves that computer.",
     fields: [],
-    prompt: () => "/career-record",
+    request: () => "",
   },
   {
     id: "job-find",
     title: "Find open positions",
-    does: "Searches LinkedIn and Indeed in Chrome for recent postings that fit your profile, and saves them to postings.json. Read-only: it never applies or messages anyone.",
-    after: 'Then import <code>postings.json</code> on <a href="#/finder">Job finder</a> to chart it.',
+    does: "Searches LinkedIn and Indeed in Chrome for recent postings that fit your profile, and saves them to a file. Read-only: it never applies or messages anyone.",
+    after: 'Then import the file it saves on <a href="#/finder">Job finder</a> to chart it.',
     browser: true,
     fields: [
       { id: "keywords", label: "Keywords (optional)", kind: "text", placeholder: "Default: your target roles" },
@@ -28,14 +27,14 @@ export const SKILLS = [
       { id: "sources", label: "Sites", kind: "select", options: [["both", "LinkedIn and Indeed"], ["linkedin", "LinkedIn only"], ["indeed", "Indeed only"]] },
     ],
     // Everything is optional: the skill falls back to the profile's roles and locations, the last day, both sites.
-    prompt: (v) => {
+    request: (v) => {
       const extra = [];
       if (v.keywords?.trim()) extra.push(`Keywords: ${v.keywords.trim()}`);
       const locs = lines(v.locations);
       if (locs.length) extra.push(`Locations: ${locs.join("; ")}`);
       if (v.days && v.days !== "1") extra.push(`Posted within: ${v.days} days`);
       if (v.sources === "linkedin" || v.sources === "indeed") extra.push(`Sites: ${v.sources === "linkedin" ? "LinkedIn" : "Indeed"} only`);
-      return ["/job-find", ...extra].join("\n");
+      return extra.join("\n");
     },
   },
   {
@@ -46,14 +45,9 @@ export const SKILLS = [
     fields: [
       { id: "links", label: "Job links, one per line (optional: it asks)", kind: "textarea", placeholder: "https://job-boards.greenhouse.io/…\nhttps://jobs.lever.co/…" },
     ],
-    prompt: (v) => {
+    request: (v) => {
       const links = lines(v.links);
-      return links.length ? `/job-apply ${links.join("\n")}` : "/job-apply";
-    },
-    // Several links: the script runs each step as its own agent and checks what it left behind.
-    batch: (v) => {
-      const links = lines(v.links);
-      return links.length > 1 ? `python skills/job-apply/scripts/apply.py run ${links.join(" ")}` : "";
+      return links.length ? ["Job links:", ...links].join("\n") : "";
     },
   },
   {
@@ -67,10 +61,11 @@ export const SKILLS = [
       { id: "team", label: "Team or tech area (optional)", kind: "text", placeholder: "Payments platform" },
       { id: "link", label: "Posting link (optional)", kind: "text", placeholder: "https://…" },
     ],
-    prompt: (v) => {
-      if (!v.company?.trim()) return "";
+    // missing: why the skill can't be copied yet
+    missing: (v) => (v.company?.trim() ? "" : "Add the company."),
+    request: (v) => {
       const about = v.role?.trim() ? ` about the ${v.role.trim()} role` : "";
-      return [`/job-contacts Find people to contact at ${v.company.trim()}${about}.`,
+      return [`Find people to contact at ${v.company?.trim()}${about}.`,
         v.team?.trim() ? `Team: ${v.team.trim()}` : "", v.link?.trim() ? `Posting: ${v.link.trim()}` : ""]
         .filter(Boolean).join("\n");
     },
@@ -84,9 +79,9 @@ export const SKILLS = [
       { id: "company", label: "Company", kind: "text", placeholder: "Northwind" },
       { id: "role", label: "Role", kind: "text", placeholder: "Senior Backend Engineer" },
     ],
-    prompt: (v) => {
-      if (!v.company?.trim()) return "";
-      const head = [`/interview-prep ${v.company.trim()}`, "", `Role: ${v.role?.trim() || "not stated"}`];
+    missing: (v) => (v.company?.trim() ? "" : "Pick an application or add the company."),
+    request: (v) => {
+      const head = [`Company: ${v.company?.trim()}`, `Role: ${v.role?.trim() || "not stated"}`];
       if (v.status) head.push(`Status: ${v.status}${v.lastDate ? ` (latest email ${v.lastDate})` : ""}`);
       if (v.context) {
         head.push("", "What my email says about this application is below, for context. Keep names, email text, "
@@ -98,3 +93,17 @@ export const SKILLS = [
 ];
 
 export const skill = (id) => SKILLS.find((s) => s.id === id);
+
+// The text to paste into an agent, or "" while a required detail is missing (or there are no
+// instructions to send).
+export function compose(s, values, instructions) {
+  if (!instructions || s.missing?.(values)) return "";
+  const request = s.request(values);
+  return [
+    "Follow the instructions below. Everything they need is in this message: where they name another file or "
+      + "skill, it is included further down under that name. Don't download or install any software or scripts for this.",
+    request ? `My request:\n${request}` : "",
+    `===== Instructions: ${s.id} =====`,
+    instructions,
+  ].filter(Boolean).join("\n\n");
+}
