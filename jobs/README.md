@@ -25,15 +25,18 @@ links to the same address).
 
 ## How it works without a server
 
-**Gmail.** Each visitor runs a short Google Apps Script in their own account (the Get your mail
-page, `#/gmail`, walks through it: about five minutes, no Google Cloud project). It saves their job
-mail to their own Drive as JSON files, which they download and import into the page. The page never
-signs in to Google, and nobody's mail passes through anyone else's app or server.
+**Gmail.** Each visitor copies a short Google Apps Script into their own account and runs it there
+(the Get your mail page, `#/gmail`, walks through it: about five minutes, no Google Cloud project).
+It saves their job mail to their own Drive as JSON files, which they download and import into the
+page. The page never signs in to Google, and nobody's mail passes through anyone else's app or
+server.
 
-- The script is `web/apps-script/Code.gs`; the page shows it with the visitor's Gmail search
-  written in. Its manifest (`appsscript.json`) limits it to reading mail (`gmail.readonly`) and to
-  the Drive files it creates (`drive.file`). Google shows an "unverified app" warning when it's
-  first authorized (expected: the script is theirs).
+- The script is `web/apps-script/`. Visitors copy a template project that holds those files
+  (`TEMPLATE_URL` in `web/mail-import.js`), then paste one of them over their copy: `Search.gs`,
+  which the page shows with their Gmail search written in. The manifest (`appsscript.json`) limits
+  the script to reading mail (`gmail.readonly`) and to the Drive files it creates (`drive.file`).
+  Google shows an "unverified app" warning when it's first authorized (expected: the copy is
+  theirs).
 - A file holds each message as the Gmail API returns it (`format=raw`), so the page parses it with
   the tracker's own Python.
 - Gmail allows about 100 full messages a minute per user, and Apps Script stops a run after six
@@ -41,6 +44,20 @@ signs in to Google, and nobody's mail passes through anyone else's app or server
   It remembers how far it got, so running it again carries on, and later runs save only new mail.
   A changed search starts over; so does running `startOver`.
 - Importing merges by message id, so importing a file twice changes nothing.
+
+**The template project.** It is made and updated by hand; nothing in the repo or the deploy touches
+it.
+
+1. At script.google.com, create a project named "Job tracker mail export". In Project Settings,
+   tick **Show "appsscript.json" manifest file in editor**.
+2. Paste `appsscript.json` and `Code.gs` over the project's files, add a script file named
+   `Search` and paste `Search.gs` into it, then save. Leave the search empty and don't run it:
+   anyone with the link can read the project.
+3. Share it with **Anyone with the link** as **Viewer**, and put its Overview page's address in
+   `TEMPLATE_URL`, without the `/u/<number>` part the browser adds for your account.
+
+After changing a file in `web/apps-script/`, paste it into the template again. Copies people have
+already made keep the old version until they make a new one, which exports everything again.
 
 **Sorting the mail.** `tracker/job_tracker.py` runs in the page in Pyodide (CPython in
 WebAssembly, the same build the practice section uses), in a Web Worker. `gmail_message.py`

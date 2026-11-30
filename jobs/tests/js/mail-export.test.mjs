@@ -1,19 +1,22 @@
-// The whole mail path short of Google itself: the Apps Script (Code.gs) against stand-ins for the
-// Gmail, Drive and properties services, then its files imported the way the page imports them,
-// with the tracker's Python in Pyodide.
+// The whole mail path short of Google itself: the Apps Script (Code.gs and Search.gs) against
+// stand-ins for the Gmail, Drive and properties services, then its files imported the way the page
+// imports them, with the tracker's Python in Pyodide.
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 import vm from "node:vm";
 import { apiMessage, day, importSite, readJobsText, tracker } from "./harness.mjs";
 
 let call;
-let template;
-let buildScript;
+let code;
+let search;
+let buildSearchFile;
 let importFiles;
+let TEMPLATE_URL;
 before(async () => {
   call = await tracker();
-  template = await readJobsText("apps-script/Code.gs");
-  ({ buildScript, importFiles } = await importSite("jobs/mail-import.js"));
+  code = await readJobsText("apps-script/Code.gs");
+  search = await readJobsText("apps-script/Search.gs");
+  ({ buildSearchFile, importFiles, TEMPLATE_URL } = await importSite("jobs/mail-import.js"));
 });
 
 const mail = (n, extra = {}) => apiMessage({ id: `a${n}`, from: "jobs@acme.example", subject: `Update ${n}`,
@@ -77,7 +80,9 @@ function account(messages = []) {
         g.files.push({ name: meta.name, text: async () => blob.text });
       } } },
     });
-    vm.runInContext(buildScript(template, query), context);
+    // the project's two script files; a null query is a fresh copy, with no search pasted yet
+    vm.runInContext(code, context);
+    vm.runInContext(query === null ? search : buildSearchFile(search, query), context);
     context[fn]();
   };
   g.exported = async () => (await Promise.all(g.files.map(async (f) => JSON.parse(await f.text()).messages))).flat();
@@ -103,12 +108,21 @@ function memoryStore() {
 }
 const py = async (op, payload) => call(op, payload);
 
-test("the page writes the search into the script, quotes and all", () => {
+test("the page writes the search into Search.gs, quotes and all", () => {
   const query = call("query", { since: "2026-10-01", terms: 'interview OR "next steps" OR $& OR a\\b' });
-  const script = buildScript(template, query);
-  assert.ok(!script.includes('"__QUERY__"'));
   const context = vm.createContext({});
-  assert.equal(vm.runInContext(`${script}\nQUERY`, context), query);
+  assert.equal(vm.runInContext(`${buildSearchFile(search, query)}\nQUERY`, context), query);
+});
+
+test("a copy with no search yet exports nothing", () => {
+  const g = account(many(2));
+  assert.throws(() => g.run("exportJobMail", null), /no search yet/);
+  assert.deepEqual([g.searches, g.files], [[], []]);
+});
+
+test("the setup page links to the template to copy", () => {
+  // no "/u/<number>/" in it: that picks one of your own signed-in accounts, which visitors don't share
+  assert.match(TEMPLATE_URL, /^https:\/\/script\.google\.com\/home\/projects\/[\w-]+$/);
 });
 
 test("the script's files import as the tracker's emails", async () => {
@@ -251,5 +265,5 @@ test("the script asks to read mail and to touch only the Drive files it creates"
     "https://www.googleapis.com/auth/drive.file"]);
   // every Google service the script names is switched on
   assert.deepEqual(manifest.dependencies.enabledAdvancedServices.map((s) => s.userSymbol), ["Gmail", "Drive"]);
-  assert.doesNotMatch(template, /GmailApp|DriveApp|MailApp|UrlFetchApp/);
+  assert.doesNotMatch(code, /GmailApp|DriveApp|MailApp|UrlFetchApp/);
 });

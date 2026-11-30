@@ -1,6 +1,6 @@
-// Getting mail into the tracker. An Apps Script in your own Google account (apps-script/Code.gs,
-// set up on the Get your mail page) saves it to your Drive as files of Gmail API messages. This
-// reads those files, and the page's own backups.
+// Getting mail into the tracker. An Apps Script in your own Google account (your copy of
+// apps-script/, made on the Get your mail page) saves it to your Drive as files of Gmail API
+// messages. This reads those files, and the page's own backups.
 
 import { py as runPython } from "./python.js";
 import * as browserStore from "./store.js";
@@ -8,9 +8,14 @@ import * as browserStore from "./store.js";
 export const EXPORT_KIND = "engjobkit-gmail-export";
 const BATCH = 25;
 
-// The script to paste: Code.gs with your Gmail search written in.
-export const buildScript = (template, query) =>
-  template.replace('const QUERY = "__QUERY__";', () => `const QUERY = ${JSON.stringify(query)};`);
+// The shared Apps Script project that visitors copy. It holds the files in apps-script/ as they
+// are (jobs/README.md says how to make and update it).
+export const TEMPLATE_URL =
+  "https://script.google.com/home/projects/1y_uYtX-10scb6txzPFMnPE0UewXmdH8ZIzN8z6RYlcqYtaJTgQm9PA_P";
+
+// The Search.gs to paste into your copy: the file with your Gmail search written in.
+export const buildSearchFile = (template, query) =>
+  template.replace('const QUERY = "";', () => `const QUERY = ${JSON.stringify(query)};`);
 
 // Reads each file into this browser; emails already here are replaced, not repeated.
 // onProgress({done, total}) as an export's emails are read. Returns {added, unreadable}: new emails,

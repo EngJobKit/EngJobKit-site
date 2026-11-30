@@ -7,28 +7,24 @@
 //   on the Jobs page's Tracker, which reads them in your browser.
 //
 // WHAT IT CAN ACCESS
-//   The permissions come from appsscript.json, the other file you paste in:
+//   The permissions come from appsscript.json, the project's settings file:
 //     gmail.readonly  Read your mail. It can't send, change or delete email. The permission covers
-//                     all your mail, but this script only fetches what QUERY (below) finds.
+//                     all your mail, but this script only fetches what your search (QUERY, in
+//                     Search.gs) finds.
 //     drive.file      Use only the Drive files this script creates. It can't see your other files.
 //   It runs in your own Google account, contacts no other website or server, and runs only when
 //   you run it (unless you add a trigger yourself).
 //
 // HOW TO USE IT
-//   Choose exportJobMail in the toolbar and press Run. The first time, Google asks you to approve
-//   the permissions above. If the log says some emails are still to go, run it again. Later runs
-//   save only new mail. Run startOver to make it forget that and export everything again.
+//   Put your search in Search.gs. Then, with this file open, choose exportJobMail in the toolbar
+//   and press Run. The first time, Google asks you to approve the permissions above. If the log
+//   says some emails are still to go, run it again. Later runs save only new mail. Run startOver
+//   to make it forget that and export everything again.
 //
 // GOOD TO KNOW
 //   The files hold each email in full, attachments included, so delete them from Drive and from
 //   your computer once imported. Remove the script's access at any time at
 //   https://myaccount.google.com/connections
-
-// Which emails to export, as a Gmail search: paste it into Gmail's search box to see what it
-// matches. The Jobs page writes it in from your settings, so to change it, change them there and
-// paste this file again. If you edit it here instead, keep its "after:" date: later runs replace
-// that date with the point the last run reached.
-const QUERY = "__QUERY__";
 
 // Limits that keep each run within what Google allows.
 const EMAILS_PER_MINUTE = 90; // Gmail allows about 100 a minute
@@ -42,6 +38,11 @@ const RETRY_WAITS_MS = [15 * 1000, 30 * 1000, 60 * 1000]; // pauses before tryin
 
 // Saves the job emails that haven't been saved yet, oldest first, then reports in the log.
 function exportJobMail() {
+  if (!QUERY) {
+    // Stop here: to Gmail, an empty search means all your mail.
+    throw new Error("There's no search yet. Copy Search.gs from the Get your mail page, paste it over " +
+      "this project's Search.gs, save, and run this again.");
+  }
   const startTime = Date.now();
   const timeLeft = () => TIME_LIMIT_MS - (Date.now() - startTime);
 

@@ -302,8 +302,8 @@ function welcome({ settings, run }) {
   const steps = run?.messages
     ? `<p>The tracker reads mail from ${esc(fmtFull(settings.since))}. Check the dates on
         <a href="#/gmail">Get your mail</a>, or import newer files.</p>`
-    : `<p><a href="#/gmail">Get your mail</a> once (about five minutes): a short script in your own Google account
-        saves your job emails as a file. Then choose “Import mail” above.</p>`;
+    : `<p><a href="#/gmail">Get your mail</a> once (about five minutes): your copy of a short script, in your own
+        Google account, saves your job emails as a file. Then choose “Import mail” above.</p>`;
   // before any mail is imported, show what the graphs look like: a screenshot made from made-up applications
   const example = run?.messages ? "" : `<figure class="example">
     <figcaption><strong>Example:</strong> the graphs for 36 made-up applications. Yours show up once you import your mail.</figcaption>

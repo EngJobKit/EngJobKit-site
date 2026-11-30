@@ -1,8 +1,8 @@
-// Get your mail: the Apps Script that exports job mail from your own Google account (shown with
-// your search written into it), the tracker's settings, and your data in this browser (export,
-// import, delete).
+// Get your mail: how to copy the Apps Script that exports job mail from your own Google account
+// (with the file that holds your search), the tracker's settings, and your data in this browser
+// (export, import, delete).
 
-import { buildScript, importFiles } from "./mail-import.js";
+import { buildSearchFile, importFiles, TEMPLATE_URL } from "./mail-import.js";
 import { py } from "./python.js";
 import { clearAll, countMessages, exportAll, getKV, setKV } from "./store.js";
 import { bindCopy, copyBlock, esc, isoDay, mount, plural, toast, topnav } from "./ui.js";
@@ -23,14 +23,13 @@ async function siteText(path) {
   return res.text();
 }
 
-// The two files to paste into the Apps Script editor.
-async function scriptFiles(s) {
-  const [manifest, code, query] = await Promise.all([
-    siteText("apps-script/appsscript.json"),
-    siteText("apps-script/Code.gs"),
+// The Search.gs to paste into your copy of the script.
+async function searchFile(s) {
+  const [template, query] = await Promise.all([
+    siteText("apps-script/Search.gs"),
     py("query", { since: s.since, before: s.before || null, terms: s.terms, everything: s.everything }),
   ]);
-  return { manifest, code: buildScript(code, query) };
+  return buildSearchFile(template, query);
 }
 
 export async function renderGmail(rescan) {
@@ -48,11 +47,12 @@ export async function renderGmail(rescan) {
     </div>
 
     <h1>Get your mail</h1>
-    <p class="lead">One-time setup, about 5 minutes: a short script in your own Google account saves your job emails
-      as a file you import here. No Google Cloud project needed.</p>
+    <p class="lead">About 5 minutes, once: copy a ready-made script into your Google account, run it, and import the
+      file of job emails it saves.</p>
 
     <section class="panel">
       <h2>1. What to export</h2>
+      <p class="dim small">The defaults are fine to start with. If you change anything, press Save settings.</p>
       <div class="settings-grid">
         <label class="field"><span>Since</span><input type="date" id="since" value="${esc(s.since)}"></label>
         <label class="field"><span>Before (optional)</span><input type="date" id="before" value="${esc(s.before)}"></label>
@@ -71,29 +71,30 @@ export async function renderGmail(rescan) {
     </section>
 
     <section class="panel">
-      <h2>2. Create the script</h2>
+      <h2>2. Copy the script</h2>
       <ol class="setup-steps">
-        <li>Open ${link("https://script.google.com/home", "Google Apps Script")} &gt; <strong>New project</strong>.</li>
-        <li><strong>Project Settings</strong> (the gear) &gt; tick
-          <strong>Show "appsscript.json" manifest file in editor</strong>.</li>
-        <li>Back in the <strong>Editor</strong>, open <strong>appsscript.json</strong> and replace everything in it
-          with this. It limits the script to reading mail and to the Drive files it creates.
-          <div data-script="manifest">${preparing}</div></li>
-        <li>Open <strong>Code.gs</strong> and replace everything in it with this, which holds your search from step 1.
-          <div data-script="code">${preparing}</div></li>
-        <li><strong>Save</strong> (Ctrl+S).</li>
+        <li>Open the ${link(TEMPLATE_URL, "script template")} and choose <strong>Make a copy</strong> (the copy icon,
+          top right).</li>
+        <li>In your copy, open the <strong>Editor</strong> (<strong>&lt; &gt;</strong> at the left) and click
+          <strong>Search.gs</strong>.</li>
+        <li>Replace everything in it with this, which holds your search from step 1. Then <strong>Save</strong>
+          (Ctrl+S).
+          <div data-search>${preparing}</div></li>
       </ol>
+      <p class="dim small">Your copy runs in your own account. It can only read your mail and use the Drive files it
+        creates.</p>
     </section>
 
     <section class="panel">
       <h2>3. Run it</h2>
       <ol class="setup-steps">
-        <li>With <strong>exportJobMail</strong> selected in the toolbar, choose <strong>Run</strong>.</li>
-        <li><strong>Review permissions</strong> &gt; pick your account. If Google says it hasn't verified the app (it's
-          your own script), choose <strong>Advanced</strong>, then go to your project.</li>
-        <li>Allow both: reading your email, and the Drive files this script creates.</li>
-        <li>Watch the <strong>Execution log</strong>. A run saves a few hundred emails at most: if it says some are
-          still to go, run it again.</li>
+        <li>Click <strong>Code.gs</strong>, check the toolbar says <strong>exportJobMail</strong>, and choose
+          <strong>Run</strong>.</li>
+        <li>The first time, choose <strong>Review permissions</strong> and your account. Google warns that it hasn't
+          verified the app (it's your own copy): choose <strong>Advanced</strong>, then <strong>Go to</strong> your
+          project, and allow both permissions.</li>
+        <li>Wait for the <strong>Execution log</strong> to finish. If it says emails are still to go, choose
+          <strong>Run</strong> again.</li>
       </ol>
     </section>
 
@@ -104,9 +105,9 @@ export async function renderGmail(rescan) {
           <strong>job-tracker-mail</strong> files.</li>
         <li>On the <a href="#/">Tracker</a>, choose <strong>Import mail</strong> and pick them all.</li>
       </ol>
-      <p class="dim small">To update later, run the script again and import the new files: it saves only new mail. The
-        files hold your full emails, so delete them from Drive and your computer once imported. If you lose one before
-        importing it, run <strong>startOver</strong>, then <strong>exportJobMail</strong>.
+      <p class="dim small">For new mail later, repeat <strong>Run</strong> and import. The files hold your full emails,
+        so delete them from Drive and your computer once imported. If you lose one before importing it, run
+        <strong>startOver</strong>, then <strong>exportJobMail</strong>.
         ${link("https://myaccount.google.com/connections", "Remove the script's access any time")}.</p>
     </section>
 
@@ -126,23 +127,19 @@ export async function renderGmail(rescan) {
   const $ = (sel) => root.querySelector(sel);
 
   let latest = 0;
-  async function showScript() {
+  async function showSearch() {
     const mine = ++latest;
-    const show = (name, html) => { $(`[data-script="${name}"]`).innerHTML = html; };
-    show("manifest", preparing);
-    show("code", preparing);
+    const show = (html) => { $("[data-search]").innerHTML = html; };
+    show(preparing);
     try {
-      const files = await scriptFiles(s);
+      const file = await searchFile(s);
       if (mine !== latest) return; // the settings changed while this one was being made
-      show("manifest", copyBlock(files.manifest));
-      show("code", copyBlock(files.code));
+      show(copyBlock(file));
     } catch (err) {
-      const failed = `<p class="callout info">Couldn't prepare the file: ${esc(err.message)} Reload to try again.</p>`;
-      show("manifest", failed);
-      show("code", failed);
+      show(`<p class="callout info">Couldn't prepare the file: ${esc(err.message)} Reload to try again.</p>`);
     }
   }
-  showScript(); // not awaited: Python takes a few seconds to start, and the rest of the page needn't wait
+  showSearch(); // not awaited: Python takes a few seconds to start, and the rest of the page needn't wait
 
   $("[data-save-settings]").onclick = async () => {
     const since = $("#since").value;
@@ -154,10 +151,10 @@ export async function renderGmail(rescan) {
       everything: $("#everything").checked, vendorDomains: listOf($("#vendors").value), ignoreSenders: listOf($("#ignore").value) };
     await setKV("settings", s);
     const changed = searchOf(s) !== old;
-    if (changed) showScript();
+    if (changed) showSearch();
     try {
       if (mail) await rescan();
-      toast(changed ? "Saved. If you already made the script, paste Code.gs again." : "Settings saved.", "good");
+      toast(changed ? "Saved. If you already copied the script, paste Search.gs again." : "Settings saved.", "good");
     } catch (err) {
       toast(`Saved, but sorting the mail failed: ${err.message}`, "bad");
     }
