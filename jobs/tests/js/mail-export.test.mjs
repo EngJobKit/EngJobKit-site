@@ -120,7 +120,7 @@ test("the script's files import as the tracker's emails", async () => {
   ]);
   g.run();
   assert.equal(g.files.length, 1);
-  assert.match(g.files[0].name, /^job-tracker-mail-2026-11-01-12-00-00-1\.json$/);
+  assert.equal(g.files[0].name, "job-tracker-mail-26-10-1-to-26-10-1-1.json"); // the mail's days, not the run's
   assert.deepEqual(await g.ids(), ["a1", "a2", "a3"]); // oldest first, across pages
   assert.match(g.logs.at(-1), /^Done: 3 emails saved/);
 
@@ -192,11 +192,12 @@ test("slow downloads stop at the time limit", async () => {
   assert.match(g.logs.at(-1), /13 still to go/);
 });
 
-test("big exports are split into several files", async () => {
+test("big exports are split into several files, each named for the days it covers", async () => {
   const body = "x".repeat(6_000_000);
-  const g = account([1, 2, 3, 4].map((n) => mail(n, { body })));
+  const g = account([1, 2, 3, 4].map((n) => mail(n, { body, when: day(2026, 9, n * 7) })));
   g.run();
-  assert.deepEqual(g.files.map((f) => f.name.slice(-6)), ["1.json", "2.json"]);
+  assert.deepEqual(g.files.map((f) => f.name), ["job-tracker-mail-26-9-7-to-26-9-14-1.json",
+    "job-tracker-mail-26-9-21-to-26-9-28-2.json"]);
   assert.deepEqual(await g.ids(), ["a1", "a2", "a3", "a4"]);
 });
 
