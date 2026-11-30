@@ -42,7 +42,8 @@ class SiteBuild(unittest.TestCase):
         for rel in ("index.html", ".nojekyll", "practice/index.html", "practice/data.json", "jobs/index.html",
                     "jobs/jobs.js", "jobs/tracker-worker.js", "jobs/job-search.zip",
                     "jobs/py/job_tracker.py", "jobs/py/gmail_message.py", "jobs/py/tracker_api.py",
-                    "jobs/finder.js", "jobs/finder-data.js", "jobs/sample-postings.json", "jobs/career-record.md"):
+                    "jobs/finder.js", "jobs/finder-data.js", "jobs/sample-postings.json", "jobs/career-record.md",
+                    "jobs/mail-import.js", "jobs/apps-script/Code.gs", "jobs/apps-script/appsscript.json"):
             self.assertTrue((self.out / rel).is_file(), rel)
 
     def test_landing_page_sends_old_links_to_practice(self):

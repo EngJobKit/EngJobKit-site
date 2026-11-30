@@ -1,7 +1,7 @@
 // The Jobs section's router. Routes:
 //   #/                     the application tracker
 //   #/skills[/<id>][?…]    the AI skills, optionally scrolled to one and prefilled (company, role, app)
-//   #/gmail                Gmail setup, settings and your data
+//   #/gmail                Get your mail: the export script, settings and your data
 //   #/finder               Job finder: postings the job-find skill found, imported and charted
 //   #/open                 Open jobs: how employers get a position posted here
 
@@ -26,7 +26,7 @@ async function route() {
       document.title = "AI skills · Jobs";
       await renderSkills(parts[1], params);
     } else if (parts[0] === "gmail") {
-      document.title = "Connect Gmail · Jobs";
+      document.title = "Get your mail · Jobs";
       await renderGmail(rescan);
       scrollTo(0, 0);
     } else if (parts[0] === "finder") {

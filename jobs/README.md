@@ -24,19 +24,22 @@ employers write to to post a position (`CONTACT_EMAIL`, a placeholder for now).
 
 ## How it works without a server
 
-**Gmail.** Each visitor makes a Google sign-in client in a Google Cloud project of their own (the
-Connect Gmail page, `#/gmail`, walks through it: about ten minutes, free) and pastes its client ID
-into the page. The page asks Google for a read-only token (`gmail.readonly`) with Google Identity
-Services, then calls the Gmail REST API straight from the browser. The token lives in memory for
-an hour and is never stored. Nobody's mail passes through anyone else's app or server.
+**Gmail.** Each visitor runs a short Google Apps Script in their own account (the Get your mail
+page, `#/gmail`, walks through it: about five minutes, no Google Cloud project). It saves their job
+mail to their own Drive as JSON files, which they download and import into the page. The page never
+signs in to Google, and nobody's mail passes through anyone else's app or server.
 
-- The app stays in Google's **Testing** mode with the visitor as its only test user, so Google
-  shows an "unverified app" warning (expected: the app is theirs) and asks for consent again
-  every 7 days.
-- Gmail allows about 100 full messages a minute per user, so the first sync of a few hundred
-  emails takes a few minutes. `gmail.js` paces itself under that, waits when Gmail says to slow
-  down, and skips messages it already has, so later syncs only fetch what's new and a stopped
-  sync picks up where it left off.
+- The script is `web/apps-script/Code.gs`; the page shows it with the visitor's Gmail search
+  written in. Its manifest (`appsscript.json`) limits it to reading mail (`gmail.readonly`) and to
+  the Drive files it creates (`drive.file`). Google shows an "unverified app" warning when it's
+  first authorized (expected: the script is theirs).
+- A file holds each message as the Gmail API returns it (`format=raw`), so the page parses it with
+  the tracker's own Python.
+- Gmail allows about 100 full messages a minute per user, and Apps Script stops a run after six
+  minutes, so the script paces itself and stops at four and a half: a few hundred emails per run.
+  It remembers how far it got, so running it again carries on, and later runs save only new mail.
+  A changed search starts over; so does running `startOver`.
+- Importing merges by message id, so importing a file twice changes nothing.
 
 **Sorting the mail.** `tracker/job_tracker.py` runs in the page in Pyodide (CPython in
 WebAssembly, the same build the practice section uses), in a Web Worker. `gmail_message.py`
@@ -44,8 +47,9 @@ turns Gmail's raw messages into records, and `tracker_api.py` is the JSON-in, JS
 the page calls.
 
 **Storage.** Mail, applications, settings, the statuses you set and imported postings stay in
-the browser's IndexedDB (database `swe-prac-jobs`). Export and Import (on the Connect Gmail page)
+the browser's IndexedDB (database `swe-prac-jobs`). Export and Import (on the Get your mail page)
 move them between browsers; the export holds the full text of your job emails, so keep it private.
+The script's files hold it too, and can be deleted once imported.
 
 **The downloads.** The AI skills page links two files the build makes: `job-search.zip` (the whole
 kit) and `career-record.md` (the one skill meant for a work computer).
@@ -59,7 +63,8 @@ The same goes for the Job finder: the job-find skill searches in your Chrome and
 
 ```
 web/          the page: jobs.js (router), tracker.js, finder.js + finder-data.js (Job finder), skills.js +
-              prompts.js, setup.js (Gmail setup, settings, export/import), open.js (Open jobs), gmail.js (sign-in and the paced sync), store.js
+              prompts.js, setup.js (Get your mail, settings, export/import), mail-import.js (reading the
+              script's files), apps-script/ (the export script), open.js (Open jobs), store.js
               (IndexedDB), python.js + tracker-worker.js + tracker-py.js (Pyodide), ui.js, jobs.css
 tracker/      job_tracker.py (the rules; also a command-line tool), gmail_message.py, tracker_api.py
 job-search/   the AI skills kit, zipped into the site as job-search.zip (see its README)
@@ -92,5 +97,5 @@ From the repo root, after `python build.py`:
 
 ```
 .venv\Scripts\python -m unittest discover -s jobs\tests   # the rules, the Gmail parsing, the build and the zip
-node --test "jobs/tests/js/*.test.mjs"                     # the tracker in Pyodide, the prompts, the paced sync
+node --test "jobs/tests/js/*.test.mjs"                     # the tracker in Pyodide, the prompts, the export script
 ```

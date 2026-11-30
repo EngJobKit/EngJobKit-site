@@ -34,7 +34,7 @@ export function topnav(active) {
       ${link("tracker", "#/", "Tracker")}
       ${link("finder", "#/finder", "Job finder")}
       ${link("skills", "#/skills", "AI skills")}
-      ${link("gmail", "#/gmail", "Connect Gmail")}
+      ${link("gmail", "#/gmail", "Get your mail")}
       ${link("open", "#/open", "Open jobs")}
     </nav>
     <span class="nav-spacer"></span>

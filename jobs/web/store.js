@@ -1,5 +1,5 @@
 // Everything the Jobs page keeps, in this browser's IndexedDB (database "swe-prac-jobs"): your
-// downloaded mail, the applications found in it, your settings, the statuses you set by hand and
+// imported mail, the applications found in it, your settings, the statuses you set by hand and
 // the postings you imported.
 // Nothing is sent anywhere. IndexedDB rather than localStorage because mail can run to megabytes,
 // and localStorage (about 5 MB for the whole site) also holds the practice history.
@@ -86,7 +86,7 @@ export async function importAll(data) {
       if (data[key] && typeof data[key] === "object") await setKV(key, { ...(await getKV(key, {})), ...data[key] });
     }
     if (data.settings && typeof data.settings === "object") {
-      // the settings already in this browser (its client ID, for one) win over the file's
+      // the settings already in this browser win over the file's
       await setKV("settings", { ...data.settings, ...(await getKV("settings", {})) });
     }
     // Job finder postings: taken if this browser has none (they come from postings.json anyway)

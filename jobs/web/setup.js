@@ -1,83 +1,58 @@
-// Connect Gmail: the one-time Google Cloud setup (each visitor makes their own OAuth client, so
-// nobody's mail passes through anyone else's app), the client ID box, the tracker's settings, and
-// your data in this browser (export, import, delete).
+// Get your mail: the Apps Script that exports job mail from your own Google account (shown with
+// your search written into it), the tracker's settings, and your data in this browser (export,
+// import, delete).
 
-import { prepare, SCOPE } from "./gmail.js";
-import { clearAll, countMessages, exportAll, getKV, importAll, setKV } from "./store.js";
+import { buildScript, importFiles } from "./mail-import.js";
+import { py } from "./python.js";
+import { clearAll, countMessages, exportAll, getKV, setKV } from "./store.js";
 import { bindCopy, copyBlock, esc, isoDay, mount, plural, toast, topnav } from "./ui.js";
 
 export const defaultSince = () => { const d = new Date(); d.setMonth(d.getMonth() - 3); return isoDay(d); };
-const CLIENT_ID = /^[\w-]+\.apps\.googleusercontent\.com$/;
 const listOf = (text) => String(text || "").split(/[\s,]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+// the settings that change what the script searches for
+const searchOf = (s) => JSON.stringify([s.since, s.before, s.terms, s.everything]);
 
 export async function loadSettings() {
   return { since: defaultSince(), before: "", terms: "", everything: false, vendorDomains: [], ignoreSenders: [],
-    clientId: "", ...((await getKV("settings", {})) ?? {}) };
+    ...((await getKV("settings", {})) ?? {}) };
+}
+
+async function siteText(path) {
+  const res = await fetch(new URL(path, import.meta.url));
+  if (!res.ok) throw new Error(`Couldn't load ${path} (${res.status})`);
+  return res.text();
+}
+
+// The two files to paste into the Apps Script editor.
+async function scriptFiles(s) {
+  const [manifest, code, query] = await Promise.all([
+    siteText("apps-script/appsscript.json"),
+    siteText("apps-script/Code.gs"),
+    py("query", { since: s.since, before: s.before || null, terms: s.terms, everything: s.everything }),
+  ]);
+  return { manifest, code: buildScript(code, query) };
 }
 
 export async function renderGmail(rescan) {
-  const s = await loadSettings();
+  let s = await loadSettings();
+  // keep the first day shown, so the script and the tracker don't drift forward from visit to visit
+  if (!(await getKV("settings"))?.since) await setKV("settings", s);
   const [mail, apps] = [await countMessages(), (await getKV("apps", [])) ?? []];
-  const origin = location.origin;
   const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+  const preparing = '<p class="dim small">Preparing the file…</p>';
   const root = mount(`${topnav("gmail")}<main class="page jobs">
     <div class="privacy-banner" role="note">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      <div><strong>Your data stays in this browser.</strong> Mail goes straight from Gmail to this page and nowhere else.</div>
+      <div><strong>Your mail stays yours.</strong> Your own script saves it to your own Drive, and this page reads
+        that file in your browser without uploading it.</div>
     </div>
 
-    <h1>Connect Gmail</h1>
-    <p class="lead">One-time setup, about 10 minutes: make your own Google sign-in client, then paste its ID here.</p>
+    <h1>Get your mail</h1>
+    <p class="lead">One-time setup, about 5 minutes: a short script in your own Google account saves your job emails
+      as a file you import here. No Google Cloud project needed.</p>
 
     <section class="panel">
-      <h2>1. Google Cloud project</h2>
-      <ol class="setup-steps">
-        <li>${link("https://console.cloud.google.com/projectcreate", "Create a project")}: any name, then <strong>Create</strong>.</li>
-        <li>Check that it's selected in the project picker at the top. The links below open the selected project.</li>
-        <li>${link("https://console.cloud.google.com/apis/library/gmail.googleapis.com", "Gmail API")} &gt; <strong>Enable</strong>.</li>
-      </ol>
-      <h2>2. Consent screen</h2>
-      <ol class="setup-steps">
-        <li>${link("https://console.cloud.google.com/auth/overview", "Google Auth Platform")} &gt; <strong>Get started</strong>.</li>
-        <li><strong>App information</strong>: any app name, your email as the support email. Next.</li>
-        <li><strong>Audience</strong>: External. Next.</li>
-        <li><strong>Contact information</strong>: your email. Next.</li>
-        <li><strong>Finish</strong>: agree to the policy, Continue, then <strong>Create</strong>.</li>
-        <li>${link("https://console.cloud.google.com/auth/audience", "Audience")} &gt; <strong>Test users</strong> &gt;
-          <strong>Add users</strong>: your Gmail address, then Save. Leave the app in Testing.</li>
-        <li>${link("https://console.cloud.google.com/auth/scopes", "Data Access")} &gt; <strong>Add or remove scopes</strong>.
-          Paste this under <strong>Manually add scopes</strong>: ${copyBlock(SCOPE)}
-          Add to table, Update, then <strong>Save</strong> at the bottom of the page.</li>
-      </ol>
-      <h2>3. Sign-in client</h2>
-      <ol class="setup-steps">
-        <li>${link("https://console.cloud.google.com/auth/clients/create", "Create client")}: application type
-          <strong>Web application</strong>, any name.</li>
-        <li><strong>Authorized JavaScript origins</strong> &gt; Add URI: ${copyBlock(origin)} Leave redirect URIs empty.</li>
-        <li><strong>Create</strong>, then copy the <strong>Client ID</strong> from the dialog. It's also listed under
-          ${link("https://console.cloud.google.com/auth/clients", "Clients")}.</li>
-      </ol>
-      <h2>4. Client ID</h2>
-      <div class="inline-form">
-        <input id="client-id" type="text" spellcheck="false" placeholder="1234567890-abc123.apps.googleusercontent.com" value="${esc(s.clientId)}" aria-label="Client ID">
-        <button class="primary" data-save-client>Save</button>
-        <span id="client-state" class="dim small">${s.clientId ? "Saved. Connect from the Tracker." : ""}</span>
-      </div>
-      <p class="dim small">A new client can take a few minutes, sometimes hours, to start working. If Google shows an
-        origin error, wait and try again.</p>
-      <h2>5. Connect</h2>
-      <ol class="setup-steps">
-        <li>On the <a href="#/">Tracker</a>, choose <strong>Connect Gmail and sync</strong>.</li>
-        <li>Pick your account. Google says the app is unverified: it's yours, so choose <strong>Continue</strong>.</li>
-        <li>Tick <strong>View your email messages and settings</strong>, then Continue.</li>
-      </ol>
-      <p class="dim small">Access is read-only and lasts 7 days, then you connect again.
-        ${link("https://myaccount.google.com/connections", "Revoke it any time")}.</p>
-    </section>
-
-    <section class="panel">
-      <h2>What to download</h2>
-      <p class="dim small">The first sync runs at about 100 emails a minute. Later ones fetch only new mail.</p>
+      <h2>1. What to export</h2>
       <div class="settings-grid">
         <label class="field"><span>Since</span><input type="date" id="since" value="${esc(s.since)}"></label>
         <label class="field"><span>Before (optional)</span><input type="date" id="before" value="${esc(s.before)}"></label>
@@ -96,12 +71,53 @@ export async function renderGmail(rescan) {
     </section>
 
     <section class="panel">
+      <h2>2. Create the script</h2>
+      <ol class="setup-steps">
+        <li>Open ${link("https://script.google.com/home", "Google Apps Script")} &gt; <strong>New project</strong>.</li>
+        <li><strong>Project Settings</strong> (the gear) &gt; tick
+          <strong>Show "appsscript.json" manifest file in editor</strong>.</li>
+        <li>Back in the <strong>Editor</strong>, open <strong>appsscript.json</strong> and replace everything in it
+          with this. It limits the script to reading mail and to the Drive files it creates.
+          <div data-script="manifest">${preparing}</div></li>
+        <li>Open <strong>Code.gs</strong> and replace everything in it with this, which holds your search from step 1.
+          <div data-script="code">${preparing}</div></li>
+        <li><strong>Save</strong> (Ctrl+S).</li>
+      </ol>
+    </section>
+
+    <section class="panel">
+      <h2>3. Run it</h2>
+      <ol class="setup-steps">
+        <li>With <strong>exportJobMail</strong> selected in the toolbar, choose <strong>Run</strong>.</li>
+        <li><strong>Review permissions</strong> &gt; pick your account. If Google says it hasn't verified the app (it's
+          your own script), choose <strong>Advanced</strong>, then go to your project.</li>
+        <li>Allow both: reading your email, and the Drive files this script creates.</li>
+        <li>Watch the <strong>Execution log</strong>. A run saves a few hundred emails at most: if it says some are
+          still to go, run it again.</li>
+      </ol>
+    </section>
+
+    <section class="panel">
+      <h2>4. Import</h2>
+      <ol class="setup-steps">
+        <li>In ${link("https://drive.google.com/drive/search?q=job-tracker-mail", "Google Drive")}, download the
+          <strong>job-tracker-mail</strong> files.</li>
+        <li>On the <a href="#/">Tracker</a>, choose <strong>Import mail</strong> and pick them all.</li>
+      </ol>
+      <p class="dim small">To update later, run the script again and import the new files: it saves only new mail. The
+        files hold your full emails, so delete them from Drive and your computer once imported. If you lose one before
+        importing it, run <strong>startOver</strong>, then <strong>exportJobMail</strong>.
+        ${link("https://myaccount.google.com/connections", "Remove the script's access any time")}.</p>
+    </section>
+
+    <section class="panel">
       <h2>Your data</h2>
       <p>${plural(mail, "email")} and ${plural(apps.length, "application")} in this browser.</p>
       <div class="actions">
         <button data-export>Export</button>
-        <label class="button-like">Import<input type="file" id="import" accept=".json,application/json" hidden></label>
+        <label class="button-like">Import<input type="file" id="import" accept=".json,application/json" multiple hidden></label>
         <button class="danger" data-delete>Delete everything</button>
+        <span id="import-state" class="dim small" role="status"></span>
       </div>
       <p class="dim small">Exports include your full emails: keep them private.</p>
     </section>
@@ -109,27 +125,39 @@ export async function renderGmail(rescan) {
   bindCopy(root);
   const $ = (sel) => root.querySelector(sel);
 
-  $("[data-save-client]").onclick = async () => {
-    const id = $("#client-id").value.trim();
-    if (id && !CLIENT_ID.test(id)) {
-      $("#client-state").textContent = "That doesn't look like a client ID: it ends in .apps.googleusercontent.com.";
-      return;
+  let latest = 0;
+  async function showScript() {
+    const mine = ++latest;
+    const show = (name, html) => { $(`[data-script="${name}"]`).innerHTML = html; };
+    show("manifest", preparing);
+    show("code", preparing);
+    try {
+      const files = await scriptFiles(s);
+      if (mine !== latest) return; // the settings changed while this one was being made
+      show("manifest", copyBlock(files.manifest));
+      show("code", copyBlock(files.code));
+    } catch (err) {
+      const failed = `<p class="callout info">Couldn't prepare the file: ${esc(err.message)} Reload to try again.</p>`;
+      show("manifest", failed);
+      show("code", failed);
     }
-    await setKV("settings", { ...(await loadSettings()), clientId: id });
-    $("#client-state").textContent = id ? "Saved. Connect from the Tracker." : "Removed.";
-    if (id) prepare(id).catch((err) => { $("#client-state").textContent = err.message; });
-  };
+  }
+  showScript(); // not awaited: Python takes a few seconds to start, and the rest of the page needn't wait
 
   $("[data-save-settings]").onclick = async () => {
     const since = $("#since").value;
     const before = $("#before").value;
-    if (!since) return toast("Pick the first day to download mail from.", "bad");
+    if (!since) return toast("Pick the first day to export mail from.", "bad");
     if (before && before <= since) return toast("The end date has to be after the start date.", "bad");
-    await setKV("settings", { ...(await loadSettings()), since, before, terms: $("#terms").value.trim(),
-      everything: $("#everything").checked, vendorDomains: listOf($("#vendors").value), ignoreSenders: listOf($("#ignore").value) });
+    const old = searchOf(s);
+    s = { ...(await loadSettings()), since, before, terms: $("#terms").value.trim(),
+      everything: $("#everything").checked, vendorDomains: listOf($("#vendors").value), ignoreSenders: listOf($("#ignore").value) };
+    await setKV("settings", s);
+    const changed = searchOf(s) !== old;
+    if (changed) showScript();
     try {
       if (mail) await rescan();
-      toast("Settings saved.", "good");
+      toast(changed ? "Saved. If you already made the script, paste Code.gs again." : "Settings saved.", "good");
     } catch (err) {
       toast(`Saved, but sorting the mail failed: ${err.message}`, "bad");
     }
@@ -146,16 +174,22 @@ export async function renderGmail(rescan) {
   };
 
   $("#import").onchange = async (e) => {
-    const file = e.target.files[0];
+    const files = [...e.target.files];
     e.target.value = "";
-    if (!file) return;
+    if (!files.length) return;
+    const status = $("#import-state");
+    status.textContent = "Importing…";
     try {
-      const added = await importAll(JSON.parse(await file.text()));
+      const { added, unreadable } = await importFiles(files, {
+        onProgress: (p) => { status.textContent = `Reading ${p.done} of ${plural(p.total, "email")}…`; },
+      });
+      status.textContent = "Sorting…";
       await rescan();
-      toast(`Imported: ${plural(added, "new email")}.`, "good");
-      renderGmail(rescan);
+      toast(`Imported: ${plural(added, "new email")}.${unreadable ? ` ${unreadable} couldn't be read.` : ""}`, "good");
+      if (root.isConnected) renderGmail(rescan); // not if you've moved to another page meanwhile
     } catch (err) {
-      toast(err instanceof SyntaxError ? "That file isn't JSON." : err.message, "bad");
+      status.textContent = "";
+      toast(err.message, "bad");
     }
   };
 

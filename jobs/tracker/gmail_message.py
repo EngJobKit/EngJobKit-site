@@ -1,10 +1,10 @@
 """
 gmail_message.py - turn a message from the Gmail API into the record job_tracker.py reads.
 
-The Jobs page downloads each message with `users.messages.get?format=raw` (the full RFC 822
-message, base64url encoded) and hands it to from_api() in the browser's Python (Pyodide). The
-text extraction is the same as the old IMAP scraper's, so a message reads the same whichever
-way it was downloaded.
+The export script (web/apps-script/Code.gs, run in your own Google account) saves each message
+as `users.messages.get?format=raw` returns it (the full RFC 822 message, base64url encoded), and
+the Jobs page hands it to from_api() in the browser's Python (Pyodide). The text extraction is
+the same as the old IMAP scraper's, so a message reads the same whichever way it was downloaded.
 
 Record fields:
   id            Gmail's message id (hex)
@@ -28,7 +28,7 @@ from email.utils import parseaddr, parsedate_to_datetime
 from html.parser import HTMLParser
 
 # Words that appear in nearly every application notice. Gmail does the matching on its side, so
-# only plausible job mail is downloaded. "Download all mail in the range" skips this filter.
+# only plausible job mail is exported. The "All mail in the range" setting skips this filter.
 JOB_TERMS = [
     "application", "applications", "applied", "applying", "applicant", "candidate", "candidacy",
     "interview", "interviews", "interviewing", "assessment", "recruiter", "recruiting", "recruitment",
@@ -47,7 +47,7 @@ def parse_day(s: str) -> dt.datetime:
 def build_query(since: str, before: str | None = None, terms: str | None = None,
                 everything: bool = False) -> str:
     """Gmail search string. Starts a day early and ends a day late so time zones can't hide mail;
-    the page applies the exact UTC cut-offs after download."""
+    the page applies the exact UTC cut-offs after import."""
     start = parse_day(since) - dt.timedelta(days=1)
     parts = [f"after:{start:%Y/%m/%d}"]
     if before:

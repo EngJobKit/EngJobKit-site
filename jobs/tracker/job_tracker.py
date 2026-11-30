@@ -3,13 +3,13 @@
 job_tracker.py - find your job applications in your email and report each one's company,
 position and current status. Rules only (regular expressions); no AI involved.
 
-The Jobs page runs this file in the browser (Pyodide), on the mail it downloads from Gmail
-(gmail_message.py turns each message into the record below). It also runs on its own:
+The Jobs page runs this file in the browser (Pyodide), on the mail you import from Gmail
+(gmail_message.py turns each exported message into the record below). It also runs on its own:
 
   python job_tracker.py scan emails.json [--since D] [--before D] [--format table|json|csv]
   python job_tracker.py validate emails.json expected.json          # check against hand labels
 
-emails.json is the file the page's Export button saves (Connect Gmail > Your data), or any
+emails.json is the file the page's Export button saves (Get your mail > Your data), or any
 {"messages": [...]}: one record per message with id, threadId, internalDate (ms), from, subject,
 labels, body and url.
 

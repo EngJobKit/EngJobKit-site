@@ -1,12 +1,12 @@
-// The tracker: sync job mail from Gmail, sort it into applications with job_tracker.py (in the
+// The tracker: import exported job mail, sort it into applications with job_tracker.py (in the
 // browser's Python), and show them: a status strip that filters, applications over time, the flow
 // of statuses, and a ledger whose rows open into their email trail. Statuses come from rules, not
 // AI; you can set one yourself, hide a row, or hand an application to an AI skill.
 
-import { AuthError, connect, currentToken, forget, prepare, sync } from "./gmail.js";
+import { importFiles } from "./mail-import.js";
 import { py } from "./python.js";
 import { loadSettings } from "./setup.js";
-import { allMessages, getKV, messageIds, putMessages, setKV } from "./store.js";
+import { allMessages, getKV, setKV } from "./store.js";
 import { ago, dayOf, esc, fmtDay, fmtFull, isoDay, mount, plural, safeUrl, toast, topnav } from "./ui.js";
 
 export const STATUS = {
@@ -55,7 +55,7 @@ export function withKeys(apps) {
   });
 }
 
-// Sort every downloaded email again with the current settings, and save the applications.
+// Sort every imported email again with the current settings, and save the applications.
 export async function rescan() {
   const [s, messages, run] = [await loadSettings(), await allMessages(), (await getKV("run")) ?? {}];
   const out = await py("scan", { messages, since: s.since, before: s.before || null,
@@ -69,57 +69,37 @@ export async function rescan() {
 
 // ---------------------------------------------------------------- page state
 const view = { filter: "all", query: "", showHidden: false, origin: "all", open: new Set(), sortBy: "attention", sortDir: 1 };
-let syncing = null; // {abort, progress} while a sync runs; it carries on if you open another tab
+let importing = null; // {done, total, sorting} while an import runs; it carries on if you open another tab
 let page = null; // the tracker on screen, if any: {bar(), notice(msg), done(msg)}
 
-// Called straight from the click, so that connect() can still open Google's window.
-async function doSync(s, run) {
-  if (syncing) return;
-  let accessToken;
-  try {
-    accessToken = await connect(run?.account || "");
-  } catch (err) {
-    page?.notice(err.message);
-    return;
-  }
+async function doImport(files) {
+  if (importing) return;
+  importing = { done: 0, total: 0 };
   page?.notice("");
-  const abort = new AbortController();
-  syncing = { abort, progress: { phase: "listing", listed: 0, todo: 0, done: 0, failed: 0, waitingUntil: 0 } };
   page?.bar();
-  let unreadable = 0;
-  let message = "";
+  let problem = "";
+  let summary = "";
   try {
-    const query = await py("query", { since: s.since, before: s.before || null, terms: s.terms, everything: s.everything });
-    const res = await sync({
-      accessToken, query, known: await messageIds(), signal: abort.signal,
-      onProgress: (p) => { if (syncing) { syncing.progress = p; page?.bar(); } },
-      onBatch: async (batch, account) => {
-        const out = await py("parse", { account, messages: batch });
-        unreadable += out.errors.length;
-        await putMessages(out.messages);
-      },
+    const { added, unreadable } = await importFiles(files, {
+      onProgress: (p) => { importing = p; page?.bar(); },
     });
-    await setKV("run", { ...((await getKV("run")) ?? {}), account: res.account, synced_at: new Date().toISOString(),
-      query, listed: res.listed });
-    const extra = [res.failed.length && `${plural(res.failed.length, "email")} couldn't be downloaded`,
-      unreadable && `${plural(unreadable, "email")} couldn't be read`].filter(Boolean);
-    if (res.stopped) message = "Stopped. What was downloaded is kept; sync again to carry on.";
-    else if (extra.length) message = `${extra.join("; ")}. Sync again to retry.`;
+    summary = `Imported: ${plural(added, "new email")}.`;
+    if (unreadable) problem = `${plural(unreadable, "email")} couldn't be read.`;
   } catch (err) {
-    if (err?.name === "AbortError") message = "Stopped. What was downloaded is kept; sync again to carry on.";
-    else if (err instanceof AuthError) { forget(); message = `${err.message} What was downloaded is kept.`; }
-    else message = `Sync failed: ${err.message}`;
+    problem = `Import failed: ${err.message}`;
   } finally {
-    syncing.progress = { ...syncing.progress, phase: "sorting" };
+    // sort whatever got in, even if a later file failed
+    importing = { ...importing, sorting: true };
     page?.bar();
     try {
       await rescan();
     } catch (err) {
-      message = `Sorting the mail failed: ${err.message}`;
+      problem = `Sorting the mail failed: ${err.message}`;
     }
-    syncing = null;
-    if (page) await page.done(message);
-    else if (message) toast(message, "bad");
+    importing = null;
+    if (summary) toast(summary, "good");
+    if (page) await page.done(problem);
+    else if (problem) toast(problem, "bad");
   }
 }
 
@@ -161,6 +141,12 @@ function sortApps(list) {
 }
 
 // ---------------------------------------------------------------- the page
+// What the page shows, as this browser holds it.
+async function saved() {
+  return { settings: await loadSettings(), apps: (await getKV("apps", [])) ?? [], run: (await getKV("run")) ?? null,
+    overrides: (await getKV("overrides", {})) ?? {}, hidden: (await getKV("hidden", {})) ?? {}, guides: (await getKV("guides", {})) ?? {} };
+}
+
 export async function renderTracker() {
   const sort = await getKV("sort");
   if (sort && SORTS[sort.by]) Object.assign(view, { sortBy: sort.by, sortDir: sort.dir === -1 ? -1 : 1 });
@@ -168,51 +154,42 @@ export async function renderTracker() {
     <h1>Application tracker</h1>
     <p class="lead">Your job applications from Gmail, each with the status from the company's latest email. It runs in
       this browser, and no AI reads your mail.</p>
-    <section class="syncbar" id="syncbar"></section>
+    <section class="mailbar" id="mailbar"></section>
     <div id="notice" class="callout info" hidden></div>
     <div id="body" class="stack"></div>
   </main>`);
   const $ = (sel) => root.querySelector(sel);
-  const state = { settings: await loadSettings(), apps: (await getKV("apps", [])) ?? [], run: (await getKV("run")) ?? null,
-    overrides: (await getKV("overrides", {})) ?? {}, hidden: (await getKV("hidden", {})) ?? {}, guides: (await getKV("guides", {})) ?? {} };
-  if (state.settings.clientId) prepare(state.settings.clientId).catch((err) => notice(err.message));
+  const state = await saved();
 
   function notice(msg) { const n = $("#notice"); n.textContent = msg || ""; n.hidden = !msg; }
 
-  function renderSyncBar() {
+  function renderMailBar() {
     const { run, settings } = state;
-    const bar = $("#syncbar");
-    if (syncing) {
-      const p = syncing.progress;
-      const pct = p.todo ? Math.round((p.done / p.todo) * 100) : 0;
-      const left = p.todo - p.done;
-      const eta = left > 0 ? ` · about ${Math.max(1, Math.round(left / 90))} min left` : "";
-      const wait = p.waitingUntil > Date.now() ? " · Gmail asked to slow down, waiting" : "";
-      const what = p.phase === "listing" ? `Searching Gmail… ${p.listed ? plural(p.listed, "match") : ""}`
-        : p.phase === "downloading" ? `Downloading ${p.done} of ${plural(p.todo, "new email")}${eta}${wait}` : "Sorting…";
-      bar.innerHTML = `<div class="what"><b>${esc(what)}</b><div class="bar"><i style="width:${pct}%"></i></div></div>
-        <div class="acts"><button data-stop>Stop</button></div>`;
+    const bar = $("#mailbar");
+    if (importing) {
+      const p = importing;
+      const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+      const what = p.sorting ? "Sorting…" : p.total ? `Reading ${p.done} of ${plural(p.total, "email")}…` : "Reading the file…";
+      bar.innerHTML = `<div class="what"><b>${esc(what)}</b><div class="bar"><i style="width:${pct}%"></i></div></div>`;
       return;
     }
+    const has = !!run?.messages;
     const range = settings.since ? `mail from ${fmtFull(settings.since)}${settings.before ? ` to ${fmtFull(settings.before)}` : " on"}` : "";
-    const last = run?.synced_at ? `synced ${new Date(run.synced_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : "";
-    const counts = run?.messages ? `${plural(run.messages, "email")} downloaded` : "";
-    const who = run?.account ? esc(run.account) : "Gmail";
-    const head = settings.clientId ? `${plural(state.apps.length, "application")} · ${who}`
-      : state.apps.length ? `${plural(state.apps.length, "application")} · Gmail isn't set up yet` : "Gmail isn't set up yet";
-    bar.innerHTML = `<div class="what"><b>${head}</b><span>${esc([range, counts, last].filter(Boolean).join(" · "))}</span></div>
-      <div class="acts">${settings.clientId
-        ? `<button class="primary" data-sync>${currentToken() ? "Sync now" : run?.account ? "Connect and sync" : "Connect Gmail and sync"}</button>`
-        : `<a class="button-like primary" href="#/gmail">Set up Gmail</a>`}
-        <a class="button-like" href="#/gmail">Settings</a></div>`;
+    const last = run?.imported_at ? `imported ${new Date(run.imported_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : "";
+    const counts = has ? `${plural(run.messages, "email")} in this browser` : "";
+    const head = has ? [plural(state.apps.length, "application"), run.account].filter(Boolean).join(" · ") : "No mail imported yet";
+    const pick = `<label class="button-like ${has ? "primary" : ""}">Import mail<input type="file" data-import accept=".json,application/json" multiple hidden></label>`;
+    bar.innerHTML = `<div class="what"><b>${esc(head)}</b><span>${esc([range, counts, last].filter(Boolean).join(" · "))}</span></div>
+      <div class="acts">${has
+        ? `${pick}<a class="button-like" href="#/gmail">Settings</a>`
+        : `<a class="button-like primary" href="#/gmail">Get your mail</a>${pick}`}</div>`;
   }
 
   const me = {
-    bar: renderSyncBar,
+    bar: renderMailBar,
     notice,
     done: async (msg) => {
-      state.apps = (await getKV("apps", [])) ?? [];
-      state.run = (await getKV("run")) ?? null;
+      Object.assign(state, await saved()); // an imported backup brings settings and statuses too
       render();
       notice(msg);
     },
@@ -226,7 +203,7 @@ export async function renderTracker() {
   }
 
   function render() {
-    renderSyncBar();
+    renderMailBar();
     const all = sortApps(decorate(state.apps, state.overrides, state.hidden));
     const body = $("#body");
     if (!all.length) {
@@ -259,8 +236,6 @@ export async function renderTracker() {
   // ---------------------------------------------------------------- events
   root.addEventListener("click", (e) => {
     const t = e.target;
-    if (t.closest("[data-sync]")) return void doSync(state.settings, state.run);
-    if (t.closest("[data-stop]")) return void syncing?.abort.abort();
     const f = t.closest("[data-f]");
     if (f) { view.filter = f.dataset.f; return render(); }
     const o = t.closest("[data-o]");
@@ -289,6 +264,12 @@ export async function renderTracker() {
     }
   });
   root.addEventListener("change", (e) => {
+    if (e.target.matches("[data-import]")) {
+      const files = [...e.target.files];
+      e.target.value = "";
+      if (files.length) doImport(files);
+      return;
+    }
     if (e.target.id === "sort") return setSort(e.target.value, 1);
     const sel = e.target.closest('[data-act="override"]');
     if (!sel) return;
@@ -313,19 +294,19 @@ export async function renderTracker() {
   }
 
   render();
-  return () => { if (page === me) page = null; }; // a running sync carries on without the page
+  return () => { if (page === me) page = null; }; // a running import carries on without the page
 }
 
 // ---------------------------------------------------------------- pieces
 function welcome({ settings, run }) {
-  const steps = settings.clientId
-    ? `<p>Gmail is set up. <strong>Connect and sync</strong> above downloads your job mail since
-        ${esc(fmtFull(settings.since))}, about a minute per hundred emails the first time.</p>`
-    : `<p><a href="#/gmail">Set up Gmail access</a> once (about ten minutes), then sync from here.</p>`;
+  const steps = run?.messages
+    ? `<p>The tracker reads mail from ${esc(fmtFull(settings.since))}. Check the dates on
+        <a href="#/gmail">Get your mail</a>, or import newer files.</p>`
+    : `<p><a href="#/gmail">Get your mail</a> once (about five minutes): a short script in your own Google account
+        saves your job emails as a file. Then choose “Import mail” above.</p>`;
   return `<div class="panel empty-state">
-    <strong>${run?.synced_at ? "No applications found in that mail yet" : "No applications yet"}</strong>
+    <strong>${run?.messages ? "No applications found in that mail" : "No applications yet"}</strong>
     ${steps}
-    <p class="dim small">Have an export? Import it on <a href="#/gmail">Connect Gmail</a>.</p>
   </div>`;
 }
 

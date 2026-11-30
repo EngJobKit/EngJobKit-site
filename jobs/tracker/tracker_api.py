@@ -29,7 +29,7 @@ def query(args: str) -> str:
 
 def parse(batch: str) -> str:
     """{"account": str, "messages": [api message, ...]} -> {"messages": [record], "errors": [str]}.
-    A message that can't be read is reported and skipped, so one bad message doesn't stop a sync."""
+    A message that can't be read is reported and skipped, so one bad message doesn't stop an import."""
     b = json.loads(batch)
     out, errors = [], []
     for m in b.get("messages", []):
