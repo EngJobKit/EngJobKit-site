@@ -5,7 +5,7 @@ description: Find people at a target company on LinkedIn (recruiters, talent par
 
 # Job contacts
 
-Finds `contacts.count` people (default 3) at a company whom the user could message about a specific role, and drafts a note for each. Settings come from `reference/profile.yaml` in the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it contains `reference/profile.yaml`, otherwise `~/job-search`.
+Finds `contacts.count` people (default 3) at a company whom the user could message about a specific role, and drafts a note for each. Settings come from the user's profile: the file `profile` names in `job-paths.json` (the job-apply skill saves it), otherwise `reference/profile.yaml`. Both are in the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it has `job-paths.json`, `profile.schema.json` or `reference/profile.yaml`, otherwise `~/job-search`.
 
 The user does the outreach. This skill doesn't send connection requests, messages or InMail, and doesn't follow, like or endorse anything. Each of those goes out under the user's name, so it's their call.
 

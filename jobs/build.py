@@ -3,9 +3,10 @@
     python jobs/build.py --out site/jobs
 
 It copies the page (web/), the tracker's Python (tracker/, which the page runs in Pyodide), the
-sample postings the Job finder can load (the kit's examples/postings.json), and
-zips the AI skills kit (job-search/) into job-search.zip for visitors to download. The
-page loads Pyodide from ../practice/vendor/, so build the practice section next to it.
+sample postings the Job finder can load (the kit's examples/postings.json) and the career-record
+skill (one file, to download by itself), and zips the AI skills kit (job-search/) into
+job-search.zip for visitors to download. The page loads Pyodide from ../practice/vendor/, so
+build the practice section next to it.
 
 The zip takes only the kit's tracked parts, named below, so a reference/ or applications/ folder
 with someone's own data in it can never end up on the site.
@@ -23,6 +24,7 @@ WEB = HERE / "web"
 TRACKER = HERE / "tracker"
 KIT = HERE / "job-search"
 SAMPLE_POSTINGS = KIT / "examples" / "postings.json"
+CAREER_RECORD = KIT / "skills" / "career-record" / "SKILL.md"
 
 TRACKER_FILES = ("job_tracker.py", "gmail_message.py", "tracker_api.py")
 # Everything the zip holds, relative to the kit. Folders are taken whole, less SKIP.
@@ -69,6 +71,7 @@ def build(out: Path) -> None:
     for name in TRACKER_FILES:
         shutil.copy(TRACKER / name, out / "py" / name)
     shutil.copy(SAMPLE_POSTINGS, out / "sample-postings.json")
+    shutil.copy(CAREER_RECORD, out / "career-record.md")
     write_kit(out / "job-search.zip")
 
 

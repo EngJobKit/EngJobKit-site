@@ -1,6 +1,7 @@
 """job-apply's batch driver (apply.py) runs any headless AI agent: the command comes from
 $JOB_SEARCH_AGENT, and the step's answer is the last JSON object with the right keys in the
-agent's output, however the agent wraps it."""
+agent's output, however the agent wraps it. Its agents can't ask questions, so it reads where the
+reference folder and profile are from job-paths.json, which the job-apply skill saves."""
 
 from __future__ import annotations
 
@@ -90,6 +91,76 @@ class RunAgent(unittest.TestCase):
         self.assertIsNone(out)
         self.assertIn("agent exited 2", error)
         self.assertIn("blocked by a sign-in page", error)
+
+
+class UserPaths(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name) / "job-search"
+        self.home.mkdir()
+        env = mock.patch.dict(os.environ, {"JOB_SEARCH_DIR": str(self.home)})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def save(self, text: str):
+        (self.home / "job-paths.json").write_text(text, encoding="utf-8-sig")
+
+    def test_defaults_to_the_reference_folder_in_the_job_search_folder(self):
+        self.assertEqual(A.user_paths(), (self.home / "reference", self.home / "reference" / "profile.yaml"))
+
+    def test_reads_the_saved_places_wherever_they_are(self):
+        docs, profile = self.home.parent / "career", self.home.parent / "private" / "me.yaml"
+        self.save(json.dumps({"reference_folder": docs.as_posix(), "profile": profile.as_posix()}))
+        self.assertEqual(A.user_paths(), (docs, profile))
+        self.save(json.dumps({"reference_folder": "docs"}))
+        self.assertEqual(A.user_paths(), (self.home / "docs", self.home / "docs" / "profile.yaml"))
+
+    def test_a_broken_file_is_named(self):
+        for bad in ("{not json", "[]"):
+            self.save(bad)
+            with self.assertRaises(SystemExit) as cm:
+                A.user_paths()
+            self.assertIn("job-paths.json", str(cm.exception))
+
+    def run_a_step(self):
+        app = A.App(url="https://jobs.example.com/1", folder=self.home / "applications" / "x")
+        app.folder.mkdir(parents=True, exist_ok=True)
+        prompts = []
+
+        def agent(app, phase, prompt, args):
+            prompts.append(prompt)
+            return None, "stub"
+
+        with mock.patch.object(A, "run_agent", agent), mock.patch.object(A, "say"):
+            A.run_phase(app, "read", SimpleNamespace(retries=0, linkedin_delay=0))
+        return prompts
+
+    def test_no_agent_starts_without_a_profile(self):
+        with self.assertRaises(SystemExit) as cm:
+            self.run_a_step()
+        self.assertIn("Run /job-apply once", str(cm.exception))
+
+    def test_the_agent_is_told_where_they_are(self):
+        docs = self.home.parent / "career"
+        docs.mkdir()
+        (docs / "profile.yaml").write_text("identity: {}\n", encoding="utf-8")
+        self.save(json.dumps({"reference_folder": docs.as_posix()}))
+        (prompt,) = self.run_a_step()
+        self.assertIn(f"profile is {docs / 'profile.yaml'} and their reference folder is {docs}", prompt)
+
+
+class DataFolder(unittest.TestCase):
+    def test_a_job_search_folder_needs_no_profile_in_it(self):
+        old = os.getcwd()
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("JOB_SEARCH_DIR", None)
+            (Path(d) / "job-paths.json").write_text("{}", encoding="utf-8")
+            os.chdir(d)
+            try:
+                self.assertTrue(A.tracker.data_dir().samefile(d))
+            finally:
+                os.chdir(old)
 
 
 if __name__ == "__main__":

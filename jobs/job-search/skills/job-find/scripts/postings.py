@@ -2,8 +2,8 @@
 """Recent job postings found by the job-find skill.
 
 Keeps postings.json in the job-search folder: JOB_SEARCH_DIR if set, otherwise the current
-directory if it has a reference/profile.yaml, otherwise the repo this script lives in, otherwise
-~/job-search. The agent reads LinkedIn and Indeed search results in the browser and writes what it
+directory if it is one (it has job-paths.json, profile.schema.json or reference/profile.yaml),
+otherwise the kit this script lives in, otherwise ~/job-search. The agent reads LinkedIn and Indeed search results in the browser and writes what it
 saw as a batch file; this script turns batches into clean records (dates, pay, workplace,
 canonical links), merges them without duplicates and lists them. The site's Job finder page
 imports postings.json and charts it. Standard library only.
@@ -50,6 +50,10 @@ TRACKING_PARAMS = {"trk", "trackingid", "refid", "ref", "referrer", "src", "sour
 
 # ---------------------------------------------------------------- where the data lives
 
+# Any of these marks a job-search folder. The profile itself may be kept somewhere else.
+FOLDER_MARKS = ("job-paths.json", "profile.schema.json", "reference/profile.yaml")
+
+
 def data_dir() -> Path:
     env = os.environ.get("JOB_SEARCH_DIR")
     if env:
@@ -61,7 +65,7 @@ def data_dir() -> Path:
     if len(here.parents) > 3:
         candidates.append(here.parents[3])
     for folder in candidates:
-        if (folder / "reference" / "profile.yaml").exists():
+        if any((folder / mark).exists() for mark in FOLDER_MARKS):
             return folder
     return Path.home() / "job-search"
 

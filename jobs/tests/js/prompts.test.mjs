@@ -1,16 +1,19 @@
 // The prompts the AI skills page builds for your agent.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { test } from "node:test";
-import { importSite } from "./harness.mjs";
+import { REPO, importSite, readJobsText } from "./harness.mjs";
 
 const { SKILLS, skill } = await importSite("jobs/prompts.js");
 
 test("every skill has what the page shows", () => {
-  assert.deepEqual(SKILLS.map((s) => s.id), ["job-find", "job-apply", "job-answers", "job-contacts", "interview-prep"]);
+  assert.deepEqual(SKILLS.map((s) => s.id), ["career-record", "job-find", "job-apply", "job-contacts", "interview-prep"]);
+  // these run with nothing typed in (the skill asks, or uses your profile); the others need input
+  const bare = ["career-record", "job-find", "job-apply"];
   for (const s of SKILLS) {
-    assert.ok(s.title && s.does && s.fields.length, s.id);
-    // job-find runs on its defaults (your profile's roles and locations); the others need input
-    assert.equal(s.prompt({}), s.id === "job-find" ? "/job-find" : "", `${s.id} with nothing filled in`);
+    assert.ok(s.title && s.does && Array.isArray(s.fields), s.id);
+    assert.equal(s.prompt({}), bare.includes(s.id) ? `/${s.id}` : "", `${s.id} with nothing filled in`);
   }
 });
 
@@ -20,6 +23,7 @@ test("the skills that drive a browser are marked as using Chrome", () => {
 
 test("job-apply: one link per line, and a batch command for several", () => {
   const s = skill("job-apply");
+  assert.equal(s.prompt({ links: " \n " }), "/job-apply", "no links: the skill asks for them");
   assert.equal(s.prompt({ links: " https://a.example/1 \n\n" }), "/job-apply https://a.example/1");
   assert.equal(s.batch({ links: "https://a.example/1" }), "");
   const v = { links: "https://a.example/1\r\nhttps://b.example/2" };
@@ -27,13 +31,10 @@ test("job-apply: one link per line, and a batch command for several", () => {
   assert.equal(s.batch(v), "python skills/job-apply/scripts/apply.py run https://a.example/1 https://b.example/2");
 });
 
-test("job-answers numbers the questions", () => {
-  const s = skill("job-answers");
-  assert.equal(s.prompt({ company: "Northwind", role: "Backend Engineer", link: "https://n.example/job",
-    questions: "Why us? (500 characters)\n\nA project you're proud of" }),
-  "/job-answers Draft answers to these application questions for the Backend Engineer role at Northwind.\n"
-    + "Posting: https://n.example/job\n\n1. Why us? (500 characters)\n2. A project you're proud of");
-  assert.equal(s.prompt({ questions: "Why us?" }), "/job-answers Draft answers to these application questions.\n\n1. Why us?");
+test("the career-record skill is a download of its own, the same file the kit holds", async () => {
+  const s = skill("career-record");
+  const kit = await readFile(join(REPO, "jobs", "job-search", "skills", s.id, "SKILL.md"), "utf8");
+  assert.equal(await readJobsText(s.download), kit);
 });
 
 test("job-contacts needs the company", () => {

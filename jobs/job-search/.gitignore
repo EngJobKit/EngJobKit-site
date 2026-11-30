@@ -16,6 +16,9 @@
 # They can quote details of your interview loop from your email.
 /guides/
 
+# Where your reference folder and profile are, as job-apply saved them.
+/job-paths.json
+
 # Application tracker (companies, roles, statuses, notes).
 /tracker.csv
 /tracker.csv.tmp

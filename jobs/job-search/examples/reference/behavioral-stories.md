@@ -2,7 +2,7 @@
 
 > Fictional example. Write your real stories in the same shape (situation, what
 > you did, result, what you learned) and save them in `reference/`. The
-> job-answers skill picks the one that best fits each question.
+> job-apply skill picks the one that best fits each question.
 
 ## Disagreement with a stakeholder: the ledger cutover date
 

@@ -2,7 +2,7 @@
 
 > Fictional example of a project write-up. Real design docs are often
 > employer-confidential, which is why `reference/` is gitignored. The
-> job-answers skill uses docs like this for detail but describes the work in
+> job-apply skill uses docs like this for detail but describes the work in
 > general terms, leaving out internal system names and internal-only numbers.
 
 Author: Jordan Example · Status: Done (2025) · Team: Payments Platform, Contoso

@@ -13,11 +13,11 @@ Three tools for the job search, on one page of the site:
   skill saved to `postings.json`: postings per day by site, the companies posting most, advertised
   pay, and a table that hands any posting to the job-apply prompt. You import the file (or load
   the sample, `job-search/examples/postings.json`); the page never searches on its own.
-- **AI skills** (`#/skills`): five agent skills (SKILL.md) that find postings and do the busywork of applying. A
-  profile form at the top (saved in this browser) goes into the downloaded kit as
-  `reference/profile.yaml`; one "Before you start" list covers setup and the reference docs to
-  collect; each skill's card takes the details and builds the prompt to copy into your AI agent.
-  The page never runs a skill: your agent does, on your computer.
+- **AI skills** (`#/skills`): five agent skills (SKILL.md) that find postings and do the busywork of applying. One
+  "Before you start" list covers the kit download, setup and the reference docs to collect; each
+  skill's card takes any details and builds the prompt to copy into your AI agent. The page asks
+  for nothing personal (the job-apply skill collects your profile when you run it) and never runs
+  a skill: your agent does, on your computer.
 
 It also has an **Open jobs** page (`#/open`, `web/open.js`): no listings yet, just the address
 employers write to to post a position (`CONTACT_EMAIL`, a placeholder for now).
@@ -43,14 +43,12 @@ WebAssembly, the same build the practice section uses), in a Web Worker. `gmail_
 turns Gmail's raw messages into records, and `tracker_api.py` is the JSON-in, JSON-out surface
 the page calls.
 
-**Storage.** Mail, applications, settings, the statuses you set and your skills profile stay in
+**Storage.** Mail, applications, settings, the statuses you set and imported postings stay in
 the browser's IndexedDB (database `swe-prac-jobs`). Export and Import (on the Connect Gmail page)
 move them between browsers; the export holds the full text of your job emails, so keep it private.
 
-**The kit download.** The Download button fetches the `job-search.zip` the build made and adds
-`reference/profile.yaml` to it in the page (`zip.js`), so the profile never leaves the browser.
-`profile.js` writes the YAML; required answers left blank are written as `TODO`, which the skills
-ask for before filling a form.
+**The downloads.** The AI skills page links two files the build makes: `job-search.zip` (the whole
+kit) and `career-record.md` (the one skill meant for a work computer).
 
 **The AI agent.** A static page can't drive your agent or your browser, so it hands off a prompt.
 The skills that fill forms and search LinkedIn and Indeed need the agent connected to Chrome.
@@ -61,7 +59,7 @@ The same goes for the Job finder: the job-find skill searches in your Chrome and
 
 ```
 web/          the page: jobs.js (router), tracker.js, finder.js + finder-data.js (Job finder), skills.js +
-              prompts.js + profile.js + zip.js, setup.js (Gmail setup, settings, export/import), open.js (Open jobs), gmail.js (sign-in and the paced sync), store.js
+              prompts.js, setup.js (Gmail setup, settings, export/import), open.js (Open jobs), gmail.js (sign-in and the paced sync), store.js
               (IndexedDB), python.js + tracker-worker.js + tracker-py.js (Pyodide), ui.js, jobs.css
 tracker/      job_tracker.py (the rules; also a command-line tool), gmail_message.py, tracker_api.py
 job-search/   the AI skills kit, zipped into the site as job-search.zip (see its README)

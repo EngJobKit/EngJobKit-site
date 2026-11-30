@@ -103,7 +103,7 @@ export async function renderGmail(rescan) {
         <label class="button-like">Import<input type="file" id="import" accept=".json,application/json" hidden></label>
         <button class="danger" data-delete>Delete everything</button>
       </div>
-      <p class="dim small">Exports include your full emails and your profile: keep them private.</p>
+      <p class="dim small">Exports include your full emails: keep them private.</p>
     </section>
   </main>`);
   bindCopy(root);
@@ -160,7 +160,7 @@ export async function renderGmail(rescan) {
   };
 
   $("[data-delete]").onclick = async () => {
-    if (!confirm("Delete all your mail, applications, settings, profile and postings from this browser?")) return;
+    if (!confirm("Delete all your mail, applications, settings and postings from this browser?")) return;
     await clearAll();
     toast("Deleted.", "good");
     renderGmail(rescan);

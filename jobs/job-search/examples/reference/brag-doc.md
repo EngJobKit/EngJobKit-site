@@ -1,7 +1,7 @@
 # Brag doc: Jordan Example
 
 > Fictional example. Your real `reference/` folder is gitignored. Keep a running
-> list like this one, with numbers you can defend, and the job-answers skill
+> list like this one, with numbers you can defend, and the job-apply skill
 > will pull from it.
 
 ## Contoso, Payments Platform (Senior Software Engineer)

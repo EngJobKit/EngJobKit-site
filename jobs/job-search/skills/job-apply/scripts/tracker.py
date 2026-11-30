@@ -2,9 +2,9 @@
 """Job application tracker used by the job-apply skill.
 
 Keeps one row per application in tracker.csv inside the job-search folder:
-JOB_SEARCH_DIR if set, otherwise the current directory if it has a
-reference/profile.yaml, otherwise the repo this script lives in, otherwise
-~/job-search.
+JOB_SEARCH_DIR if set, otherwise the current directory if it is one (it has
+job-paths.json, profile.schema.json or reference/profile.yaml), otherwise the
+kit this script lives in, otherwise ~/job-search.
 Standard library only. The CSV opens cleanly in Excel or Google Sheets.
 
 Try it on the fake data: JOB_SEARCH_DIR=examples python tracker.py list
@@ -43,6 +43,10 @@ TRACKING_PARAMS = {
 }
 
 
+# Any of these marks a job-search folder. The profile itself may be kept somewhere else.
+FOLDER_MARKS = ("job-paths.json", "profile.schema.json", "reference/profile.yaml")
+
+
 def data_dir() -> Path:
     env = os.environ.get("JOB_SEARCH_DIR")
     if env:
@@ -54,7 +58,7 @@ def data_dir() -> Path:
     if len(here.parents) > 3:
         candidates.append(here.parents[3])
     for folder in candidates:
-        if (folder / "reference" / "profile.yaml").exists():
+        if any((folder / mark).exists() for mark in FOLDER_MARKS):
             return folder
     return Path.home() / "job-search"
 

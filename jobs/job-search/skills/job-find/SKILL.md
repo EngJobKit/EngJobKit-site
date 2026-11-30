@@ -5,7 +5,7 @@ description: Search LinkedIn and Indeed in the user's own browser for recently p
 
 # Job find
 
-Searches LinkedIn and Indeed for jobs posted recently, reading only the search results pages, and keeps what it finds in `postings.json` in the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it contains `reference/profile.yaml`, otherwise `~/job-search`. The site's **Jobs > Job finder** page imports that file and charts it.
+Searches LinkedIn and Indeed for jobs posted recently, reading only the search results pages, and keeps what it finds in `postings.json` in the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it has `job-paths.json`, `profile.schema.json` or `reference/profile.yaml`, otherwise `~/job-search`. The site's **Jobs > Job finder** page imports that file and charts it.
 
 This skill only looks. It never applies, saves a job, sets an alert or messages anyone: those are the user's actions, under their name. To apply to something it finds, the user hands the link to the `job-apply` skill.
 
@@ -13,7 +13,7 @@ Run the script by its absolute path so it works from any shell: `python <this sk
 
 ## 1. Plan the searches
 
-Read `reference/profile.yaml`. If it's missing, the user can still give keywords and places in the prompt; otherwise tell them to set up the profile (see the job-search README) and stop.
+Read the user's profile: the file `profile` names in `job-paths.json` in the job-search folder, otherwise `reference/profile.yaml` there. If it's missing, the user can still give keywords and places in the prompt; otherwise tell them to run `/job-apply`, which creates it, and stop.
 
 - **Keywords:** 1 to 3 short phrases built from `preferences.target_roles`, the way a job board matches them: 2 to 4 words, no "or" and no slashes. "Senior or staff backend / infrastructure software engineer" becomes `senior backend engineer` and `senior infrastructure engineer`. Leave out seniority words if the target roles don't name a level.
 - **Places:** one search per entry in `location.acceptable_locations`. An area ("Denver area, onsite or hybrid (Denver, Boulder, ...)") searches its main city with the state, `Denver, CO`; the job board's own radius covers the suburbs. A remote entry ("Remote within the US") is a remote search with the location `United States`.

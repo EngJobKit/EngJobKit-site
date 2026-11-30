@@ -1,7 +1,7 @@
 # Answers: Northwind Traders, Senior Backend Engineer
 Drafted 2026-11-20. Review before submitting.
 
-> Fictional example of the `answers.md` the job-answers skill writes.
+> Fictional example of the `answers.md` the job-apply skill writes.
 
 ## 1. Why do you want to work at Northwind Traders? (limit: 1,000 characters)
 

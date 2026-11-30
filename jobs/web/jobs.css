@@ -68,18 +68,6 @@ a.button-like.primary:hover, label.button-like.primary:hover { background: var(-
 .sub-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); margin: 6px 0 4px; }
 .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
 
-/* ---------- skills: profile ---------- */
-.profile-form { display: flex; flex-direction: column; gap: 14px; }
-.profile-group { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 14px; margin: 0; min-width: 0; }
-.profile-group legend { padding: 0 6px; font-weight: 600; font-size: 13.5px; }
-details.profile-group > summary { cursor: pointer; font-weight: 600; font-size: 13.5px; padding: 2px 0; }
-details.profile-group > summary .dim { font-weight: 400; margin-left: 6px; }
-details.profile-group[open] > summary { margin-bottom: 12px; }
-.profile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px 14px; align-items: start; }
-.profile-grid .wide { grid-column: 1 / -1; }
-.profile-grid .check { align-self: center; }
-.req { color: var(--accent); font-weight: 600; }
-
 /* ---------- skills ---------- */
 .skill-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 14px; }
 .skill-card {
@@ -94,6 +82,7 @@ details.profile-group[open] > summary { margin-bottom: 12px; }
 .skill-card header .chip { margin-right: auto; }
 .skill-card header h2 + .skill-name { margin-left: auto; }
 .doc-list { margin: 6px 0; padding-left: 18px; display: grid; gap: 4px; }
+.kit-download { margin-top: 8px; }
 .fields { display: grid; gap: 10px; }
 .prompt-area { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
 .empty-prompt { border: 1px dashed var(--border-strong); border-radius: 6px; padding: 12px; color: var(--text-faint); font-size: 13px; }

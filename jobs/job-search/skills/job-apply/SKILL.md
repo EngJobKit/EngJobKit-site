@@ -1,37 +1,58 @@
 ---
 name: job-apply
-description: Fill out job applications for the user from their saved profile. Give it one or more job posting links and it reads each posting, checks the location against the user's acceptable locations, opens the application in Chrome, fills contact details, work authorization, EEO/self-ID answers and the resume upload, drafts answers to written questions, finds people at the company on LinkedIn to contact, logs the application in a tracker, and stops before submitting so the user can review. Use this whenever the user pastes job links (Greenhouse, Lever, Ashby, Workday, iCIMS, LinkedIn, company careers pages) or says things like "apply to this", "fill this out", "here are a few jobs", "start applications for these", and also when they ask about their application tracker or want to mark an application submitted, rejected, or interviewing.
+description: Fill out job applications and draft written answers. A run asks for the user's reference folder, profile file (creating it from their answers if there is none) and job links. For each link it reads the posting, checks the location, fills the application in Chrome (contact details, work authorization, EEO/self-ID, resume upload), drafts written answers and cover letters in the user's voice from their reference docs, finds people to contact, logs it in a tracker, and stops before submitting. Use whenever the user pastes job links (Greenhouse, Lever, Ashby, Workday, iCIMS, LinkedIn, company careers pages), says things like "apply to this" or "fill this out", pastes application questions or wants draft answers or a cover letter, or asks about their application tracker or marks an application submitted, rejected or interviewing.
 ---
 
 # Job apply
 
-Turns a job link into an application that's filled in and waiting for the user's review, plus a folder holding the posting, drafted answers and people to contact. Everything about the user (identity, location rules, target roles, work authorization, EEO answers, resume) comes from their profile. Nothing about them is written into this skill.
+Turns a job link into an application that's filled in and waiting for the user's review, plus a folder holding the posting, drafted answers and people to contact. Everything about the user (identity, location rules, target roles, work authorization, EEO answers, resume) comes from their profile and reference folder. Nothing about them is written into this skill.
 
 The user reviews and submits. Everything entered on a form is something the user is telling an employer, so accuracy matters more than completeness: when the profile or resume doesn't answer a question, leave it blank and put it on the "needs you" list rather than guessing.
 
 ## Where things live
 
-Paths are relative to the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it contains `reference/profile.yaml`, otherwise `~/job-search`. Relative paths inside the profile (resume, reference folder) are relative to it too; make them absolute before passing them to a tool.
+The **job-search folder** holds what this skill writes: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it has `job-paths.json`, `profile.schema.json` or `reference/profile.yaml`, otherwise `~/job-search`.
 
 | What | Path |
 |---|---|
-| Profile (personal data, EEO answers, location rules, target roles, resume path, reference docs) | `reference/profile.yaml` |
-| Resume, stories and project write-ups | `reference/` |
+| Where the user's reference folder and profile are | `job-paths.json` in the job-search folder |
+| Profile (personal data, EEO answers, location rules, target roles, resume path, reference docs) | the file the user names (default `reference/profile.yaml`) |
+| Resume, career record, stories and project write-ups | the reference folder the user names (default `reference/`) |
 | One folder per application | `applications/<YYYY-MM-DD>-<company>-<role>/` (lowercase, hyphens, under ~60 characters) |
 | Tracker (CSV, opens in Excel) | `tracker.csv`, managed by this skill's `scripts/tracker.py` |
+| Questions to ask when there's no profile | this skill's `references/profile-questions.md` |
+| How to draft written answers and cover letters | this skill's `references/written-answers.md` |
 | Site-specific tips (Greenhouse, Lever, Ashby, Workday, LinkedIn, ...) | this skill's `references/ats-notes.md` |
-| Drafting written answers | the `job-answers` skill |
 | Finding people to contact | the `job-contacts` skill |
 | What each file looks like, with fake data | `examples/` |
 
-`reference/` (profile, resume, stories and docs), the application folders and the tracker are gitignored because they hold personal data. Write personal data only to those places, never into the skills or `examples/`.
+Write personal data only to the reference folder, the profile, `job-paths.json`, the application folders and the tracker, never into the skills or `examples/`.
 
 Run the tracker by its absolute path so it works from either shell: `python <this skill's directory>/scripts/tracker.py <find|add|update|list> ...` (add `--help` for options). It finds the job-search folder the same way.
 
+## Start of a run
+
+Ask for these three in one message, leaving out any the user already gave, and wait for the answer before opening any link:
+
+1. **Reference folder:** where their resume, career record, stories and project write-ups are.
+2. **Profile file:** where `profile.yaml` (the answers that go on forms) is, or should be saved.
+3. **Job links:** the postings to apply to.
+
+Offer the paths saved in `job-paths.json` as defaults, so the user only has to confirm. The first time, suggest `reference/` and `reference/profile.yaml` in the job-search folder. Then save both as absolute paths with forward slashes:
+
+```json
+{"reference_folder": "C:/Users/me/job-search/reference", "profile": "C:/Users/me/job-search/reference/profile.yaml"}
+```
+
+- If the reference folder doesn't exist or there's no resume to be found, say so and ask for the right folder or file. The `career-record` skill can start a reference folder.
+- **If the profile doesn't exist**, ask every question in `references/profile-questions.md` and write the file.
+
+Tracker updates (at the end) need none of this.
+
 ## Setup check (once per session)
 
-1. Read `reference/profile.yaml`. If it doesn't exist, tell the user to copy `examples/reference/profile.yaml` to `reference/profile.yaml` in the job-search folder and fill it in, then stop. If anything this run needs still says `TODO` or still has the example's fake values (the name "Jordan Example", an `@example.com` email), list those fields and ask the user for them before touching any form. Offer to write their answers into the profile so they only answer once.
-2. Read the resume at `resume.path`. Blank `background` fields in the profile come from it: current employer and title are the most recent role, plus education and years of experience. If the file is missing, ask the user to save it there.
+1. Read the profile. If anything this run needs still says `TODO` or still has the example's fake values (the name "Jordan Example", an `@example.com` email), ask the user for those fields before touching any form, and write the answers into the profile so they only answer once.
+2. Read the resume at `resume.path`: absolute, or relative to the reference folder, then to the job-search folder. Make it absolute before passing it to a tool. Blank `background` fields in the profile come from it: current employer and title are the most recent role, plus education and years of experience. If the file is missing, ask where it is and save the path.
 3. Check that you can use the user's own signed-in Chrome. If you can't, tell the user to connect their agent to Chrome, then stop. Work in new tabs, one per application, and leave the user's other tabs alone.
 
 ## For each job link
@@ -53,7 +74,7 @@ Work through links one at a time, since they share one browser.
 
 ### 3. Fill the form
 
-Profile values that have a fixed set of answers are stored as keys (`not_a_protected_veteran`, `us_citizen`, `decline`), not as form wording; the allowed keys are in `profile.schema.json` at the repo root. Answer with the form option that means the same thing, since every employer words these differently: `true` / `false` become Yes / No; `decline` becomes the form's decline option ("Decline to self-identify", "I don't wish to answer", "Prefer not to say"); `eeo.other_self_id_questions: ask` means leave that question blank and list it. If no option on the form has the meaning, leave it blank and list it rather than picking the nearest-sounding one.
+Profile values that have a fixed set of answers are stored as keys (`not_a_protected_veteran`, `us_citizen`, `decline`), not as form wording; the keys are listed in `references/profile-questions.md`. Answer with the form option that means the same thing, since every employer words these differently: `true` / `false` become Yes / No; `decline` becomes the form's decline option ("Decline to self-identify", "I don't wish to answer", "Prefer not to say"); `eeo.other_self_id_questions: ask` means leave that question blank and list it. If no option on the form has the meaning, leave it blank and list it rather than picking the nearest-sounding one.
 
 Go section by section. Find the section's form fields, set plain inputs, textareas, native selects and checkboxes directly, and click and type for custom dropdowns and button groups. Re-read each section afterwards to confirm the values stuck, because custom widgets often ignore values set programmatically.
 
@@ -63,13 +84,13 @@ Go section by section. Find the section's form fields, set plain inputs, textare
 | Location, city, address | `location.*`; for a single-line location field use "`<city>`, `<state>`" |
 | Current employer / title, years of experience, education | `background.*`, or the resume where those are blank |
 | Resume / CV | Upload `resume.path` (absolute) straight to the form's file input. Don't click the upload button: it opens a native file picker you can't operate. If the upload is rejected, ask the user to attach the file and name the exact button. |
-| Cover letter | If optional, leave it empty unless the user asked for one. If required, draft it with `job-answers`. |
+| Cover letter | If optional, leave it empty unless the user asked for one. If required, draft it (step 4). |
 | Authorized to work / need sponsorship now or later / citizenship | `work_authorization.*` |
 | Security clearance | Holds one: `work_authorization.security_clearance`. Willing or able to obtain one: `work_authorization.willing_to_obtain_clearance`. |
 | Languages | `identity.languages` |
 | Willing to relocate? | `location.open_to_relocation`. If the office is in an area the user already lives in or listed in `acceptable_locations`, answer Yes / not applicable. |
 | Able to work onsite or hybrid at an office in one of `acceptable_locations`? | Yes |
-| Desired salary | The user sets this per job (`preferences.salary_expectation: ask-per-job`). Leave it blank, keep filling, and ask in the summary, quoting the posted pay range if there is one. Fill it in once they answer. |
+| Desired salary | `preferences.salary_expectation`. When it's `ask-per-job`, leave it blank, keep filling, and ask in the summary, quoting the posted pay range if there is one. Fill it in once they answer. |
 | Start date / notice period | `preferences.earliest_start` |
 | How did you hear about us? | The source the user mentioned, otherwise `preferences.heard_about_default` |
 | Gender, pronouns, Hispanic/Latino, race, veteran status, disability | `eeo.*`, choosing the option closest in meaning (wording varies between forms, e.g. a combined "White (Not Hispanic or Latino)" option) |
@@ -87,9 +108,9 @@ If the site parses the resume into work-history fields (Workday, Lever, Ashby), 
 
 ### 4. Written questions
 
-Collect each free-text question with its exact wording and any length limit, then use the `job-answers` skill with this application's folder. It writes `answers.md`. Paste the drafts into their fields and list them in the summary as drafts to read before submitting.
+Collect each free-text question with its exact wording and any length limit, then draft the answers as `references/written-answers.md` says, writing `answers.md` in this application's folder. Paste the drafts into their fields and list them in the summary as drafts to read before submitting.
 
-**Human-check questions.** Some forms add an instruction to a question to detect AI-written or auto-filled applications: start with a code word ("kiwi"), answer in all lowercase, include a phrase, and so on. Collect these too and have `job-answers` draft them, following the instruction exactly, so the user has a starting point. But don't type them into the form. They are bot-detection checks, so leave the field empty, mark the draft "Enter yourself" in `answers.md`, and list it in the summary so the user can paste or retype it.
+**Human-check questions.** Some forms add an instruction to a question to detect AI-written or auto-filled applications: start with a code word ("kiwi"), answer in all lowercase, include a phrase, and so on. Draft these too, following the instruction exactly, so the user has a starting point. But don't type them into the form. They are bot-detection checks, so leave the field empty, mark the draft "Enter yourself" in `answers.md`, and list it in the summary so the user can paste or retype it.
 
 ### 5. Stop before submitting
 
@@ -116,6 +137,10 @@ After the last link, give a short summary per job:
 - Contacts: the people found, with profile links (details in `contacts.md`)
 
 End with the folder paths.
+
+## Drafting answers without filling a form
+
+When the user only wants answers or a cover letter (they pasted questions, or there's no form to fill), don't ask for job links. Ask for the reference folder, and the profile if they have one (a missing profile doesn't need the questions here), then follow `references/written-answers.md`.
 
 ## Tracker updates
 

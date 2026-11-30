@@ -1,20 +1,13 @@
----
-name: job-answers
-description: Draft answers to job application questions in the user's voice, grounded in their resume, their local reference folder and the reference docs linked in their Google Drive. Covers "why this company", "why this role", "tell us about a project you're proud of", leadership, conflict and failure stories, cover letters, and "anything else we should know". Use this whenever an application has free-text questions, when the user pastes application questions and wants draft responses, or when they want a cover letter for a specific job, including when called from the job-apply skill.
----
+# Written answers and cover letters
 
-# Job answers
-
-Drafts first-pass answers to application questions for the kind of role in the profile's `preferences.target_roles`. The user edits and owns the final words. The aim is a strong, accurate draft that sounds like a person wrote it about something they did.
-
-Paths are relative to the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it contains `reference/profile.yaml`, otherwise `~/job-search`. Relative paths inside the profile are relative to it too.
+Draft first-pass answers to application questions ("why this company", a project you're proud of, leadership, conflict and failure stories, cover letters, "anything else") for the kind of role in the profile's `preferences.target_roles`. The user edits and owns the final words. The aim is a strong, accurate draft that sounds like a person wrote it about something they did.
 
 ## Gather inputs
 
 - **Questions:** exact wording plus any length limit (characters or words), from the form or the user.
 - **The job:** `job.md` in the application folder. If there's no folder, use the posting text or URL the user gave.
-- **Profile:** `reference/profile.yaml`, for `reference_folder`, `reference_docs`, `resume`, `background` and `preferences`. If it doesn't exist, tell the user to copy `examples/reference/profile.yaml` to `reference/profile.yaml` and fill it in.
-- **Reference folder:** every file in `reference_folder` (default `reference/`) except `profile.yaml` and the resume, which are covered above and below. Read `.md`, `.txt` and `.pdf` files directly. For `.docx`, run `python <this skill's directory>/scripts/docx_to_text.py "<file>"` (pass several files at once if you like), since no Word reader may be installed. If the folder holds many files, read the ones whose names fit the question first. This folder is the user's main store of stories and project write-ups.
+- **Profile:** `reference_docs`, `resume`, `background` and `preferences`.
+- **Reference folder:** every file in it except the profile and the resume. Read `.md`, `.txt` and `.pdf` files directly. For `.docx`, run `python <this skill's directory>/scripts/docx_to_text.py "<file>"` (pass several files at once if you like), since no Word reader may be installed. If the folder holds many files, read the ones whose names fit the question first. This folder is the user's main store of stories and project write-ups.
 - **Resume:** the Google Doc at `resume.google_doc_url` if set, otherwise the PDF at `resume.path`.
 - **Reference docs:** each `reference_docs[].url`. For a Google Doc, the file ID is the part of the URL between `/d/` and the next `/`. Read it through your Google Drive access, which also covers PDFs and Word files in Drive. If a doc won't load (no Drive access, permissions, deleted, wrong link), name it to the user and carry on with what you have.
 - **Past answers:** earlier `applications/*/answers.md` files. Skim them for similar questions. Reusing good material keeps the user's stories consistent across applications, but tailor each answer to this company rather than copying.
@@ -33,7 +26,7 @@ Hiring managers for experienced roles read a lot of these. The ones that stand o
 - **Voice:** first person, plain and direct, confident without hype. Avoid "thrilled", "excited", "passionate", "leverage", "fast-paced environment", "I believe I would be a great fit", restating the question, and stacks of em-dashes.
 - **Length:** respect limits exactly. Count characters when the limit is in characters, and leave about 5% headroom. With no limit: short-answer fields 80–150 words, "why us" 100–180 words, cover letters 250–350 words in three or four paragraphs, "anything else" one to three sentences or nothing.
 - **Salary, start date and logistics** come from the profile's `preferences`, not from drafting.
-- **Human-check questions.** If a question carries an instruction meant to catch AI-written answers ("start with the word kiwi", "use all lowercase", "include the phrase ..."), draft it anyway and follow the instruction exactly, including the sentence count. Mark it **Entry: enter yourself** in the output. The caller must not type it into the form; the user pastes or retypes it. These questions usually ask for a specific personal story (a time something you built broke, a project you're proud of), so the usual rule applies: use only facts from the user's materials, and use an `[ADD: ...]` placeholder where there's no real story to tell. Never invent one.
+- **Human-check questions.** If a question carries an instruction meant to catch AI-written answers ("start with the word kiwi", "use all lowercase", "include the phrase ..."), draft it anyway and follow the instruction exactly, including the sentence count. Mark it **Entry: enter yourself** in the output. Don't type it into the form; the user pastes or retypes it. These questions usually ask for a specific personal story (a time something you built broke, a project you're proud of), so the usual rule applies: use only facts from the user's materials, and use an `[ADD: ...]` placeholder where there's no real story to tell. Never invent one.
 
 ## Output
 
@@ -52,4 +45,4 @@ Check: <placeholders or facts to confirm, or "nothing">
 Entry: <"enter yourself" for human-check questions; omit otherwise>
 ```
 
-Return the drafts and any flags to the caller. When the user pasted questions without an application folder, give the drafts in chat and offer to save them.
+With no application folder (the user pasted questions), give the drafts in chat and offer to save them.

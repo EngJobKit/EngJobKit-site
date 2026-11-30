@@ -1,14 +1,13 @@
 # Job application profile (EXAMPLE: every value here is fictional)
 # -----------------------------------------------------------------------------
-# Copy this file to reference/profile.yaml at the repo root and replace the
-# values with your own. reference/ is gitignored, so your copy (and your resume
-# and docs next to it) stay on your machine.
+# The job-apply skill asks where your profile is and, if there isn't one yet,
+# asks you the questions and writes it. To write it by hand instead, copy this
+# file to reference/profile.yaml in the job-search folder (reference/ is
+# gitignored) and replace the values with your own.
 #
-# Read by the job-apply, job-answers and job-contacts skills. Leave optional
-# fields as "" if you don't want them used. The skills refuse to fill forms
-# while the profile still has these example values.
-#
-# Relative paths (resume, reference folder) are relative to the repo root.
+# Read by the job-apply, job-find and job-contacts skills. Leave optional fields
+# as "" if you don't want them used. The skills refuse to fill forms while the
+# profile still has these example values.
 
 identity:
   first_name: "Jordan"
@@ -37,7 +36,7 @@ location:
 
 # Fields with a fixed set of answers hold a key, not the wording a form uses; the
 # skill picks the form option with the same meaning. The allowed keys are listed
-# below and in profile.schema.json at the repo root (the source of truth, and
+# below and in profile.schema.json in the job-search folder (the source of truth, and
 # what your editor validates against). Yes/no answers are true / false.
 work_authorization:
   # us_citizen | us_permanent_resident | work_visa | other
@@ -111,19 +110,16 @@ preferences:
   heard_about_default: "Company careers page"
 
 resume:
-  # Uploaded as-is, so employers see this filename.
-  path: "reference/Jordan_Example_Resume.pdf"
+  # A file in your reference folder, or an absolute path. Uploaded as-is, so
+  # employers see this filename.
+  path: "Jordan_Example_Resume.pdf"
   # Optional: a Google Doc version, read for text when drafting answers.
   google_doc_url: ""
 
-# Local reference material: every file in this folder (other than this
-# profile and the resume) is read when drafting answers. PDF, Markdown (.md), .txt and .docx all work; descriptive filenames
-# help ("payments-ledger-migration-design.md"). See examples/reference/.
-reference_folder: "reference"
-
 reference_docs:
-  # Google Drive docs, also read when drafting. Remove an entry if you
-  # download that doc into reference_folder, so it isn't read twice.
+  # Google Drive docs, read when drafting along with every file in your
+  # reference folder. Remove an entry if you download that doc into the folder,
+  # so it isn't read twice.
   - url: "https://docs.google.com/document/d/EXAMPLE_DOC_ID/edit"
     use_for: "On-call and alerting redesign: the proposal, the rollout plan, and before/after page volume"
 

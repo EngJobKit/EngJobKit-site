@@ -1,9 +1,10 @@
 """The site build: the landing page, both sections side by side, and a skills zip that can never
-carry anyone's own job-search data."""
+carry anyone's own job-search data. Also that the kit's skills agree with each other."""
 
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 import shutil
 import tempfile
@@ -41,7 +42,7 @@ class SiteBuild(unittest.TestCase):
         for rel in ("index.html", ".nojekyll", "practice/index.html", "practice/data.json", "jobs/index.html",
                     "jobs/jobs.js", "jobs/tracker-worker.js", "jobs/job-search.zip",
                     "jobs/py/job_tracker.py", "jobs/py/gmail_message.py", "jobs/py/tracker_api.py",
-                    "jobs/finder.js", "jobs/finder-data.js", "jobs/sample-postings.json"):
+                    "jobs/finder.js", "jobs/finder-data.js", "jobs/sample-postings.json", "jobs/career-record.md"):
             self.assertTrue((self.out / rel).is_file(), rel)
 
     def test_landing_page_sends_old_links_to_practice(self):
@@ -70,7 +71,9 @@ class SiteBuild(unittest.TestCase):
     def test_zip_holds_the_kit_under_one_folder(self):
         names = zipfile.ZipFile(self.out / "jobs" / "job-search.zip").namelist()
         self.assertTrue(all(n.startswith("job-search/") for n in names))
-        for skill in ("job-find", "job-apply", "job-answers", "job-contacts", "interview-prep"):
+        skills = {n.split("/")[2] for n in names if n.startswith("job-search/skills/")}
+        self.assertEqual(skills, {"career-record", "job-find", "job-apply", "job-contacts", "interview-prep"})
+        for skill in skills:
             self.assertIn(f"job-search/skills/{skill}/SKILL.md", names)
         for rel in ("README.md", "profile.schema.json", ".gitignore", "examples/reference/profile.yaml"):
             self.assertIn(f"job-search/{rel}", names)
@@ -83,7 +86,7 @@ class KitZip(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             kit = Path(d) / "job-search"
             shutil.copytree(jobs_build.KIT, kit, ignore=shutil.ignore_patterns("__pycache__"))
-            for rel in ("reference/profile.yaml", "reference/resume.pdf", "applications/x/job.md", "tracker.csv", "postings.json",
+            for rel in ("reference/profile.yaml", "reference/resume.pdf", "applications/x/job.md", "tracker.csv", "postings.json", "job-paths.json",
                         "guides/northwind-interview-guide.md", ".env", "skills/settings.local.json",
                         "skills/job-apply/scripts/__pycache__/tracker.cpython-312.pyc", "emails.json"):
                 (kit / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -99,6 +102,39 @@ class KitZip(unittest.TestCase):
             self.assertEqual(leaked, [])
             self.assertNotIn("job-search/skills/settings.local.json", names)
             self.assertFalse(any("__pycache__" in n for n in names))
+
+
+class Skills(unittest.TestCase):
+    def skill_text(self, *parts: str) -> str:
+        return (jobs_build.KIT / "skills").joinpath(*parts).read_text(encoding="utf-8")
+
+    def test_the_profile_questions_cover_every_field_in_the_schema(self):
+        """job-apply writes a missing profile from these questions, so a field they skip is never asked."""
+        asked = set(re.findall(r"`([a-z_./]+)`", self.skill_text("job-apply", "references", "profile-questions.md")))
+        asked |= {name.split(".")[-1] for name in asked}
+        schema = json.loads((jobs_build.KIT / "profile.schema.json").read_text(encoding="utf-8"))
+        for section, spec in schema["properties"].items():
+            for key, field in spec.get("properties", {section: spec}).items():
+                self.assertIn(key, asked, f"{section}.{key}")
+                for value in field.get("enum", []):
+                    if value:
+                        self.assertIn(value, asked, f"{section}.{key}: {value}")
+
+    def test_files_the_skills_point_to_exist(self):
+        skills = jobs_build.KIT / "skills"
+        for skill in (p for p in skills.iterdir() if p.is_dir()):
+            for doc in skill.rglob("*.md"):
+                for rel in re.findall(r"(?:references|scripts)/[\w.-]+\.(?:md|py)", doc.read_text(encoding="utf-8")):
+                    # "skills/<name>/..." names another skill's file; otherwise it's this skill's own
+                    self.assertTrue((skill / rel).is_file() or any((s / rel).is_file() for s in skills.iterdir()),
+                                    f"{doc.relative_to(skills)}: {rel}")
+
+    def test_career_record_stands_alone(self):
+        """It is copied to a work computer by itself, so it can't lean on the rest of the kit."""
+        self.assertEqual([p.name for p in (jobs_build.KIT / "skills" / "career-record").iterdir()], ["SKILL.md"])
+        text = self.skill_text("career-record", "SKILL.md")
+        for other in ("job-apply", "scripts/", "references/", "profile.yaml", "examples/"):
+            self.assertNotIn(other, text)
 
 
 if __name__ == "__main__":

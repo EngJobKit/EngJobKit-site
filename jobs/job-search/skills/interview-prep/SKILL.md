@@ -12,7 +12,7 @@ Files beside this one:
 - `research-briefs.md`: the four research briefs, the shared rules, and the report format.
 - `guide-outline.md`: the guide's outline and what goes in each section.
 
-Paths are relative to the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it contains `reference/profile.yaml`, otherwise `~/job-search`.
+Paths are relative to the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it has `job-paths.json`, `profile.schema.json` or `reference/profile.yaml`, otherwise `~/job-search`. The user's **reference folder** and **profile** are the ones `job-paths.json` there names (the job-apply skill saves it), otherwise `reference/` and `reference/profile.yaml`.
 
 ## What the prompt gives you
 
@@ -42,7 +42,7 @@ No role given: ask for it in one line, or go on with "software engineer" if the 
 2. **Start the research.** One research agent per brief in research-briefs.md, all four started at once, with every placeholder filled. Only the values listed there go into a brief.
 3. **While they run:**
    - Start the guide as guide-outline.md says (title `<Company> Interview Guide`). With a docs connector, create the doc and give the user its link. Without one, write the outline to `guides/<company-slug>-interview-guide.md` (lowercase, hyphens) in the job-search folder, creating `guides/` if needed; the kit's .gitignore keeps it out of git.
-   - Read the user's stories in `reference/` (behavioral stories, brag doc, project write-ups; markdown, PDF, .txt, .docx via `skills/job-answers/scripts/docx_to_text.py`), and any `reference_docs` the profile links if you have Google Drive access. The Behavioral section maps questions onto those stories. Never draw facts from `examples/`: those are fake.
+   - Read the user's stories in the reference folder (career record, behavioral stories, brag doc, project write-ups; markdown, PDF, .txt, .docx via `skills/job-apply/scripts/docx_to_text.py`), and any `reference_docs` the profile links if you have Google Drive access. The Behavioral section maps questions onto those stories. Never draw facts from `examples/`: those are fake.
    - Look for an earlier guide for this company (a doc of yours titled with the company's name, or the file in `guides/`). If there is one, update it instead of starting another: read it, then replace its sections.
 4. **Fill the guide** one section at a time as each agent reports, following guide-outline.md. Lead last. Weigh the reports: official over candidate, recent over old, several reports over one. Say where sources disagree.
 5. **Check** the guide against the list at the end of guide-outline.md.

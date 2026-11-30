@@ -384,8 +384,7 @@ function trail(a, state, guide) {
     <p class="dim small">A status you set holds until a newer email arrives.</p>
     <div class="handoff"><span class="lbl">AI prompts</span>
       <a class="button-like" href="${esc(params("interview-prep"))}">Interview prep</a>
-      <a class="button-like" href="${esc(params("job-contacts"))}">Find contacts</a>
-      <a class="button-like" href="${esc(params("job-answers"))}">Draft answers</a></div>
+      <a class="button-like" href="${esc(params("job-contacts"))}">Find contacts</a></div>
     <div class="handoff"><span class="lbl">Study guide</span>
       ${guide ? `<a class="button-like primary" href="${esc(guide)}" target="_blank" rel="noopener">Open</a>` : ""}
       <input type="url" data-guide placeholder="Link to your study guide" value="${esc(guide)}">

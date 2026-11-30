@@ -6,6 +6,16 @@ const lines = (text) => String(text || "").split(/\r?\n/).map((s) => s.trim()).f
 
 export const SKILLS = [
   {
+    id: "career-record",
+    title: "Record your career",
+    does: "Writes a reference folder with your major projects, a short timeline and your awards, leaving confidential detail out. Made to run on your work computer.",
+    // The one file that computer needs (jobs/build.py copies it next to the page).
+    download: "career-record.md",
+    after: "Check that your employer allows your AI agent on work material, and read the file before it leaves that computer.",
+    fields: [],
+    prompt: () => "/career-record",
+  },
+  {
     id: "job-find",
     title: "Find open positions",
     does: "Searches LinkedIn and Indeed in Chrome for recent postings that fit your profile, and saves them to postings.json. Read-only: it never applies or messages anyone.",
@@ -31,40 +41,19 @@ export const SKILLS = [
   {
     id: "job-apply",
     title: "Fill in applications",
-    does: "Checks each posting's location, fills in the application in Chrome from your profile, drafts written answers and finds contacts. Stops before Submit.",
+    does: "Asks for your reference folder, your profile (none yet? it asks you the questions and writes it) and job links. Then it fills each application in Chrome, drafts the written answers and finds contacts. Stops before Submit.",
     browser: true,
     fields: [
-      { id: "links", label: "Job links, one per line", kind: "textarea", placeholder: "https://job-boards.greenhouse.io/…\nhttps://jobs.lever.co/…" },
+      { id: "links", label: "Job links, one per line (optional: it asks)", kind: "textarea", placeholder: "https://job-boards.greenhouse.io/…\nhttps://jobs.lever.co/…" },
     ],
     prompt: (v) => {
       const links = lines(v.links);
-      return links.length ? `/job-apply ${links.join("\n")}` : "";
+      return links.length ? `/job-apply ${links.join("\n")}` : "/job-apply";
     },
     // Several links: the script runs each step as its own agent and checks what it left behind.
     batch: (v) => {
       const links = lines(v.links);
       return links.length > 1 ? `python skills/job-apply/scripts/apply.py run ${links.join(" ")}` : "";
-    },
-  },
-  {
-    id: "job-answers",
-    title: "Draft written answers",
-    does: "Drafts answers and cover letters in your voice from your reference docs. Marks gaps with [ADD: …].",
-    fields: [
-      { id: "company", label: "Company", kind: "text", placeholder: "Northwind" },
-      { id: "role", label: "Role", kind: "text", placeholder: "Senior Backend Engineer" },
-      { id: "link", label: "Posting link (optional)", kind: "text", placeholder: "https://…" },
-      { id: "questions", label: "Questions, one per line, with any length limit", kind: "textarea",
-        placeholder: "Why do you want to work here? (1000 characters)\nTell us about a project you're proud of." },
-    ],
-    prompt: (v) => {
-      const qs = lines(v.questions);
-      if (!qs.length) return "";
-      const at = [v.role?.trim() && `the ${v.role.trim()} role`, v.company?.trim() && `at ${v.company.trim()}`]
-        .filter(Boolean).join(" ");
-      const head = [`/job-answers Draft answers to these application questions${at ? ` for ${at}` : ""}.`];
-      if (v.link?.trim()) head.push(`Posting: ${v.link.trim()}`);
-      return [...head, "", ...qs.map((q, i) => `${i + 1}. ${q}`)].join("\n");
     },
   },
   {

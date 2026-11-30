@@ -27,6 +27,11 @@ Usage:
   apply.py backfill               run the missing steps for existing
                                   applications (default: contacts and log)
 
+The agents can't ask questions, so run the job-apply skill in your agent once
+first: it asks where your reference folder and profile are (writing the profile
+from your answers if there is none) and saves both in job-paths.json, which this
+script reads. Without that file they are reference/ and reference/profile.yaml.
+
 The agent: set JOB_SEARCH_AGENT to the command that runs your AI agent
 non-interactively, with access to your Chrome, as a JSON list such as
 ["my-agent", "--headless"]. The step's prompt goes to it on stdin, or in place
@@ -70,6 +75,25 @@ def say(msg: str = "") -> None:
 
 def root() -> Path:
     return tracker.data_dir()
+
+
+def user_paths() -> tuple[Path, Path]:
+    """The reference folder and profile, as the job-apply skill saved them in job-paths.json."""
+    saved_in = root() / "job-paths.json"
+    try:
+        saved = json.loads(saved_in.read_text(encoding="utf-8-sig")) if saved_in.exists() else {}
+        problem = "" if isinstance(saved, dict) else "not a JSON object"
+    except ValueError as exc:
+        problem = str(exc)
+    if problem:
+        sys.exit(f"Can't read {saved_in} ({problem}). Fix it, or delete it and run /job-apply again.")
+
+    def at(key: str, default: Path) -> Path:
+        path = Path(saved.get(key) or default).expanduser()
+        return path if path.is_absolute() else root() / path
+
+    reference = at("reference_folder", root() / "reference")
+    return reference, at("profile", reference / "profile.yaml")
 
 
 # --------------------------------------------------------------------------
@@ -259,6 +283,7 @@ Rules (the same as the job-apply skill's):
 - Don't edit tracker.csv. The driver logs the application.
 - Nobody can answer questions. If you are blocked (sign-in page, CAPTCHA, a permission you don't have), stop this step, write down what you finished and why you stopped, and return that in your final answer.
 - The job-search folder is {root}. Application folders are {root}/applications/<YYYY-MM-DD>-<company>-<role>/ (lowercase, hyphens, under about 60 characters).
+- The user's profile is {profile} and their reference folder is {reference}. Use these, and skip the job-apply skill's start-of-run questions.
 - Skill files: {skills}/<skill-name>/SKILL.md. Read the skill's SKILL.md and follow it.
 """
 
@@ -267,7 +292,7 @@ PROMPTS = {
 STEP: READ THE POSTING (job-apply skill, step 1 only; do not open the application form).
 Job link: {url}
 1. Open the link in the user's Chrome and read the page text. Pull out company, job title, team, location(s), workplace type, pay range and the full description.
-2. Compare the location with location.acceptable_locations in reference/profile.yaml. If none match, set outcome to "skipped-location" (you must still do step 3). If it is unclear, continue and say so in notes.
+2. Compare the location with location.acceptable_locations in the profile. If none match, set outcome to "skipped-location" (you must still do step 3). If it is unclear, continue and say so in notes.
 3. Create the application folder and write job.md in it: a header (company, title, location, workplace type, pay range, URL, date read) followed by the posting text copied word for word. Do not paraphrase; postings vanish when roles close.
 Return the outcome ("continue" or "skipped-location"), company, role, location, the absolute path of the folder, and notes on anything the user should know (role below their target level, unclear location, poor fit against the resume).
 """,
@@ -275,7 +300,7 @@ Return the outcome ("continue" or "skipped-location"), company, role, location, 
 STEP: FILL THE FORM (job-apply skill, steps 2 to 5; skip steps 1, 6 and 7).
 Job link: {url}
 Application folder: {folder} (job.md there holds the posting; don't rewrite it).
-Open the application in Chrome and fill it from the profile and resume as the skill describes. Use the job-answers skill for written questions; it writes answers.md in the folder. Paste the drafts into the fields, except anti-AI "human-check" questions, which the skill says to leave for the user. Stop before Submit. Write fill-log.md in the folder as the skill describes, and leave the tab open on the form.
+Open the application in Chrome and fill it from the profile and resume as the skill describes. Draft written questions as the skill's references/written-answers.md says, into answers.md in the folder. Paste the drafts into the fields, except anti-AI "human-check" questions, which the skill says to leave for the user. Stop before Submit. Write fill-log.md in the folder as the skill describes, and leave the tab open on the form.
 Return status "ready-for-review" if the form is filled and only the user's own items remain, or "in-progress" if you couldn't finish (sign-in needed, errors, blocked). Also return the ATS name, how many free-text written questions the form has (human-check ones included), the list of things the user must do or decide, and a one-line note for the tracker (pay range, fit gaps, what's still needed).
 """,
     "contacts": """\
@@ -423,6 +448,10 @@ def run_agent(app: App, phase: str, prompt: str, args) -> tuple[dict | None, str
 def run_phase(app: App, phase: str, args) -> bool:
     """Run one agent step until its check passes or the attempts run out."""
     global _last_linkedin
+    reference, profile = user_paths()
+    if not reference.is_dir() or not profile.is_file():
+        sys.exit(f"No reference folder at {reference}, or no profile at {profile}. Run /job-apply once in your "
+                 "agent: it asks where they are and writes the profile. Agents run by this script can't ask.")
     feedback = ""
     for attempt in range(1, args.retries + 2):
         if phase == "contacts":
@@ -430,7 +459,8 @@ def run_phase(app: App, phase: str, args) -> bool:
             if _last_linkedin and wait > 0:
                 say(f"    waiting {wait:.0f}s between LinkedIn searches")
                 time.sleep(wait)
-        prompt = COMMON.format(root=root(), skills=SKILLS_DIR) + "\n" + PROMPTS[phase].format(
+        prompt = COMMON.format(root=root(), skills=SKILLS_DIR, profile=profile, reference=reference) \
+            + "\n" + PROMPTS[phase].format(
             url=app.url, folder=app.folder, company=app.company or "(see job.md)",
             role=app.role or "(see job.md)", location=app.location or "(see job.md)",
             sibling=sibling_note(app) if phase == "contacts" else "")
