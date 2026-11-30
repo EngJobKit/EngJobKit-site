@@ -132,7 +132,7 @@ Run `python <skill dir>/scripts/postings.py list --days <days>` and tell the use
 - the companies with the most new postings, and any posting that lists pay;
 - the five newest that best match the target roles, each with its link.
 
-Finish with where to see it all: on the site's **Jobs > Job finder** page (`https://jarlowrey.github.io/swe-prac/jobs/#/finder`, or the same page on a local build), choose **Import** and pick `postings.json` from the job-search folder. The page charts postings by day, source, company, workplace and pay, and keeps the data in that browser only.
+Finish with where to see it all: on the site's **Jobs > Job finder** page (`https://engjobkit.com/jobs/#/finder`, or the same page on a local build), choose **Import** and pick `postings.json` from the job-search folder. The page charts postings by day, source, company, workplace and pay, and keeps the data in that browser only.
 
 ## Ground rules
 

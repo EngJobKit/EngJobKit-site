@@ -16,7 +16,7 @@ Paths are relative to the **job-search folder**: `$JOB_SEARCH_DIR` if set, other
 
 ## What the prompt gives you
 
-The Skills page of the SWE Practice site builds the prompt:
+The Skills page of the Eng Job Kit site builds the prompt:
 
 ```
 /interview-prep <company>

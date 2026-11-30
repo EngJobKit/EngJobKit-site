@@ -1,14 +1,14 @@
-# SWE Practice
+# Eng Job Kit
 
-Live site: https://jarlowrey.github.io/swe-prac/
+Live site: https://engjobkit.com/
 
 Practice for software engineering interviews, and tools for the job search around them. Both run
 entirely in the browser: no account, no server, and what you do stays in your browser.
 
 | Section | On the site | In the repo |
 | --- | --- | --- |
-| **Interview practice**: timed multi-level coding problems and algorithm problems in Python, Java or C++, system design rounds, with foundations pages to study from and tech investigations | [/practice/](https://jarlowrey.github.io/swe-prac/practice/) | [practice/](practice/README.md) |
-| **Job search**: an application tracker that reads your job mail from Gmail, a Job finder that charts recent LinkedIn and Indeed postings, and five AI skills (record your career for a reference folder, find postings, fill in applications with drafted answers, find people to contact, research an interview loop), each with a copyable prompt; and an Open jobs page for employers who want to post a position | [/jobs/](https://jarlowrey.github.io/swe-prac/jobs/) | [jobs/](jobs/README.md) |
+| **Interview practice**: timed multi-level coding problems and algorithm problems in Python, Java or C++, system design rounds, with foundations pages to study from and tech investigations | [/practice/](https://engjobkit.com/practice/) | [practice/](practice/README.md) |
+| **Job search**: an application tracker that reads your job mail from Gmail, a Job finder that charts recent LinkedIn and Indeed postings, and five AI skills (record your career for a reference folder, find postings, fill in applications with drafted answers, find people to contact, research an interview loop), each with a copyable prompt; and an Open jobs page for employers who want to post a position | [/jobs/](https://engjobkit.com/jobs/) | [jobs/](jobs/README.md) |
 
 ## Layout
 

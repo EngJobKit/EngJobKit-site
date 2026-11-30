@@ -1,6 +1,6 @@
 """Export the history the app used to keep in data/prac.db, for the in-browser app to import.
 
-    python tools/export_history.py                  # data/prac.db -> swe-prac-history-<date>.json
+    python tools/export_history.py                  # data/prac.db -> engJobKit-history-<date>.json
     python tools/export_history.py --db old.db --out history.json
 
 The app used to run on a local server that stored sessions in SQLite. It now runs in the
@@ -167,13 +167,13 @@ def export(db: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--db", type=Path, default=DEFAULT_DB, help="default: data/prac.db")
-    parser.add_argument("--out", type=Path, help="default: swe-prac-history-<date>.json")
+    parser.add_argument("--out", type=Path, help="default: engJobKit-history-<date>.json")
     args = parser.parse_args()
     if not args.db.exists():
         print(f"No database at {args.db}.", file=sys.stderr)
         return 1
     data = export(args.db)
-    out = args.out or Path(f"swe-prac-history-{datetime.date.today().isoformat()}.json")
+    out = args.out or Path(f"engJobKit-history-{datetime.date.today().isoformat()}.json")
     out.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     counts = ", ".join(f"{len(data[t]['sessions'])} {t}" for t in ("coding", "algo", "design"))
     print(f"Wrote {out}: {counts} sessions.")

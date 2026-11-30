@@ -1,4 +1,4 @@
-// SWE Practice frontend: hash-routed single page. The home page picks a track; this file holds the
+// Eng Job Kit frontend: hash-routed single page. The home page picks a track; this file holds the
 // router and the coding pages (problems, session, review, study, history). Algorithms live in
 // algo.js, system design in design.js, the foundations and tech pages in learn.js, the tech
 // projects' file browser in files.js, shared helpers in common.js.

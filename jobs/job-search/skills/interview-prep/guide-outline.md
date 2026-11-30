@@ -40,13 +40,13 @@ Replace each section's placeholder with `## <heading>` and its body, in the doc 
 - First sentence: format and tool (live shared editor, online assessment, language rules).
 - A table of reported problems: `Problem | Topic | Difficulty | Reports`, the problem cell linked (to the problem on a public practice site where one exists, else the report). Newest and most-reported first, 8-20 rows.
 - Topic frequency in one sentence, not a chart, unless there are 5+ topics with real counts.
-- A practice order as `- [ ]` tasks (6-10), easiest-value first. Link the SWE Practice pages below where a topic matches.
+- A practice order as `- [ ]` tasks (6-10), easiest-value first. Link the Eng Job Kit pages below where a topic matches.
 
 **`## System design`** (from brief 4)
 - First sentence: whether and where design shows up at this level, and the format.
 - Reported prompts (bullets, each dated and linked).
 - A table: `Likely prompt | The {Company} system behind it | What makes it hard`, 4-6 rows, built from the engineering blog findings, each system linked.
-- What interviewers grade, one line. Link the matching SWE Practice design pages below once, at the end.
+- What interviewers grade, one line. Link the matching Eng Job Kit design pages below once, at the end.
 
 **`## Questions to ask and checklist`**
 - 4-6 questions for the interviewers, tied to what the research found (team, systems, how success is measured).
@@ -56,25 +56,25 @@ Replace each section's placeholder with `## <heading>` and its body, in the doc 
 - Every page an agent opened, one bullet each: `[title](url) · date · official | candidate`. Official first, then newest first. Note sites that blocked fetching.
 - If an earlier guide for this company exists, link it here and in the lead.
 
-## SWE Practice pages to link
+## Eng Job Kit pages to link
 
-The study pages and timed practice on the SWE Practice site. Link the specific page that matches a topic, not the list.
+The study pages and timed practice on the Eng Job Kit site. Link the specific page that matches a topic, not the list.
 
 | Topic | Page |
 | --- | --- |
-| How to approach a coding problem | https://jarlowrey.github.io/swe-prac/practice/#/algo/learn/approach |
-| Big O and complexity | https://jarlowrey.github.io/swe-prac/practice/#/algo/learn/complexity |
-| Data structures (hash maps, heaps, trees, graphs) | https://jarlowrey.github.io/swe-prac/practice/#/algo/learn/data-structures |
-| Problem patterns (two pointers, sliding window, BFS/DFS, intervals, ...) | https://jarlowrey.github.io/swe-prac/practice/#/algo/learn/patterns |
-| Dynamic programming | https://jarlowrey.github.io/swe-prac/practice/#/algo/learn/dynamic-programming |
-| Timed algorithm problems | https://jarlowrey.github.io/swe-prac/practice/#/algo |
-| Multi-level coding assessment practice (build and extend a small system) | https://jarlowrey.github.io/swe-prac/practice/#/coding |
-| System design: the interview framework | https://jarlowrey.github.io/swe-prac/practice/#/design/framework |
-| System design: networking and APIs | https://jarlowrey.github.io/swe-prac/practice/#/design/learn/networking |
-| System design: data (storage, indexing, sharding, replication) | https://jarlowrey.github.io/swe-prac/practice/#/design/learn/data |
-| System design: building blocks (caches, queues, load balancers) | https://jarlowrey.github.io/swe-prac/practice/#/design/learn/building-blocks |
-| System design: reliability and correctness | https://jarlowrey.github.io/swe-prac/practice/#/design/learn/reliability |
-| Timed system design questions | https://jarlowrey.github.io/swe-prac/practice/#/design |
+| How to approach a coding problem | https://engjobkit.com/practice/#/algo/learn/approach |
+| Big O and complexity | https://engjobkit.com/practice/#/algo/learn/complexity |
+| Data structures (hash maps, heaps, trees, graphs) | https://engjobkit.com/practice/#/algo/learn/data-structures |
+| Problem patterns (two pointers, sliding window, BFS/DFS, intervals, ...) | https://engjobkit.com/practice/#/algo/learn/patterns |
+| Dynamic programming | https://engjobkit.com/practice/#/algo/learn/dynamic-programming |
+| Timed algorithm problems | https://engjobkit.com/practice/#/algo |
+| Multi-level coding assessment practice (build and extend a small system) | https://engjobkit.com/practice/#/coding |
+| System design: the interview framework | https://engjobkit.com/practice/#/design/framework |
+| System design: networking and APIs | https://engjobkit.com/practice/#/design/learn/networking |
+| System design: data (storage, indexing, sharding, replication) | https://engjobkit.com/practice/#/design/learn/data |
+| System design: building blocks (caches, queues, load balancers) | https://engjobkit.com/practice/#/design/learn/building-blocks |
+| System design: reliability and correctness | https://engjobkit.com/practice/#/design/learn/reliability |
+| Timed system design questions | https://engjobkit.com/practice/#/design |
 
 ## Check before calling it done
 - Nothing a single candidate reported is written as fact; counts and dates are visible.

@@ -1,6 +1,6 @@
-# SWE Practice: interview practice
+# Eng Job Kit: interview practice
 
-Live site: https://jarlowrey.github.io/swe-prac/practice/ (the whole app: your code runs in the browser)
+Live site: https://engjobkit.com/practice/ (the whole app: your code runs in the browser)
 
 This is the practice section of the repo. The site's other section, the job tracker and AI
 skills, is in [../jobs/](../jobs/README.md); [the root README](../README.md) covers both and the
@@ -125,7 +125,7 @@ the sections of the guide that explain it. Nothing is timed or graded.
 
 ## Start
 
-Open https://jarlowrey.github.io/swe-prac/practice/. There's nothing to install: the whole app runs in the
+Open https://engjobkit.com/practice/. There's nothing to install: the whole app runs in the
 browser. Opening a session starts loading its language in the background. The first time, the
 browser downloads about 25 MB for Python and ruff, 8 MB for Java or 40 MB for C++; after that
 they come from its cache.
@@ -160,11 +160,12 @@ A local copy keeps its own history, separate from the live site's (see
 
 ## Publishing (GitHub Pages)
 
-`.github/workflows/pages.yml` publishes the site at https://jarlowrey.github.io/swe-prac/ on every
-push to `master`: it builds it with the root `build.py`, runs this section's and the Jobs
-section's test suites and deploys `site/`. One-time setup: Settings > Pages > Source: GitHub
-Actions. Links from before the move to `practice/` (such as `.../swe-prac/#/algo`) still work:
-the landing page sends them on.
+`.github/workflows/pages.yml` publishes the site at https://engjobkit.com/ on every push to
+`master`: it builds it with the root `build.py`, runs this section's and the Jobs section's test
+suites and deploys `site/`. One-time setup, in Settings > Pages: set Source to GitHub Actions, set
+Custom domain to `engjobkit.com` (with its DNS pointed at GitHub Pages; no `CNAME` file is needed)
+and turn on Enforce HTTPS. A practice route on the landing page (such as
+`https://engjobkit.com/#/algo`) is sent on to `practice/`.
 
 Everything the browser runs is in the site, so it gives the answers away to anyone who looks: every
 problem's tests, hidden ones included, are in `tests/`, and the reference solutions, explanations
@@ -419,7 +420,7 @@ Before the app moved into the browser, a local server kept history in `data/prac
 `tools/export_history.py` writes that to a file Import history accepts:
 
 ```
-..\.venv\Scripts\python tools\export_history.py    # writes swe-prac-history-<date>.json
+..\.venv\Scripts\python tools\export_history.py    # writes engJobKit-history-<date>.json
 ```
 
 ## Architecture

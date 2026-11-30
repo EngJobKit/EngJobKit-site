@@ -1,6 +1,6 @@
 # Job search
 
-Live: https://jarlowrey.github.io/swe-prac/jobs/
+Live: https://engjobkit.com/jobs/
 
 Three tools for the job search, on one page of the site:
 
