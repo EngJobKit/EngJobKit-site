@@ -2,8 +2,8 @@
 
 import { esc, mount, topnav } from "./ui.js";
 
-// The address employers write to. A placeholder until a real contact address is chosen.
-export const CONTACT_EMAIL = "TEMP_EMAIL";
+// The address employers write to: the site's contact address, also behind the footer's email button.
+export const CONTACT_EMAIL = "engjobkit@gmail.com";
 
 export function renderOpenJobs() {
   const mail = esc(CONTACT_EMAIL);

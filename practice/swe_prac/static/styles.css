@@ -19,6 +19,7 @@
   --warn-soft: rgba(210, 153, 34, 0.15);
   --design: #a371f7;
   --radius: 8px;
+  --footer-height: 56px;
   --mono: "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", monospace;
   --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   color-scheme: dark;
@@ -99,6 +100,18 @@ button.small { padding: 3px 8px; font-size: 12px; }
 .page h1 { font-size: 26px; margin-bottom: 6px; }
 .page > p.lead { color: var(--text-dim); margin: 0 0 28px; }
 .section-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin: 32px 0 12px; }
+
+/* ---------- footer (every page but a session, which fills the window) ---------- */
+/* What's above it fills at least the rest of the window, so short pages keep it at the bottom.
+   The landing page has no #app: its main sits under the 56px top nav. */
+#app { min-height: calc(100vh - var(--footer-height)); }
+body > main.page { min-height: calc(100vh - 56px - var(--footer-height)); }
+.site-footer {
+  display: flex; justify-content: center; align-items: center;
+  height: var(--footer-height); border-top: 1px solid var(--border);
+}
+.site-footer .nav-icon { margin: 0; }
+body:has(.session) .site-footer { display: none; }
 
 /* ---------- home ---------- */
 .banner {

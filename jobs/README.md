@@ -20,7 +20,8 @@ Three tools for the job search, on one page of the site:
   collects your profile when you run it) and never runs a skill: your agent does, on your computer.
 
 It also has an **Open jobs** page (`#/open`, `web/open.js`): no listings yet, just the address
-employers write to to post a position (`CONTACT_EMAIL`, a placeholder for now).
+employers write to to post a position (`CONTACT_EMAIL`; the footer's email button on every page
+links to the same address).
 
 ## How it works without a server
 
