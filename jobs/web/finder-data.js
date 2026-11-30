@@ -1,5 +1,6 @@
-// The Job finder's data: checking an imported postings.json (written by the job-find skill's
-// postings.py) and the counts its charts draw. No page code here, so the Node tests can check it.
+// The Job finder's data: reading the files you import, checking a postings.json (what postings.py
+// makes of the searches) and the counts its charts draw. No page code here, so the Node tests can
+// check it.
 
 export const SOURCES = { linkedin: "LinkedIn", indeed: "Indeed" };
 export const WORKPLACES = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site", "": "Not stated" };
@@ -14,10 +15,27 @@ const day = (v) => (DAY.test(str(v)) ? str(v) : "");
 export const normCompany = (s) => String(s || "").toLowerCase().replace(/[,.]/g, " ")
   .replace(/\b(inc|llc|ltd|corp|corporation|co|company|gmbh|plc|technologies|the)\b/g, "").replace(/[^a-z0-9]/g, "");
 
+const NO_COMPANY = "Company not shown";
+
+// A file the Find open positions skill saved holds the searches it ran: a list, or a single one.
+// Returns that list, or null for any other file.
+export function searchesIn(data) {
+  const list = Array.isArray(data) ? data : [data];
+  const isSearch = (s) => s && typeof s === "object" && Array.isArray(s.postings)
+    && Boolean(SOURCES[str(s.source).toLowerCase()]);
+  return list.length && list.every(isSearch) ? list : null;
+}
+
+// What readPostingsFile returned, as a postings.json again, for postings.py to add searches to.
+export const forMerge = (file) => ({
+  version: 1, ...file,
+  postings: file.postings.map((p) => (p.company === NO_COMPANY ? { ...p, company: "" } : p)),
+});
+
 // Throws with a message for the person importing; drops postings it can't use rather than failing.
 export function readPostingsFile(data) {
   if (!data || typeof data !== "object" || !Array.isArray(data.postings)) {
-    throw new Error("That isn't a postings.json from the job-find skill (no postings list).");
+    throw new Error("That isn't a file from the Find open positions skill (no postings list).");
   }
   if (data.version !== 1) throw new Error(`Unknown postings.json version: ${data.version}.`);
   const seen = new Set();
@@ -32,7 +50,7 @@ export function readPostingsFile(data) {
     let [lo, hi] = [num(p.salary_min), num(p.salary_max)];
     if (lo && hi && lo > hi) [lo, hi] = [hi, lo];
     postings.push({
-      id, source, url: https(p.url), title: str(p.title), company: str(p.company) || "Company not shown",
+      id, source, url: https(p.url), title: str(p.title), company: str(p.company) || NO_COMPANY,
       location: str(p.location), workplace: WORKPLACES[workplace] ? workplace : "",
       posted: day(p.posted), posted_text: str(p.posted_text),
       salary_text: str(p.salary_text), salary_min: lo ?? hi, salary_max: hi ?? lo,

@@ -1,12 +1,13 @@
-// Job finder: the postings the job-find skill saved to postings.json, imported into this browser
-// and charted: postings per day by source, the companies posting most, advertised pay, and a
-// table that hands any posting to the job-apply prompt. The skill does the searching; this page
-// only reads its file.
+// Job finder: the postings the Find open positions skill read, imported into this browser and
+// charted: postings per day by source, the companies posting most, advertised pay, and a table
+// that hands any posting to the job-apply prompt. The skill does the searching; this page cleans
+// what it saved, merges it with earlier imports and charts it.
 
 import {
-  SOURCES, WORKPLACES, filterPostings, money, normCompany, perDay, readPostingsFile, refDay, salaryBins,
-  summary, topCompanies, workplaceCounts,
+  SOURCES, WORKPLACES, filterPostings, forMerge, money, normCompany, perDay, readPostingsFile, refDay,
+  salaryBins, searchesIn, summary, topCompanies, workplaceCounts,
 } from "./finder-data.js";
+import { py } from "./python.js";
 import { getKV, setKV } from "./store.js";
 import { ago, esc, fmtDay, fmtFull, mount, plural, toast, topnav } from "./ui.js";
 
@@ -26,9 +27,9 @@ export async function renderFinder() {
   const root = mount(`${topnav("finder")}<main class="page jobs">
     <h1>Job finder</h1>
     <p class="lead">Recent LinkedIn and Indeed postings found by the <a href="#/skills/job-find">Find open positions</a>
-      skill. Import its <code>postings.json</code>; it stays in this browser.</p>
+      skill. Import the files it saves; they add up here and stay in this browser.</p>
     <div class="actions">
-      <label class="button-like primary">Import postings.json<input type="file" id="import-postings" accept=".json,application/json" hidden></label>
+      <label class="button-like primary"><span>Import postings</span><input type="file" id="import-postings" accept=".json,application/json" multiple hidden></label>
       <button data-sample>Load sample</button>
       ${stored ? "<button data-clear>Clear</button>" : ""}
     </div>
@@ -41,18 +42,48 @@ export async function renderFinder() {
   const save = async (file, name, sample) => {
     await setKV("finder", { file, name, sample, imported_at: new Date().toISOString() });
     Object.assign(view, { q: "", source: "all", workplace: "all", days: 0 });
-    return renderFinder();
+    if (root.isConnected) await renderFinder(); // not if you've moved to another page meanwhile
   };
-  root.querySelector("#import-postings").onchange = async (e) => {
-    const f = e.target.files[0];
-    e.target.value = "";
-    if (!f) return;
+  const readJson = async (f) => {
     try {
-      const file = readPostingsFile(JSON.parse(await f.text()));
-      await save(file, f.name, false);
-      toast(`Imported ${plural(file.postings.length, "posting")}.`, "good");
+      return JSON.parse(await f.text());
+    } catch {
+      throw new Error(`${f.name} isn't JSON.`);
+    }
+  };
+  // Searches the skill saved are added to your postings (but not to the sample's). A postings.json,
+  // which is already merged, takes their place.
+  const importFiles = async (files) => {
+    const read = await Promise.all(files.map(readJson));
+    const searches = read.flatMap((d) => searchesIn(d) ?? []);
+    const whole = read.filter((d) => !searchesIn(d));
+    if (whole.length > 1) throw new Error("Choose one postings.json at a time.");
+    let file = whole.length ? readPostingsFile(whole[0]) : stored && !stored.sample ? stored.file : null;
+    let added = "";
+    if (searches.length) {
+      const out = await py("add_postings", { data: file && forMerge(file), searches });
+      if (out.error) throw new Error(out.error);
+      file = readPostingsFile(out.data);
+      added = `Added ${plural(out.counts.new, "new posting")}. `;
+    }
+    await save(file, files.map((f) => f.name).join(", "), false);
+    toast(`${added}${plural(file.postings.length, "posting")} in all.`, "good");
+  };
+  const input = root.querySelector("#import-postings");
+  input.onchange = async () => {
+    const files = [...input.files];
+    input.value = "";
+    if (!files.length) return;
+    const label = input.previousElementSibling;
+    input.disabled = true;
+    label.textContent = "Reading…"; // Python takes a few seconds to start, longer the first time
+    try {
+      await importFiles(files);
     } catch (err) {
-      toast(err instanceof SyntaxError ? "That file isn't JSON." : err.message, "bad");
+      toast(err.message, "bad");
+    } finally {
+      input.disabled = false;
+      label.textContent = "Import postings";
     }
   };
   root.querySelector("[data-sample]").onclick = async () => {
@@ -73,7 +104,7 @@ export async function renderFinder() {
   if (!stored?.file?.postings?.length) {
     body.innerHTML = `<div class="panel empty-state"><strong>No postings yet</strong>
       <p>Run <a href="#/skills/job-find">Find open positions</a> with your AI agent, then import the
-        <code>postings.json</code> it writes. Or load the sample to see the charts.</p></div>`;
+        file it saves in <code>postings-raw/</code>. Or load the sample to see the charts.</p></div>`;
     return;
   }
 
@@ -85,9 +116,9 @@ export async function renderFinder() {
     const full = Math.max(280, body.clientWidth - 42);
     const half = innerWidth > 760 ? Math.max(280, (body.clientWidth - 12) / 2 - 42) : full;
     body.innerHTML = `
-      ${stored.sample ? '<div class="callout info">Sample data from fictional companies. Import your own postings.json to replace it.</div>' : ""}
+      ${stored.sample ? '<div class="callout info">Sample data from fictional companies. Importing your own postings replaces it.</div>' : ""}
       <p class="dim small">Last search ${esc(fmtFull(ref))} · ${file.searches.length} ${file.searches.length === 1 ? "search" : "searches"} ·
-        ${plural(file.postings.length, "posting")} in the file</p>
+        ${plural(file.postings.length, "posting")}</p>
       ${filters(file.postings, ref)}
       ${kpis(shown, ref)}
       <section class="panel chart-panel">${dayChart(shown, ref, full)}</section>

@@ -7,6 +7,7 @@ Every function takes and returns JSON text, so only strings cross between JavaSc
   parse(batch)         Gmail API messages (format=raw) -> records (gmail_message.from_api)
   scan(payload)        records -> applications (job_tracker.scan_messages), with your settings
   prep_context(args)   one company's applications and emails, as text for an interview-prep prompt
+  add_postings(args)   the Job finder's postings, with a job search's results added (postings.py)
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import re
 
 import gmail_message
 import job_tracker as jt
+import postings
 
 PREP_BODY_CHARS = 3500
 PREP_MAX_EMAILS = 8
@@ -49,6 +51,18 @@ def scan(payload: str) -> str:
     notices, apps = jt.scan_messages(p.get("messages") or [], p.get("since") or None, p.get("before") or None)
     return json.dumps({"applications": apps, "notices": sum(1 for n in notices if n["job"])},
                       ensure_ascii=False)
+
+
+def add_postings(args: str) -> str:
+    """{"data": a postings.json or null, "searches": [one search's results, ...]} ->
+    {"data": it with those added, "counts": {...}}, or {"error": what is wrong with a search}."""
+    a = json.loads(args)
+    data = a.get("data") or postings.empty()
+    try:
+        counts = postings.add_searches(data, a.get("searches") or [])
+    except ValueError as e:
+        return json.dumps({"error": str(e)})
+    return json.dumps({"data": data, "counts": counts}, ensure_ascii=False)
 
 
 def _squash(s) -> str:

@@ -1,7 +1,8 @@
-// The Job finder's data: reading postings.json from the job-find skill, and the counts its charts draw.
+// The Job finder's data: reading what the job-find skill saved, cleaning it with postings.py in
+// Pyodide, and the counts the charts draw.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { importSite, readJobsText } from "./harness.mjs";
+import { importSite, readJobsText, tracker } from "./harness.mjs";
 
 const F = await importSite("jobs/finder-data.js");
 
@@ -91,6 +92,66 @@ test("the summary tiles", () => {
   const s = F.summary([posting({ id: "a", posted: "2026-11-27", workplace: "remote", salary_min: 1, salary_max: 2 }),
     posting({ id: "b", workplace: "", company: "Contoso" })], "2026-11-27");
   assert.deepEqual(s, { total: 2, lastDay: 1, companies: 2, withSalary: 1, remote: 1, workplaceStated: 1 });
+});
+
+// One search as the skill saves it: the cards' own words.
+const search = (o = {}) => ({
+  source: "linkedin", query: "backend engineer", location: "Denver, CO", remote: false, days: 1,
+  url: "https://jobs.example.com/search", ran_at: "2026-11-27T15:00:00Z", note: "",
+  postings: [{ id: "4012", url: "", title: "Senior Backend Engineer", company: "Northwind",
+    location: "Denver, CO (Hybrid)", posted_text: "2 days ago", salary_text: "$150K/yr - $190K/yr", easy_apply: null }],
+  ...o,
+});
+
+test("a run's file is told apart from other files", () => {
+  assert.equal(F.searchesIn([search(), search({ source: "Indeed" })]).length, 2);
+  assert.equal(F.searchesIn(search()).length, 1);
+  for (const other of [file([posting()]), [], [search(), {}], { messages: [] }, [search({ source: "monster" })], null]) {
+    assert.equal(F.searchesIn(other), null, JSON.stringify(other));
+  }
+});
+
+test("imported searches are cleaned and add up without duplicates", async () => {
+  const call = await tracker();
+  const first = call("add_postings", { data: null, searches: [search()] });
+  assert.equal(first.counts.new, 1);
+  const a = F.readPostingsFile(first.data);
+  assert.deepEqual(
+    [a.postings[0].posted, a.postings[0].workplace, a.postings[0].salary_min, a.postings[0].url],
+    ["2026-11-25", "hybrid", 150000, "https://www.linkedin.com/jobs/view/4012/"]);
+
+  // the next day's run: the same job again, and its copy on the other site, on top of what the page kept
+  const next = [search({ ran_at: "2026-11-28T15:00:00Z" }), search({ source: "indeed", ran_at: "2026-11-28T15:01:00Z",
+    postings: [{ id: "ab12", title: "Sr. Backend Engineer", company: "Northwind, Inc.", location: "Hybrid work in Denver, CO",
+      easy_apply: true }] })];
+  const second = call("add_postings", { data: F.forMerge(a), searches: next });
+  assert.deepEqual([second.counts.new, second.counts.seen, second.counts.also_on], [0, 1, 1]);
+  const b = F.readPostingsFile(second.data);
+  assert.equal(b.postings.length, 1);
+  assert.deepEqual(b.postings[0].also_on, ["indeed:ab12"]);
+  assert.equal(b.postings[0].easy_apply, true);
+  assert.deepEqual([b.postings[0].first_seen, b.postings[0].last_seen], ["2026-11-27", "2026-11-28"]);
+  assert.equal(b.updated_at, "2026-11-28T15:01:00Z");
+  assert.equal(b.searches.length, 3);
+
+  // an older file imported late, and again: nothing is counted twice, and the latest search stays latest
+  const again = call("add_postings", { data: F.forMerge(b), searches: [search()] });
+  assert.deepEqual([again.data.postings.length, again.data.searches.length], [1, 3]);
+  assert.equal(again.data.updated_at, "2026-11-28T15:01:00Z");
+});
+
+test("a company the cards didn't show is filled in by a later search", async () => {
+  const call = await tracker();
+  const card = { id: "1", title: "Engineer", company: "" };
+  const a = F.readPostingsFile(call("add_postings", { data: null, searches: [search({ postings: [card] })] }).data);
+  assert.equal(a.postings[0].company, "Company not shown");
+  const b = call("add_postings", { data: F.forMerge(a), searches: [search({ postings: [{ ...card, company: "Contoso" }] })] });
+  assert.equal(b.data.postings[0].company, "Contoso");
+});
+
+test("a search that can't be read is reported in a sentence", async () => {
+  const call = await tracker();
+  assert.match(call("add_postings", { data: null, searches: [search({ ran_at: "yesterday" })] }).error, /yesterday/);
 });
 
 test("the sample the page offers is a postings.json the page reads whole", async () => {

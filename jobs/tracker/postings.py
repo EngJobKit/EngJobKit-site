@@ -1,21 +1,11 @@
-#!/usr/bin/env python3
-"""Recent job postings found by the job-find skill.
+"""
+postings.py - the job postings the Find open positions skill reads, for the Job finder page.
 
-Keeps postings.json in the job-search folder: JOB_SEARCH_DIR if set, otherwise the current
-directory if it is one (it has job-paths.json, profile.schema.json or reference/profile.yaml),
-otherwise the kit this script lives in, otherwise ~/job-search. The agent reads LinkedIn and Indeed search results in the browser and writes what it
-saw as a batch file; this script turns batches into clean records (dates, pay, workplace,
-canonical links), merges them without duplicates and lists them. The site's Job finder page
-imports postings.json and charts it. Standard library only.
+The skill reads LinkedIn and Indeed search results in the browser and saves what the cards show, as
+text. The page runs this in its Python (Pyodide) when you import that file: it turns the cards into
+clean records (dates, pay, workplace, plain links) and merges them without duplicates.
 
-Try it on the sample data: JOB_SEARCH_DIR=examples python postings.py list --days 14
-
-Usage:
-  postings.py urls --query Q [--location L] [--days 1|3|7|14] [--remote] [--source both|linkedin|indeed] [--page N]
-  postings.py add  BATCH.json [BATCH.json ...]       (- reads a batch from stdin)
-  postings.py list [--days N] [--source S] [--limit N]
-
-A batch is one search's results, or a JSON list of them:
+One search, as the skill saves it (a run's file is a list of these):
   {"source": "linkedin", "query": "backend engineer", "location": "Denver, CO", "remote": false,
    "days": 1, "url": "<search url>", "ran_at": "2026-11-27T15:04:05Z", "note": "",
    "postings": [{"id": "4012345678", "url": "...", "title": "...", "company": "...",
@@ -25,20 +15,13 @@ A batch is one search's results, or a JSON list of them:
 
 from __future__ import annotations
 
-import argparse
 import datetime as dt
-import json
-import os
 import re
-import sys
-from pathlib import Path
-from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 VERSION = 1
 SOURCES = ("linkedin", "indeed")
-DAYS = (1, 3, 7, 14)
 MAX_SEARCHES = 200
-PAGE_SIZE = {"linkedin": 25, "indeed": 10}
 POSTING_KEYS = (
     "id", "source", "url", "title", "company", "location", "workplace", "posted", "posted_text",
     "salary_text", "salary_min", "salary_max", "easy_apply", "query", "first_seen", "last_seen", "also_on",
@@ -48,71 +31,8 @@ SEARCH_KEYS = ("source", "query", "location", "remote", "days", "url", "ran_at",
 TRACKING_PARAMS = {"trk", "trackingid", "refid", "ref", "referrer", "src", "source", "from", "tk", "vjs", "eid"}
 
 
-# ---------------------------------------------------------------- where the data lives
-
-# Any of these marks a job-search folder. The profile itself may be kept somewhere else.
-FOLDER_MARKS = ("job-paths.json", "profile.schema.json", "reference/profile.yaml")
-
-
-def data_dir() -> Path:
-    env = os.environ.get("JOB_SEARCH_DIR")
-    if env:
-        return Path(env).expanduser()
-    candidates = [Path.cwd()]
-    # Kit layout: <kit>/skills/job-find/scripts/postings.py.
-    # resolve() follows a junction or symlink from an agent's personal skills folder.
-    here = Path(__file__).resolve()
-    if len(here.parents) > 3:
-        candidates.append(here.parents[3])
-    for folder in candidates:
-        if any((folder / mark).exists() for mark in FOLDER_MARKS):
-            return folder
-    return Path.home() / "job-search"
-
-
-def postings_path() -> Path:
-    return data_dir() / "postings.json"
-
-
 def now_iso() -> str:
     return dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-
-
-# ---------------------------------------------------------------- search URLs
-
-def search_url(source: str, query: str, location: str = "", days: int = 1, remote: bool = False, page: int = 0) -> str:
-    """The results page for one search, newest first, limited to postings from the last `days` days."""
-    if source not in SOURCES:
-        raise ValueError(f"source must be one of {', '.join(SOURCES)}")
-    if days not in DAYS:
-        raise ValueError(f"days must be one of {', '.join(map(str, DAYS))}")
-    query = " ".join(query.split())
-    location = " ".join((location or "").split())
-    if source == "linkedin":
-        params = [("keywords", query)]
-        if location:
-            params.append(("location", location))
-        params += [("f_TPR", f"r{days * 86400}"), ("sortBy", "DD")]
-        if remote:
-            params.append(("f_WT", "2"))
-        if page:
-            params.append(("start", str(page * PAGE_SIZE[source])))
-        base = "https://www.linkedin.com/jobs/search/"
-    else:
-        # Indeed has no separate remote switch that's stable; "Remote" as the place is.
-        params = [("q", query), ("l", "Remote" if remote else location), ("fromage", str(days)), ("sort", "date")]
-        if page:
-            params.append(("start", str(page * PAGE_SIZE[source])))
-        base = "https://www.indeed.com/jobs"
-    return f"{base}?{urlencode(params, quote_via=quote)}"
-
-
-def search_urls(query: str, location: str = "", days: int = 1, remote: bool = False, source: str = "both",
-                page: int = 0) -> list[dict]:
-    sources = SOURCES if source == "both" else (source,)
-    return [{"source": s, "query": " ".join(query.split()), "location": " ".join((location or "").split()),
-             "remote": remote, "days": days, "url": search_url(s, query, location, days, remote, page)}
-            for s in sources]
 
 
 # ---------------------------------------------------------------- cleaning one posting
@@ -316,23 +236,6 @@ def empty() -> dict:
     return {"version": VERSION, "updated_at": "", "searches": [], "postings": []}
 
 
-def load(path: Path) -> dict:
-    if not path.exists():
-        return empty()
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.get("version") != VERSION:
-        raise SystemExit(f"{path} isn't a version {VERSION} postings file.")
-    data.setdefault("searches", [])
-    data.setdefault("postings", [])
-    return data
-
-
-def save(data: dict, path: Path) -> None:
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(tmp, path)
-
-
 def _fill(existing: dict, new: dict) -> None:
     """Keep what's known; take anything the existing record is missing."""
     for k in ("url", "title", "company", "location", "workplace", "posted", "posted_text", "salary_text", "query"):
@@ -340,7 +243,7 @@ def _fill(existing: dict, new: dict) -> None:
             existing[k] = new[k]
     if existing.get("salary_min") is None and new.get("salary_min") is not None:
         existing["salary_min"], existing["salary_max"] = new["salary_min"], new["salary_max"]
-    if existing.get("easy_apply") is None and new.get("easy_apply"):
+    if not existing.get("easy_apply") and new.get("easy_apply"):
         existing["easy_apply"] = True
     existing["last_seen"] = max(existing.get("last_seen") or "", new["last_seen"])
     existing["first_seen"] = min(existing.get("first_seen") or new["first_seen"], new["first_seen"])
@@ -351,14 +254,17 @@ def sort_postings(postings: list[dict]) -> list[dict]:
     return postings
 
 
-def add_batch(data: dict, batch: dict, now: str | None = None) -> dict:
-    """Merge one search's results into `data`. Returns counts: found, new, seen, also_on, skipped."""
+def add_batch(data: dict, batch: dict) -> dict:
+    """Merge one search's results into `data`. Returns counts: found, new, seen, also_on, skipped.
+    Adding the same search again changes nothing."""
     source = clean(batch.get("source")).lower()
     if source not in SOURCES:
         raise ValueError(f"batch source must be one of {', '.join(SOURCES)}, not {batch.get('source')!r}")
-    now = now or now_iso()
-    ran_at = clean(batch.get("ran_at")) or now
-    on = parse_date(ran_at)
+    ran_at = clean(batch.get("ran_at")) or now_iso()
+    try:
+        on = parse_date(ran_at)
+    except ValueError:
+        raise ValueError(f"A search's ran_at isn't a date: {ran_at!r}.") from None
     query = clean(batch.get("query"))
     by_id: dict[str, dict] = {}
     by_key: dict[tuple, dict] = {}
@@ -390,106 +296,29 @@ def add_batch(data: dict, batch: dict, now: str | None = None) -> dict:
         by_key.setdefault(match_key(rec), rec)
         counts["new"] += 1
     search_link = clean(batch.get("url"))
-    data["searches"].insert(0, {
+    days = clean(batch.get("days"))
+    search = {
         "source": source, "query": query, "location": clean(batch.get("location")),
-        "remote": bool(batch.get("remote")), "days": int(batch.get("days") or 0),
+        "remote": bool(batch.get("remote")), "days": int(days) if days.isdecimal() else 0,
         "url": search_link if search_link.startswith("https://") else "",
         "ran_at": ran_at, "found": counts["found"], "note": clean(batch.get("note")),
-    })
+    }
+    same_run = ("source", "query", "location", "remote", "ran_at")
+    data["searches"] = [search] + [s for s in data["searches"] if any(s.get(k) != search[k] for k in same_run)]
+    data["searches"].sort(key=lambda s: s.get("ran_at") or "", reverse=True)
     del data["searches"][MAX_SEARCHES:]
     sort_postings(data["postings"])
     data["version"] = VERSION
-    data["updated_at"] = now
+    data["updated_at"] = max(data.get("updated_at") or "", ran_at)  # when the latest search ran
     return counts
 
 
-def read_batches(paths: list[str]) -> list[dict]:
-    batches: list[dict] = []
-    for p in paths:
-        text = sys.stdin.read() if p == "-" else Path(p).read_text(encoding="utf-8")
-        loaded = json.loads(text)
-        batches.extend(loaded if isinstance(loaded, list) else [loaded])
-    return batches
-
-
-# ---------------------------------------------------------------- listing
-
-def recent(data: dict, days: int | None = None, source: str | None = None, today: dt.date | None = None) -> list[dict]:
-    today = today or dt.date.today()
-    cutoff = (today - dt.timedelta(days=days)).isoformat() if days else ""
-    return [p for p in data["postings"]
-            if (not source or p["source"] == source) and (p.get("posted") or p.get("first_seen") or "") >= cutoff]
-
-
-def money(p: dict) -> str:
-    lo, hi = p.get("salary_min"), p.get("salary_max")
-    if lo is None:
-        return ""
-    k = lambda v: f"${round(v / 1000)}K"
-    return k(lo) if lo == hi else f"{k(lo)}-{k(hi)}"
-
-
-def table(postings: list[dict]) -> str:
-    rows = [("Posted", "Source", "Company", "Title", "Where", "Pay")]
-    for p in postings:
-        where = ", ".join(x for x in (p.get("location"), p.get("workplace")) if x)
-        source = p["source"] + (" +" if p.get("also_on") else "")
-        rows.append((p.get("posted") or "?", source, p.get("company", ""), p["title"], where, money(p)))
-    widths = [min(max(len(r[i]) for r in rows), cap) for i, cap in enumerate((10, 10, 24, 44, 30, 12))]
-    cut = lambda s, w: s if len(s) <= w else s[: w - 1] + "…"
-    return "\n".join("  ".join(cut(c, w).ljust(w) for c, w in zip(r, widths)).rstrip() for r in rows)
-
-
-# ---------------------------------------------------------------- command line
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--file", type=Path, help="postings file (default: postings.json in the job-search folder)")
-    sub = parser.add_subparsers(dest="cmd", required=True)
-
-    u = sub.add_parser("urls", help="print the search URLs for one query and place, as JSON")
-    u.add_argument("--query", required=True)
-    u.add_argument("--location", default="")
-    u.add_argument("--days", type=int, default=1, choices=DAYS)
-    u.add_argument("--remote", action="store_true")
-    u.add_argument("--source", default="both", choices=("both", *SOURCES))
-    u.add_argument("--page", type=int, default=0, help="0 for the first results page, 1 for the second")
-
-    a = sub.add_parser("add", help="merge batch files into postings.json")
-    a.add_argument("batches", nargs="+", help="batch JSON files, or - for stdin")
-
-    li = sub.add_parser("list", help="show recent postings")
-    li.add_argument("--days", type=int, help="only postings from the last N days")
-    li.add_argument("--source", choices=SOURCES)
-    li.add_argument("--limit", type=int, default=100)
-
-    args = parser.parse_args(argv)
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="replace")  # a company name the console can't show
-    path = args.file or postings_path()
-
-    if args.cmd == "urls":
-        print(json.dumps(search_urls(args.query, args.location, args.days, args.remote, args.source, args.page), indent=2))
-        return 0
-
-    if args.cmd == "add":
-        data = load(path)
-        for batch in read_batches(args.batches):
-            c = add_batch(data, batch)
-            where = "remote" if batch.get("remote") else clean(batch.get("location")) or "anywhere"
-            print(f"{batch.get('source')} \"{clean(batch.get('query'))}\" {where}: {c['found']} found, {c['new']} new, "
-                  f"{c['seen']} already seen, {c['also_on']} also on the other site, {c['skipped']} skipped")
-        save(data, path)
-        print(f"{len(data['postings'])} postings in {path}")
-        return 0
-
-    data = load(path)
-    shown = recent(data, args.days, args.source)
-    print(table(shown[: args.limit]) if shown else "No postings.")
-    if len(shown) > args.limit:
-        print(f"... and {len(shown) - args.limit} more")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+def add_searches(data: dict, batches: list) -> dict:
+    """Merge several searches' results into `data`, oldest first. Returns the counts added up."""
+    if not all(isinstance(b, dict) for b in batches):
+        raise ValueError("each search must be an object")
+    totals = dict.fromkeys(("found", "new", "seen", "also_on", "skipped"), 0)
+    for batch in sorted(batches, key=lambda b: clean(b.get("ran_at"))):
+        for key, n in add_batch(data, batch).items():
+            totals[key] += n
+    return totals

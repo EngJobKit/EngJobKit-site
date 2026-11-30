@@ -89,7 +89,7 @@ export async function importAll(data) {
       // the settings already in this browser win over the file's
       await setKV("settings", { ...data.settings, ...(await getKV("settings", {})) });
     }
-    // Job finder postings: taken if this browser has none (they come from postings.json anyway)
+    // Job finder postings: taken if this browser has none (the skill's files can be imported again)
     if (data.finder?.file?.postings && !(await getKV("finder"))) await setKV("finder", data.finder);
   }
   return clean.filter((m) => !known.has(m.id)).length;

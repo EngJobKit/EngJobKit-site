@@ -1,32 +1,25 @@
 #!/usr/bin/env python3
 """
-Tests for the job-find skill's postings.py: search URLs, reading what the cards show (dates, pay,
-workplace), clean links, merging runs without duplicates, and the sample examples/postings.json
-that the site's Job finder page imports.
+Tests for postings.py, which the Job finder page runs on what the job-find skill saved: reading
+what the cards show (dates, pay, workplace), clean links, merging runs without duplicates, and the
+sample examples/postings.json the page can load.
 
   python -m unittest discover -s jobs/tests
 """
 from __future__ import annotations
 
-import contextlib
 import datetime as dt
-import importlib.util
-import io
 import json
-import os
 import re
-import tempfile
+import sys
 import unittest
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
 
-KIT = Path(__file__).resolve().parent.parent / "job-search"
-SCRIPT = KIT / "skills" / "job-find" / "scripts" / "postings.py"
-SAMPLE = KIT / "examples" / "postings.json"
+JOBS = Path(__file__).resolve().parent.parent
+SAMPLE = JOBS / "job-search" / "examples" / "postings.json"
 
-spec = importlib.util.spec_from_file_location("postings", SCRIPT)
-P = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(P)
+sys.path.insert(0, str(JOBS / "tracker"))
+import postings as P
 
 DAY = dt.date(2026, 11, 27)
 
@@ -39,40 +32,6 @@ def batch(source="linkedin", postings=(), ran_at="2026-11-27T15:00:00Z", **kw):
 def card(id="4012345678", **kw):
     return {"id": id, "url": "", "title": "Senior Backend Engineer", "company": "Northwind",
             "location": "Denver, CO (Hybrid)", "posted_text": "2 days ago", "salary_text": "", "easy_apply": None, **kw}
-
-
-class SearchUrls(unittest.TestCase):
-    def q(self, url):
-        return {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
-
-    def test_linkedin_filters_by_seconds_sorts_newest_and_encodes(self):
-        url = P.search_url("linkedin", "senior  backend engineer", "Denver, CO", days=7)
-        self.assertTrue(url.startswith("https://www.linkedin.com/jobs/search/?"))
-        self.assertIn("keywords=senior%20backend%20engineer", url)
-        self.assertEqual(self.q(url), {"keywords": "senior backend engineer", "location": "Denver, CO",
-                                       "f_TPR": "r604800", "sortBy": "DD"})
-
-    def test_linkedin_remote_and_second_page(self):
-        q = self.q(P.search_url("linkedin", "backend engineer", "United States", days=1, remote=True, page=1))
-        self.assertEqual((q["f_TPR"], q["f_WT"], q["start"], q["location"]), ("r86400", "2", "25", "United States"))
-
-    def test_indeed_uses_fromage_and_remote_as_the_place(self):
-        q = self.q(P.search_url("indeed", "backend engineer", "Denver, CO", days=3))
-        self.assertEqual(q, {"q": "backend engineer", "l": "Denver, CO", "fromage": "3", "sort": "date"})
-        q = self.q(P.search_url("indeed", "backend engineer", "United States", days=14, remote=True, page=2))
-        self.assertEqual((q["l"], q["fromage"], q["start"]), ("Remote", "14", "20"))
-        self.assertTrue(P.search_url("indeed", "a&b", "").startswith("https://www.indeed.com/jobs?q=a%26b&"))
-
-    def test_bad_days_or_source_refused(self):
-        with self.assertRaises(ValueError):
-            P.search_url("linkedin", "x", days=5)
-        with self.assertRaises(ValueError):
-            P.search_url("monster", "x")
-
-    def test_both_sources_listed(self):
-        out = P.search_urls("backend engineer", "Denver, CO", 1)
-        self.assertEqual([u["source"] for u in out], ["linkedin", "indeed"])
-        self.assertEqual(len(P.search_urls("x", source="indeed")), 1)
 
 
 class PostedDates(unittest.TestCase):
@@ -161,7 +120,7 @@ class Links(unittest.TestCase):
 class Merge(unittest.TestCase):
     def test_new_posting_is_normalized(self):
         data = P.empty()
-        c = P.add_batch(data, batch(postings=[card(salary_text="$150K/yr - $190K/yr", easy_apply=True)]), now="N")
+        c = P.add_batch(data, batch(postings=[card(salary_text="$150K/yr - $190K/yr", easy_apply=True)]))
         self.assertEqual(c, {"found": 1, "new": 1, "seen": 0, "also_on": 0, "skipped": 0})
         p = data["postings"][0]
         self.assertEqual(p["id"], "linkedin:4012345678")
@@ -171,7 +130,7 @@ class Merge(unittest.TestCase):
         self.assertEqual((p["first_seen"], p["last_seen"], p["also_on"], p["query"]),
                          ("2026-11-27", "2026-11-27", [], "backend engineer"))
         self.assertEqual(list(p), list(P.POSTING_KEYS))
-        self.assertEqual(data["updated_at"], "N")
+        self.assertEqual(data["updated_at"], "2026-11-27T15:00:00Z")
         self.assertEqual(data["searches"][0]["found"], 1)
         self.assertEqual(list(data["searches"][0]), list(P.SEARCH_KEYS))
 
@@ -223,8 +182,8 @@ class Merge(unittest.TestCase):
                                           card("2", posted_text="Just posted", title="B"),
                                           card("3", posted_text="", title="C")]))
         self.assertEqual([p["id"] for p in data["postings"]], ["linkedin:2", "linkedin:1", "linkedin:3"])
-        for _ in range(P.MAX_SEARCHES + 5):
-            P.add_batch(data, batch(postings=[]))
+        for n in range(P.MAX_SEARCHES + 5):
+            P.add_batch(data, batch(postings=[], query=f"query {n}"))
         self.assertEqual(len(data["searches"]), P.MAX_SEARCHES)
 
     def test_unknown_source_refused(self):
@@ -232,47 +191,36 @@ class Merge(unittest.TestCase):
             P.add_batch(P.empty(), batch("monster"))
 
 
-class CommandLine(unittest.TestCase):
-    def run_cli(self, *argv):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = P.main(list(argv))
-        return code, out.getvalue()
+class AddSearches(unittest.TestCase):
+    def test_adding_the_same_run_twice_changes_nothing(self):
+        run = [batch(postings=[card()]), batch("indeed", postings=[card("ab12")])]
+        data = P.empty()
+        first = P.add_searches(data, run)
+        self.assertEqual((first["found"], first["new"], first["also_on"]), (2, 1, 1))
+        before = json.loads(json.dumps(data))
+        again = P.add_searches(data, run)
+        self.assertEqual((again["new"], again["seen"]), (0, 2))
+        self.assertEqual(data, before)
 
-    def test_add_twice_is_idempotent_and_writes_atomically(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            f = Path(tmp) / "postings.json"
-            b = Path(tmp) / "b.json"
-            b.write_text(json.dumps([batch(postings=[card()]), batch("indeed", postings=[card("ab12")])]), encoding="utf-8")
-            code, out = self.run_cli("--file", str(f), "add", str(b))
-            self.assertEqual(code, 0)
-            self.assertIn("1 new", out)
-            self.assertIn("1 also on the other site", out)
-            first = json.loads(f.read_text(encoding="utf-8"))
-            self.run_cli("--file", str(f), "add", str(b))
-            again = json.loads(f.read_text(encoding="utf-8"))
-            self.assertEqual(again["postings"], first["postings"])
-            self.assertFalse((Path(tmp) / "postings.json.tmp").exists())
-            code, out = self.run_cli("--file", str(f), "list")
-            self.assertIn("Northwind", out)
-            self.assertIn("linkedin +", out)
+    def test_runs_are_added_oldest_first_and_listed_newest_first(self):
+        data = P.empty()
+        P.add_searches(data, [batch(postings=[card(title="Later")], ran_at="2026-11-29T09:00:00Z"),
+                              batch(postings=[card(title="Earlier")], ran_at="2026-11-27T09:00:00Z")])
+        self.assertEqual(data["postings"][0]["title"], "Earlier")  # what was seen first is kept
+        self.assertEqual([s["ran_at"][:10] for s in data["searches"]], ["2026-11-29", "2026-11-27"])
+        P.add_searches(data, [batch(postings=[], ran_at="2026-11-20T09:00:00Z")])  # an old file, imported late
+        self.assertEqual(data["updated_at"], "2026-11-29T09:00:00Z")
+        self.assertEqual(data["searches"][-1]["ran_at"], "2026-11-20T09:00:00Z")
 
-    def test_urls_prints_json(self):
-        _, out = self.run_cli("urls", "--query", "backend engineer", "--location", "Denver, CO", "--days", "3")
-        urls = json.loads(out)
-        self.assertEqual([u["source"] for u in urls], ["linkedin", "indeed"])
-        self.assertTrue(all(u["url"].startswith("https://") for u in urls))
-
-    def test_data_dir_prefers_env(self):
-        old = os.environ.get("JOB_SEARCH_DIR")
-        os.environ["JOB_SEARCH_DIR"] = str(KIT / "examples")
-        try:
-            self.assertEqual(P.postings_path(), KIT / "examples" / "postings.json")
-        finally:
-            if old is None:
-                del os.environ["JOB_SEARCH_DIR"]
-            else:
-                os.environ["JOB_SEARCH_DIR"] = old
+    def test_loose_values_are_tolerated_and_bad_ones_refused(self):
+        data = P.empty()
+        P.add_searches(data, [batch(postings=[], days="7")])
+        self.assertEqual(data["searches"][0]["days"], 7)
+        P.add_searches(data, [batch(postings=[], days="one day", query="other")])
+        self.assertIn(0, [s["days"] for s in data["searches"]])
+        for bad in (["junk"], [batch(ran_at="yesterday")], [batch("monster")]):
+            with self.assertRaises(ValueError):
+                P.add_searches(P.empty(), bad)
 
 
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")

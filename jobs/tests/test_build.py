@@ -7,6 +7,7 @@ import importlib.util
 import json
 import re
 import shutil
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -41,7 +42,7 @@ class SiteBuild(unittest.TestCase):
     def test_layout(self):
         for rel in ("index.html", ".nojekyll", "practice/index.html", "practice/data.json", "jobs/index.html",
                     "jobs/jobs.js", "jobs/tracker-worker.js", "jobs/job-search.zip",
-                    "jobs/py/job_tracker.py", "jobs/py/gmail_message.py", "jobs/py/tracker_api.py",
+                    "jobs/py/job_tracker.py", "jobs/py/gmail_message.py", "jobs/py/postings.py", "jobs/py/tracker_api.py",
                     "jobs/finder.js", "jobs/finder-data.js", "jobs/sample-postings.json", "jobs/career-record.md",
                     "jobs/mail-import.js", "jobs/apps-script/Code.gs", "jobs/apps-script/appsscript.json"):
             self.assertTrue((self.out / rel).is_file(), rel)
@@ -129,6 +130,16 @@ class Skills(unittest.TestCase):
                     # "skills/<name>/..." names another skill's file; otherwise it's this skill's own
                     self.assertTrue((skill / rel).is_file() or any((s / rel).is_file() for s in skills.iterdir()),
                                     f"{doc.relative_to(skills)}: {rel}")
+
+    def test_the_search_job_find_saves_is_one_the_page_reads(self):
+        sys.path.insert(0, str(jobs_build.TRACKER))
+        import postings
+
+        block = re.search(r"```json\n(.*?)```", self.skill_text("job-find", "SKILL.md"), re.DOTALL).group(1)
+        data = postings.empty()
+        counts = postings.add_searches(data, json.loads(block))
+        self.assertEqual((counts["new"], counts["skipped"]), (1, 0))
+        self.assertEqual(data["postings"][0]["salary_min"], 150000)
 
     def test_career_record_stands_alone(self):
         """It is copied to a work computer by itself, so it can't lean on the rest of the kit."""

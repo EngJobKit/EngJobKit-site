@@ -72,7 +72,7 @@ test("prep_context has the trail and the emails, without addresses", () => {
   assert.doesNotMatch(text, /@/);
 });
 
-test("only the four tracker functions can be called", async () => {
+test("only the page's own Python functions can be called", async () => {
   const { importSite } = await import("./harness.mjs");
   const { callTracker } = await importSite("jobs/tracker-py.js");
   assert.throws(() => callTracker({}, "configure", "{}"), /No tracker function configure/);

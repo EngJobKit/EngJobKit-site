@@ -3,7 +3,7 @@
 Five AI agent skills (SKILL.md) that do the busywork of finding and applying for software engineering jobs, plus the folder layout they read and write. They're part of the Eng Job Kit site: its **Jobs > AI skills** page explains each skill and builds the prompt to paste into your AI agent. This folder is what that page's `job-search.zip` holds.
 
 - **career-record**: writes a reference folder with a record of your career (major projects worked on or led, an overview of each, a brief timeline, awards), leaving confidential detail out. It's one short file, made to run on your work computer.
-- **job-find**: searches LinkedIn and Indeed in your browser for jobs posted in the last day (or 3, 7 or 14) that match your target roles and locations, reading only the results pages, and keeps them in `postings.json`. Import that file on the site's **Jobs > Job finder** page to chart postings by day, company, workplace and pay. **It never applies or saves anything.**
+- **job-find**: searches LinkedIn and Indeed in your browser for jobs posted in the last day (or 3, 7 or 14) that match your target roles and locations, reading only the results pages, and saves what it read to a file in `postings-raw/`. Import that file on the site's **Jobs > Job finder** page, which cleans and merges the postings and charts them by day, company, workplace and pay. **It never applies or saves a job.**
 - **job-apply**: asks where your reference folder and profile are (with no profile yet, it asks you the questions and writes it) and which job links to apply to. For each, it reads the posting, checks the location against yours, fills the application in Chrome (contact details, work authorization, self-ID, resume upload), drafts written answers and cover letters from your own docs, finds people to contact, logs it in a tracker, and **stops before Submit** so you can review. It only uses facts you've written down and leaves `[ADD: ...]` placeholders for anything it doesn't know.
 - **job-contacts**: finds a recruiter, an engineer and the likely hiring manager on LinkedIn and drafts a connection note and follow-up for each. **It never sends anything.**
 - **interview-prep**: researches how a company interviews (the loop, behavioral, coding and system design rounds) with four research agents, and writes a sourced study guide that maps likely behavioral questions onto your stories and links the Eng Job Kit study pages. On the Skills page, pick an application from your tracker to add what your emails say about the loop.
@@ -20,15 +20,14 @@ examples/              fake data showing the files the skills read and write (tr
                          behavioral stories and a design write-up
   applications/          one worked application: job.md, answers.md, contacts.md, fill-log.md
   tracker.csv            a sample tracker
-  postings.json          sample job-find output (fictional companies, example.com links)
+  postings.json          sample Job finder data (fictional companies, example.com links)
 
 reference/             your profile, resume, stories and docs  ┐  gitignored:
 job-paths.json         where your reference folder and profile │  personal data stays
 applications/          one folder per job                      │  on your machine
 tracker.csv            your applications                       │
 guides/                interview study guides written as files │
-postings.json          postings job-find found                 │
-postings-raw/          job-find's per-search batch files       ┘
+postings-raw/          one file per job-find run               ┘
 ```
 
 Everything personal lives in the gitignored paths. The skills and `examples/` contain no real names, contact details or employer material, so the repo is safe to push. Check `git status` before committing anyway. A reference folder or profile you keep somewhere else isn't covered by this folder's `.gitignore`.
@@ -71,7 +70,7 @@ for s in career-record job-find job-apply job-contacts interview-prep; do ln -s 
 
 ## Use
 
-- `/job-find` or "Find backend jobs posted this week in Denver": job-find searches both sites and updates `postings.json`; `python skills/job-find/scripts/postings.py list --days 7` shows them, and `JOB_SEARCH_DIR=examples` lists the sample.
+- `/job-find` or "Find backend jobs posted this week in Denver": job-find searches both sites and saves a file to import on Job finder.
 - `/job-apply`, or "Apply to these: \<link\> \<link\>": job-apply confirms your reference folder and profile, then fills each link's application and leaves its tab open on the filled form.
 - "Draft answers for these questions: ...": job-apply drafts them without filling a form.
 - `/career-record` (on the work computer): writes the career record for your reference folder.

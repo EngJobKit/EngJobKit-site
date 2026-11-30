@@ -1,9 +1,9 @@
-// Starting the tracker's Python (job_tracker.py, gmail_message.py and tracker_api.py) in Pyodide,
-// and calling it. tracker-worker.js uses this in a Web Worker; the Node tests in jobs/tests/js/
+// Starting the page's Python (job_tracker.py, gmail_message.py, postings.py and tracker_api.py) in
+// Pyodide, and calling it. tracker-worker.js uses this in a Web Worker; the Node tests in jobs/tests/js/
 // use it directly, so both run exactly the same code.
 
-const FILES = ["job_tracker.py", "gmail_message.py", "tracker_api.py"];
-const OPS = new Set(["query", "parse", "scan", "prep_context"]);
+const FILES = ["job_tracker.py", "gmail_message.py", "postings.py", "tracker_api.py"];
+const OPS = new Set(["query", "parse", "scan", "prep_context", "add_postings"]);
 
 // `readText(path)` returns a file of the site (py/<name>.py).
 export async function startTracker(loadPyodide, readText) {

@@ -10,8 +10,8 @@ Three tools for the job search, on one page of the site:
   email trail. Statuses come from rules in Python, not AI. You can set a status yourself, hide
   something that isn't an application, and hand any application to an AI skill.
 - **Job finder** (`#/finder`): charts the recent LinkedIn and Indeed postings that the job-find
-  skill saved to `postings.json`: postings per day by site, the companies posting most, advertised
-  pay, and a table that hands any posting to the job-apply prompt. You import the file (or load
+  skill read: postings per day by site, the companies posting most, advertised pay, and a table
+  that hands any posting to the job-apply prompt. You import the files the skill saves (or load
   the sample, `job-search/examples/postings.json`); the page never searches on its own.
 - **AI skills** (`#/skills`): five agent skills (SKILL.md) that find postings and do the busywork of applying. One
   "Before you start" list covers the kit download, setup and the reference docs to collect; each
@@ -56,8 +56,9 @@ kit) and `career-record.md` (the one skill meant for a work computer).
 
 **The AI agent.** A static page can't drive your agent or your browser, so it hands off a prompt.
 The skills that fill forms and search LinkedIn and Indeed need the agent connected to Chrome.
-The same goes for the Job finder: the job-find skill searches in your Chrome and writes
-`postings.json` (normalized and de-duplicated by its `postings.py`), and the page only reads it.
+The same goes for the Job finder: the job-find skill searches in your Chrome and saves what the
+results show, and the page does the rest when you import it. `tracker/postings.py`, run in the
+same Pyodide, works out dates, pay and workplace, and merges the postings without duplicates.
 
 ## Layout
 
@@ -68,7 +69,8 @@ web/          the page: jobs.js (router), tracker.js, finder.js + finder-data.js
               (IndexedDB), python.js + tracker-worker.js + tracker-py.js (Pyodide), ui.js, jobs.css,
               example-graphs.png (a screenshot of the graphs for made-up applications, shown before
               any mail is imported; retake it when the graphs change)
-tracker/      job_tracker.py (the rules; also a command-line tool), gmail_message.py, tracker_api.py
+tracker/      job_tracker.py (the rules; also a command-line tool), gmail_message.py, postings.py
+              (the Job finder's cleanup), tracker_api.py
 job-search/   the AI skills kit, zipped into the site as job-search.zip (see its README)
 tests/        Python tests; tests/js/ runs the built page's modules and the tracker in Pyodide in Node
 build.py      writes site/jobs/ (the root build.py calls it)

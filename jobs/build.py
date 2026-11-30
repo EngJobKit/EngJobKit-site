@@ -26,7 +26,7 @@ KIT = HERE / "job-search"
 SAMPLE_POSTINGS = KIT / "examples" / "postings.json"
 CAREER_RECORD = KIT / "skills" / "career-record" / "SKILL.md"
 
-TRACKER_FILES = ("job_tracker.py", "gmail_message.py", "tracker_api.py")
+TRACKER_FILES = ("job_tracker.py", "gmail_message.py", "postings.py", "tracker_api.py")
 # Everything the zip holds, relative to the kit. Folders are taken whole, less SKIP.
 KIT_PARTS = ("skills", "examples", ".vscode/settings.json", ".gitignore", "README.md", "profile.schema.json")
 SKIP_DIRS = {"__pycache__", ".pytest_cache", ".ruff_cache"}
