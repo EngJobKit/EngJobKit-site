@@ -65,7 +65,9 @@ The same goes for the Job finder: the job-find skill searches in your Chrome and
 web/          the page: jobs.js (router), tracker.js, finder.js + finder-data.js (Job finder), skills.js +
               prompts.js, setup.js (Get your mail, settings, export/import), mail-import.js (reading the
               script's files), apps-script/ (the export script), open.js (Open jobs), store.js
-              (IndexedDB), python.js + tracker-worker.js + tracker-py.js (Pyodide), ui.js, jobs.css
+              (IndexedDB), python.js + tracker-worker.js + tracker-py.js (Pyodide), ui.js, jobs.css,
+              example-graphs.png (a screenshot of the graphs for made-up applications, shown before
+              any mail is imported; retake it when the graphs change)
 tracker/      job_tracker.py (the rules; also a command-line tool), gmail_message.py, tracker_api.py
 job-search/   the AI skills kit, zipped into the site as job-search.zip (see its README)
 tests/        Python tests; tests/js/ runs the built page's modules and the tracker in Pyodide in Node

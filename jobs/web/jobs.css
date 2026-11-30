@@ -192,6 +192,13 @@ a.button-like.primary:hover, label.button-like.primary:hover { background: var(-
 .empty-state { padding: 36px 20px; text-align: center; color: var(--text-dim); display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .empty-state strong { color: var(--text); font-size: 16px; }
 .empty-state p { max-width: 60ch; }
+/* a dashed frame sets the example screenshot apart from the visitor's own data */
+.example { margin: 0; display: flex; flex-direction: column; gap: 8px; color: var(--text-dim); }
+.example strong { color: var(--text); }
+.example img {
+  display: block; width: 100%; height: auto; padding: 8px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius);
+}
 .foot { color: var(--text-faint); }
 
 /* ---------- job finder ---------- */

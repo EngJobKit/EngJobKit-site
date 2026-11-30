@@ -304,10 +304,16 @@ function welcome({ settings, run }) {
         <a href="#/gmail">Get your mail</a>, or import newer files.</p>`
     : `<p><a href="#/gmail">Get your mail</a> once (about five minutes): a short script in your own Google account
         saves your job emails as a file. Then choose “Import mail” above.</p>`;
+  // before any mail is imported, show what the graphs look like: a screenshot made from made-up applications
+  const example = run?.messages ? "" : `<figure class="example">
+    <figcaption><strong>Example:</strong> the graphs for 36 made-up applications. Yours show up once you import your mail.</figcaption>
+    <img src="example-graphs.png" width="1052" height="873"
+      alt="A bar chart titled Applications Progress, counting applications by day, above a diagram of how their statuses changed, from applied or referred through to interviews, an offer and rejections.">
+  </figure>`;
   return `<div class="panel empty-state">
     <strong>${run?.messages ? "No applications found in that mail" : "No applications yet"}</strong>
     ${steps}
-  </div>`;
+  </div>${example}`;
 }
 
 function strip(total, counts) {
@@ -379,7 +385,7 @@ function chart(apps) {
     const key = a.first_date || a.last_date;
     if (/^\d{4}-\d{2}-\d{2}$/.test(key || "")) counts.set(key, (counts.get(key) || 0) + 1);
   }
-  const head = (sub) => `<div class="chart-head"><h2>Applications over time</h2><p>${esc(sub)}</p></div>`;
+  const head = (sub) => `<div class="chart-head"><h2>Applications Progress</h2><p>${esc(sub)}</p></div>`;
   if (!counts.size) return `${head("No dates match these filters")}<div class="chart-empty">No dates to chart</div>`;
   const keys = [...counts.keys()].sort();
   const dates = [];
