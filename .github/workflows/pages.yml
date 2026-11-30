@@ -36,17 +36,17 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: practice/.cache
-          key: runtimes-${{ hashFiles('practice/tools/build_static.py', 'practice/tools/build_cpp_pch.mjs', 'practice/swe_prac/static/compilers.js', 'practice/swe_prac/static/lang/cpp/include/**') }}
+          key: runtimes-${{ hashFiles('practice/tools/build_static.py', 'practice/tools/build_cpp_pch.mjs', 'practice/engjobkit/static/compilers.js', 'practice/engjobkit/static/lang/cpp/include/**') }}
           restore-keys: runtimes-
       - run: pip install -r practice/requirements.txt
       - run: python build.py
-      # The practice tests import swe_prac from practice/, and the browser tests use the built site.
+      # The practice tests import engjobkit from practice/, and the browser tests use the built site.
       - run: python -m unittest discover -s tests
         working-directory: practice
       - run: node --test "tests/js/*.test.mjs"
         working-directory: practice
         env:
-          SWE_PRAC_SITE: ${{ github.workspace }}/site/practice
+          ENGJOBKIT_SITE: ${{ github.workspace }}/site/practice
       - run: python -m unittest discover -s jobs/tests
       - run: node --test "jobs/tests/js/*.test.mjs"
       - uses: actions/configure-pages@v5

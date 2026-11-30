@@ -7,7 +7,7 @@
 The repo root's build.py calls build() for site/practice/, next to the Jobs section, which
 loads Pyodide from this section's vendor/.
 
-The output is static files: the frontend (swe_prac/static/), data.json (every question, study
+The output is static files: the frontend (engjobkit/static/), data.json (every question, study
 page and review text, pre-rendered), each problem's tests, the test runner, and the WebAssembly
 runtimes the browser runs your code with: Pyodide (CPython) and ruff for Python, javac and TeaVM
 for Java, clang for C++. Transformers.js and ONNX Runtime Web transcribe design recordings. GitHub
@@ -49,7 +49,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from swe_prac import algorithms, config, designs, langs, pages, problems, tech  # noqa: E402
+from engjobkit import algorithms, config, designs, langs, pages, problems, tech  # noqa: E402
 
 CACHE_DIR = ROOT / ".cache" / "vendor"
 

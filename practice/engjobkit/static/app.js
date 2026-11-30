@@ -103,7 +103,7 @@ async function renderCodingHome() {
   const [{ problems }, { session: active }] = await Promise.all([
     api("GET", "/api/problems"), api("GET", "/api/active"),
   ]);
-  const preferUnseen = storage("swe-prac-prefer-unseen") !== "0";
+  const preferUnseen = storage("engjobkit-prefer-unseen") !== "0";
 
   const banner = active ? `<div class="banner">
       <div><strong>Session in progress:</strong> ${esc(active.problem.title)} ·
@@ -145,7 +145,7 @@ async function renderCodingHome() {
   </main>`;
 
   const unseenBox = $app.querySelector("[data-unseen]");
-  unseenBox.addEventListener("change", () => storage("swe-prac-prefer-unseen", unseenBox.checked ? "1" : "0"));
+  unseenBox.addEventListener("change", () => storage("engjobkit-prefer-unseen", unseenBox.checked ? "1" : "0"));
 
   const start = async (problemId) => {
     const choice = await chooseMode(90, "Level 1 only", { languages: true });
@@ -208,7 +208,7 @@ async function renderSession(sessionId) {
     lastResult: null,
     lint: { issues: [], error: null },
     scratchOut: null,
-    timeUpShown: storage(`swe-prac-timeup-${sessionId}`) === "1",
+    timeUpShown: storage(`engjobkit-timeup-${sessionId}`) === "1",
   };
 
   $app.innerHTML = `<div class="session">
@@ -362,7 +362,7 @@ async function renderSession(sessionId) {
     } else if (remaining <= 0) {
       el.classList.add("overtime");
       el.textContent = `+${fmtClock(-remaining)} over`;
-      if (!st.timeUpShown) { st.timeUpShown = true; storage(`swe-prac-timeup-${sessionId}`, "1"); showTimeUp(); }
+      if (!st.timeUpShown) { st.timeUpShown = true; storage(`engjobkit-timeup-${sessionId}`, "1"); showTimeUp(); }
     } else {
       if (remaining <= 300) el.classList.add("critical");
       else if (remaining <= 900) el.classList.add("low");
@@ -731,14 +731,14 @@ async function renderSession(sessionId) {
   window.addEventListener("keydown", keyHandler);
 
   // ----- resizable panes
-  const savedBottom = storage("swe-prac-bottom-height");
+  const savedBottom = storage("engjobkit-bottom-height");
   if (savedBottom) q(".code-pane").style.setProperty("--bottom-height", savedBottom);
   resizableSplit(workspace, q("[data-gutter-x]"));
   dragGutter(q("[data-gutter-y]"), (e) => {
     const pane = q(".code-pane").getBoundingClientRect();
     const px = Math.min(pane.height - 120, Math.max(80, pane.bottom - e.clientY));
     q(".code-pane").style.setProperty("--bottom-height", `${px}px`);
-    storage("swe-prac-bottom-height", `${px}px`);
+    storage("engjobkit-bottom-height", `${px}px`);
   });
 
   // ----- initial paint

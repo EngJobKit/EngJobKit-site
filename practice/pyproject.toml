@@ -1,5 +1,5 @@
 [project]
-name = "swe-prac"
+name = "engjobkit"
 version = "1.0.0"
 description = "Timed, level-gated Python coding-assessment practice that runs in the browser."
 requires-python = ">=3.12"
@@ -7,11 +7,11 @@ requires-python = ">=3.12"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["swe_prac/static", "data", "site", ".cache", "**/mutants"]
+extend-exclude = ["engjobkit/static", "data", "site", ".cache", "**/mutants"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4"]
 
 [tool.ruff.lint.per-file-ignores]
 # Java and C++ source templates, kept in those languages' own line lengths
-"swe_prac/langs.py" = ["E501"]
+"engjobkit/langs.py" = ["E501"]

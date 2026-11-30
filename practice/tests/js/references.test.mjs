@@ -106,7 +106,7 @@ describe("scratch examples", () => {
     const item = data.algo.problems.find((p) => p.scratch_starter.includes("from helpers import"));
     const id = item.problem.id;
     const reference = readFileSync(join(REPO, "algorithms", id, "solution.py"), "utf8");
-    const helpers = readFileSync(join(REPO, "swe_prac", "scratch_helpers.py"), "utf8");
+    const helpers = readFileSync(join(REPO, "engjobkit", "scratch_helpers.py"), "utf8");
     const out = await py.runScratch({ code: reference, scratch: item.scratch_starter, files: { "helpers.py": helpers } });
     assert.equal(out.exit_code, 0, out.stdout + out.stderr);
     // The starter prints the result with the expected value in a comment below it.

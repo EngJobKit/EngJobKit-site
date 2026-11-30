@@ -35,14 +35,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from swe_prac import algorithms, config, execution, runner  # noqa: E402
-from swe_prac.problems import render_markdown  # noqa: E402
+from engjobkit import algorithms, config, execution, runner  # noqa: E402
+from engjobkit.problems import render_markdown  # noqa: E402
 
 KINDS = {None, "listnode", "listnodes", "tree", "graph"}
 RESULT_KINDS = {None, "listnode", "tree", "graph"}
 COMPARES = {"exact", "unordered", "unordered_nested", "validator"}
 RANDOM_SEED = 20261117
-HELPERS_FILE = ROOT / "swe_prac" / "scratch_helpers.py"
+HELPERS_FILE = ROOT / "engjobkit" / "scratch_helpers.py"
 GENERATED_NOTE = "by tools/build_algo.py from cases.py and solution.py; do not edit"
 
 

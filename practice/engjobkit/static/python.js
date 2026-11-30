@@ -5,7 +5,7 @@
 // worker. Loading Pyodide takes a second or two (and downloads about 13 MB the first time), so
 // one worker is always started ahead: warmUp() when a session opens, and again after each job.
 //
-// runTests() resolves to what the runner reported, in the shape swe_prac/execution.py's TestRun
+// runTests() resolves to what the runner reported, in the shape engjobkit/execution.py's TestRun
 // had: {import_error, import_stdout, timed_out, crashed, stopped, results: {id: end event}, ms}.
 
 const RUN_TIMEOUT_SECONDS = 10; // the whole run, as config.RUN_TIMEOUT_SECONDS

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import unittest
 
-from swe_prac import diagrams, pages
+from engjobkit import diagrams, pages
 
 CELL_X = re.compile(r'<rect class="ds-cell[^"]*" x="([\d.]+)"')
 

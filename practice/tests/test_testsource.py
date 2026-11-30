@@ -4,7 +4,7 @@ import unittest
 
 from support import EnvCase
 
-from swe_prac import problems, testsource
+from engjobkit import problems, testsource
 
 
 class RenderTests(unittest.TestCase):

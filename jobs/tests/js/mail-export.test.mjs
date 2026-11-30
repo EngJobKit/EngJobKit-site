@@ -239,8 +239,8 @@ test("mail that never reached Drive is exported again", async () => {
 
 test("import takes the page's backups too, and names a file it can't read", async () => {
   const store = memoryStore();
-  const backup = { name: "backup.json", text: async () => JSON.stringify({ kind: "swe-prac-jobs", messages: [{ id: "b1" }] }) };
-  const cut = { name: "cut-off.json", text: async () => '{"kind": "swe-prac-gmail-export", "messages": [' };
+  const backup = { name: "backup.json", text: async () => JSON.stringify({ kind: "engjobkit-jobs", messages: [{ id: "b1" }] }) };
+  const cut = { name: "cut-off.json", text: async () => '{"kind": "engjobkit-gmail-export", "messages": [' };
   await assert.rejects(importFiles([backup, cut], { py, store }), /cut-off\.json isn't a complete JSON file/);
   assert.deepEqual([...store.messages.keys()], ["b1"]);
 });

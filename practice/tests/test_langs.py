@@ -1,4 +1,4 @@
-"""The Java and C++ versions generated from each problem's Python signatures (swe_prac.langs).
+"""The Java and C++ versions generated from each problem's Python signatures (engjobkit.langs).
 
 The JavaScript tests (tests/js/java.test.mjs, cpp.test.mjs) compile and run what this writes;
 these check the types and the text."""
@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 from support import EnvCase
 
-from swe_prac import algorithms, config, langs, problems
-from swe_prac.langs import LangError, parse_type
+from engjobkit import algorithms, config, langs, problems
+from engjobkit.langs import LangError, parse_type
 
 
 class ParseTypeTests(unittest.TestCase):

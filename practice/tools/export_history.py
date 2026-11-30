@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = ROOT / "data" / "prac.db"
-FORMAT = "swe-prac-history"  # backend.js BACKUP_FORMAT
+FORMAT = "engjobkit-history"  # backend.js BACKUP_FORMAT
 VERSION = 1
 
 # The columns every track's sessions share: the timer and its state.

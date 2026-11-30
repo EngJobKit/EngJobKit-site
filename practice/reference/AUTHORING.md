@@ -64,7 +64,7 @@ itself, so do not repeat those. Rules:
   other parameter names match the statement. Fully type-annotated, with types the Java and C++
   versions can be generated from: `int`, `float`, `bool`, `str`, `list[...]`, `tuple[...]` and
   `X | None`. The stubs carry the annotations, and the site writes each language's starter code,
-  stubs, tests view and harness from them (`swe_prac/langs.py`). An `int` becomes a 64-bit
+  stubs, tests view and harness from them (`engjobkit/langs.py`). An `int` becomes a 64-bit
   `long` / `long long` only where a test value needs it.
 - Each public method has a one-line docstring describing its behaviour **using only information
   from that method's own level statement**. It is copied into the user's starter stubs.

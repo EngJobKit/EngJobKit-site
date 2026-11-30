@@ -9,11 +9,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_DIR = Path(__file__).resolve().parent
 # Overridable so the app can serve an alternate problem set (e.g. a demo set for screenshots).
-PROBLEMS_DIR = Path(os.environ.get("SWE_PRAC_PROBLEMS", ROOT / "problems"))
-REFERENCE_DIR = Path(os.environ.get("SWE_PRAC_REFERENCE", ROOT / "reference"))
-DESIGNS_DIR = Path(os.environ.get("SWE_PRAC_DESIGNS", ROOT / "designs"))
-ALGO_DIR = Path(os.environ.get("SWE_PRAC_ALGO", ROOT / "algorithms"))
-TECH_DIR = Path(os.environ.get("SWE_PRAC_TECH", ROOT / "tech"))
+PROBLEMS_DIR = Path(os.environ.get("ENGJOBKIT_PROBLEMS", ROOT / "problems"))
+REFERENCE_DIR = Path(os.environ.get("ENGJOBKIT_REFERENCE", ROOT / "reference"))
+DESIGNS_DIR = Path(os.environ.get("ENGJOBKIT_DESIGNS", ROOT / "designs"))
+ALGO_DIR = Path(os.environ.get("ENGJOBKIT_ALGO", ROOT / "algorithms"))
+TECH_DIR = Path(os.environ.get("ENGJOBKIT_TECH", ROOT / "tech"))
 STATIC_DIR = PACKAGE_DIR / "static"
 RUNNER_PATH = PACKAGE_DIR / "runner.py"
 # helpers.py beside scratch.py in an algorithms session: builds lists, trees and graphs.

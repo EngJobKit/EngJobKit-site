@@ -7,8 +7,8 @@ from unittest import mock
 
 from support import TempDirCase
 
-from swe_prac import config, execution, runner
-from swe_prac.runner import decode, matches
+from engjobkit import config, execution, runner
+from engjobkit.runner import decode, matches
 
 
 def _tests(*steps_lists):

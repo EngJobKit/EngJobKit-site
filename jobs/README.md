@@ -48,7 +48,7 @@ turns Gmail's raw messages into records, and `tracker_api.py` is the JSON-in, JS
 the page calls.
 
 **Storage.** Mail, applications, settings, the statuses you set and imported postings stay in
-the browser's IndexedDB (database `swe-prac-jobs`). Export and Import (on the Get your mail page)
+the browser's IndexedDB (database `engjobkit-jobs`). Export and Import (on the Get your mail page)
 move them between browsers; the export holds the full text of your job emails, so keep it private.
 The script's files hold it too, and can be deleted once imported.
 

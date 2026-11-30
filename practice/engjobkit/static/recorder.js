@@ -10,7 +10,7 @@
 // recording runs. While recording, the page also keeps the microphone's samples it hasn't
 // transcribed yet (LiveAudio), so that it never has to decode the saved file to keep up.
 
-const DB_NAME = "swe-prac-recordings";
+const DB_NAME = "engjobkit-recordings";
 const SLICE_MS = 5000;
 const TYPES = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"];
 

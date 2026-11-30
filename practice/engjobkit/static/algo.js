@@ -102,13 +102,13 @@ export async function renderAlgoHome() {
   ]);
   const f = {
     q: "",
-    difficulty: storage("swe-prac-algo-difficulty") ?? "",
-    pattern: storage("swe-prac-algo-pattern") ?? "",
-    status: storage("swe-prac-algo-status") ?? "",
+    difficulty: storage("engjobkit-algo-difficulty") ?? "",
+    pattern: storage("engjobkit-algo-pattern") ?? "",
+    status: storage("engjobkit-algo-status") ?? "",
   };
   if (!patterns.includes(f.pattern)) f.pattern = "";
-  const showPatterns = storage("swe-prac-algo-show-patterns") !== "0";
-  const preferUnseen = storage("swe-prac-algo-prefer-unseen") !== "0";
+  const showPatterns = storage("engjobkit-algo-show-patterns") !== "0";
+  const preferUnseen = storage("engjobkit-algo-prefer-unseen") !== "0";
 
   const banner = active ? `<div class="banner">
       <div><strong>Session in progress:</strong> ${esc(active.problem.title)} · ${active.mode} ·
@@ -196,17 +196,17 @@ export async function renderAlgoHome() {
   $app.querySelectorAll("[data-filter]").forEach((el) => {
     el.addEventListener("input", () => {
       f[el.dataset.filter] = el.value;
-      if (el.dataset.filter !== "q") storage(`swe-prac-algo-${el.dataset.filter}`, el.value);
+      if (el.dataset.filter !== "q") storage(`engjobkit-algo-${el.dataset.filter}`, el.value);
       renderGrid();
     });
   });
   const patternsBox = q("[data-show-patterns]");
   patternsBox.addEventListener("change", () => {
     grid.classList.toggle("hide-patterns", !patternsBox.checked);
-    storage("swe-prac-algo-show-patterns", patternsBox.checked ? "1" : "0");
+    storage("engjobkit-algo-show-patterns", patternsBox.checked ? "1" : "0");
   });
   const unseenBox = q("[data-unseen]");
-  unseenBox.addEventListener("change", () => storage("swe-prac-algo-prefer-unseen", unseenBox.checked ? "1" : "0"));
+  unseenBox.addEventListener("change", () => storage("engjobkit-algo-prefer-unseen", unseenBox.checked ? "1" : "0"));
   q("[data-random]").addEventListener("click", () => startSession({
     problem_id: null,
     difficulty: f.difficulty || null,
@@ -317,7 +317,7 @@ export async function renderAlgoSession(sessionId) {
     lastResult: null,
     lint: { issues: [], error: null },
     scratchOut: null,
-    timeUpShown: storage(`swe-prac-algo-timeup-${sessionId}`) === "1",
+    timeUpShown: storage(`engjobkit-algo-timeup-${sessionId}`) === "1",
   };
   const p = session.problem;
 
@@ -475,7 +475,7 @@ export async function renderAlgoSession(sessionId) {
       el.textContent = `+${fmtClock(-remaining)} over`;
       if (!st.timeUpShown) {
         st.timeUpShown = true;
-        storage(`swe-prac-algo-timeup-${sessionId}`, "1");
+        storage(`engjobkit-algo-timeup-${sessionId}`, "1");
         showTimeUp();
       }
     } else {
@@ -760,14 +760,14 @@ export async function renderAlgoSession(sessionId) {
   window.addEventListener("keydown", keyHandler);
 
   // ----- resizable panes (the same remembered sizes as the coding session)
-  const savedBottom = storage("swe-prac-bottom-height");
+  const savedBottom = storage("engjobkit-bottom-height");
   if (savedBottom) q(".code-pane").style.setProperty("--bottom-height", savedBottom);
   resizableSplit(workspace, q("[data-gutter-x]"));
   dragGutter(q("[data-gutter-y]"), (e) => {
     const pane = q(".code-pane").getBoundingClientRect();
     const px = Math.min(pane.height - 120, Math.max(80, pane.bottom - e.clientY));
     q(".code-pane").style.setProperty("--bottom-height", `${px}px`);
-    storage("swe-prac-bottom-height", `${px}px`);
+    storage("engjobkit-bottom-height", `${px}px`);
   });
 
   // ----- first paint

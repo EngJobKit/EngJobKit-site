@@ -1,6 +1,6 @@
 // Shared setup for the JavaScript tests: they run the built site in Node, so what they check is
 // exactly what ships. That's site/practice/ at the repo root (from `python build.py`), or
-// practice/site/ (from `python tools/build_static.py`), or $SWE_PRAC_SITE.
+// practice/site/ (from `python tools/build_static.py`), or $ENGJOBKIT_SITE.
 //
 // The browser pieces Node lacks are stood in for here: Web Workers (python.js starts one per
 // run; node-worker.mjs gives it the worker's globals over worker_threads) and `window`, which
@@ -19,7 +19,7 @@ import { gunzipSync } from "node:zlib";
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const built = (dir) => existsSync(join(dir, "vendor", "pyodide", "pyodide.mjs"));
 const candidates = [join(REPO, "..", "site", "practice"), join(REPO, "site")];
-export const SITE = resolve(process.env.SWE_PRAC_SITE ?? candidates.find(built) ?? candidates[0]);
+export const SITE = resolve(process.env.ENGJOBKIT_SITE ?? candidates.find(built) ?? candidates[0]);
 
 if (!built(SITE)) {
   throw new Error(`No built site at ${SITE}. Run: python build.py (at the repo root)`);
@@ -54,7 +54,7 @@ class NodeWebWorker {
 globalThis.Worker ??= NodeWebWorker;
 globalThis.window ??= new EventTarget();
 
-// The site's modules, imported from site/ (not swe_prac/static/, which has no vendor/ruff).
+// The site's modules, imported from site/ (not engjobkit/static/, which has no vendor/ruff).
 export const importSite = (path) => import(siteUrl(path));
 
 // python.js's runTests() and runScratch(), ready to call.
@@ -101,7 +101,7 @@ async function siteBytes(path) {
 async function clangBundle() {
   const from = join(SITE, "vendor", "clang");
   const version = createHash("sha256").update(readFileSync(join(from, "README.txt"))).digest("hex").slice(0, 12);
-  const dir = join(tmpdir(), `swe-prac-clang-${version}`);
+  const dir = join(tmpdir(), `engjobkit-clang-${version}`);
   if (!existsSync(join(dir, "llvm-resources.tar"))) {
     mkdirSync(dir, { recursive: true });
     for (const name of readdirSync(from).filter((f) => /\.(js|wasm)$/.test(f))) {

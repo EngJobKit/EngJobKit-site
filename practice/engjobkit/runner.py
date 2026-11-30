@@ -8,7 +8,7 @@ It runs in two places, and must stay self-contained (stdlib only, no package imp
   to the page as they happen, so when the page stops a runaway run it still has the results of
   the tests that finished. browser_scratch() runs scratch.py the same way.
 * Natively, in a subprocess, when tools/build_problem.py and tools/build_algo.py check a
-  problem (swe_prac/execution.py):
+  problem (engjobkit/execution.py):
 
       python -I runner.py <solution.py> <ClassName> <tests.json> <results.jsonl>
 

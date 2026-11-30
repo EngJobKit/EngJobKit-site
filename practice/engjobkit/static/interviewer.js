@@ -163,9 +163,9 @@ export function verdict(text) {
 // The chosen service and each service's model are kept in localStorage. Each service's key goes
 // to localStorage when "remember" is on, otherwise to sessionStorage (gone when the tab closes).
 // None of it is in the history export.
-const SETTINGS_KEY = "swe-prac-ai";
-const keyName = (provider) => `swe-prac-ai-key-${provider}`;
-const OLD_KEY = "swe-prac-ai-key"; // the Claude key, saved before Gemini and ChatGPT were added
+const SETTINGS_KEY = "engjobkit-ai";
+const keyName = (provider) => `engjobkit-ai-key-${provider}`;
+const OLD_KEY = "engjobkit-ai-key"; // the Claude key, saved before Gemini and ChatGPT were added
 
 function read(store, key) {
   try { return store.getItem(key); } catch { return null; }

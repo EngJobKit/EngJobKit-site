@@ -10,7 +10,7 @@ import unittest
 
 from support import TempDirCase
 
-from swe_prac import execution, problems
+from engjobkit import execution, problems
 
 REAL = problems.list_problems()
 

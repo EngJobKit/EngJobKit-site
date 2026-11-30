@@ -263,7 +263,7 @@ link to the section of the guide that explains it.
 - **Submit** (`Ctrl+Shift+Enter`) also runs the hidden tests. Hidden results are counts only, per level.
 - **Lint and format** use [ruff](https://docs.astral.sh/ruff/). Lint runs as you type and on every run,
   with markers in the editor and a Lint tab. It never blocks a level. **Format** (`Shift+Alt+F`)
-  reformats your code. The rules are in `swe_prac/user_ruff.toml`. In Java and C++ the Lint tab
+  reformats your code. The rules are in `engjobkit/user_ruff.toml`. In Java and C++ the Lint tab
   shows the compiler's warnings instead, and there is no Format.
 - **tests.py** is a read-only editor tab with the shown tests of every level you've unlocked, written
   as plain Python (`assert obj.method(...) == expected`). **Run** executes exactly these, and it
@@ -335,7 +335,7 @@ Whatever ends a test, the next one starts in a fresh copy of the program.
   imports helpers that build them from plain lists and print them back. **Run scratch** runs it.
   `Scratch.java` and `scratch.cpp` do the same, with `makeList`, `makeTree` and `makeGraph`.
 - **Lint and format** work as for coding, except that camelCase method names are allowed, because
-  the problems use them. The rules are in `swe_prac/user_ruff_algo.toml`.
+  the problems use them. The rules are in `engjobkit/user_ruff_algo.toml`.
 - **In Java and C++** the statement shows the method's signature in that language, and lists,
   trees and graphs are the usual `ListNode`, `TreeNode` and `Node` classes. The explanation and
   its solution are in Python.
@@ -493,10 +493,10 @@ random inputs, and runs both the reference and the empty starter code through th
 ## Layout
 
 ```
-swe_prac/static/     the app as the browser runs it: the pages, backend.js, python.js, lint.js,
+engjobkit/static/    the app as the browser runs it: the pages, backend.js, python.js, lint.js,
                      compiled.js and the Java and C++ workers (Monaco and Mermaid are bundled)
-swe_prac/static/lang/  the Java and C++ sources every problem's harness shares
-swe_prac/            runner.py (runs the tests, in the browser and for the build tools), langs.py
+engjobkit/static/lang/  the Java and C++ sources every problem's harness shares
+engjobkit/           runner.py (runs the tests, in the browser and for the build tools), langs.py
                      (the Java and C++ versions of each problem), and the Python that renders the
                      content into the site
 problems/<pid>/      what the app reads: statements, review pages, built tests.json and stubs.json
@@ -538,14 +538,14 @@ node --test "tests/js/*.test.mjs"                       # backend, every problem
 ..\.venv\Scripts\python tools\build_problem.py --all    # rebuild and verify all problems
 ..\.venv\Scripts\python tools\build_algo.py --check     # verify every algorithm problem (no writes)
 ..\.venv\Scripts\python tools\check_content.py          # diagrams and links in the study pages
-..\.venv\Scripts\python -m ruff check . && ..\.venv\Scripts\python -m ruff format --check swe_prac tools tests algorithms designs
+..\.venv\Scripts\python -m ruff check . && ..\.venv\Scripts\python -m ruff format --check engjobkit tools tests algorithms designs
 ```
 
-The Python tests import `swe_prac` from this folder, so run them from here. `ruff format` also
+The Python tests import `engjobkit` from this folder, so run them from here. `ruff format` also
 formats the Python code blocks in the study pages' markdown. The lint tests compare against native
 ruff: if `ruff` isn't on your PATH, set `RUFF` to `..\.venv\Scripts\ruff.exe`.
 
-The JavaScript tests run the built site (`../site/practice/`, else `site/`, or `$SWE_PRAC_SITE`),
+The JavaScript tests run the built site (`../site/practice/`, else `site/`, or `$ENGJOBKIT_SITE`),
 so build it first; they test what ships. They run
 `backend.js` against the real `data.json` with fakes for Python and ruff, every reference solution
 against every test in Pyodide within the time limits the page enforces, `python.js` through its
@@ -606,8 +606,8 @@ cd tech\react-swapi
 npm run typecheck && npm run lint && npm test && npx prettier --check .
 ```
 
-These environment variables point the build at other directories: `SWE_PRAC_PROBLEMS` (problem
-set), `SWE_PRAC_REFERENCE` (reference solutions shown on the review page), `SWE_PRAC_ALGO` (algorithm problems and their foundations pages), `SWE_PRAC_DESIGNS`
-(system design questions, foundations pages and framework) and `SWE_PRAC_TECH` (tech
+These environment variables point the build at other directories: `ENGJOBKIT_PROBLEMS` (problem
+set), `ENGJOBKIT_REFERENCE` (reference solutions shown on the review page), `ENGJOBKIT_ALGO` (algorithm problems and their foundations pages), `ENGJOBKIT_DESIGNS`
+(system design questions, foundations pages and framework) and `ENGJOBKIT_TECH` (tech
 investigations). The README screenshots were taken
 with them set to throwaway demo sets.

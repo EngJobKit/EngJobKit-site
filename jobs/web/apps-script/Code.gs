@@ -66,7 +66,7 @@ function exportJobMail() {
     const from = dayOf_(batch[0]); // the batch is oldest first
     const to = dayOf_(batch[batch.length - 1]);
     const fileName = `job-tracker-mail-${from}-to-${to}-${fileCount}.json`;
-    saveFile_(fileName, { kind: "swe-prac-gmail-export", account, messages: batch });
+    saveFile_(fileName, { kind: "engjobkit-gmail-export", account, messages: batch });
     progress = saveProgress_(progress, batch); // only once the file exists
     console.log(`Saved ${fileName} to your Drive (${batch.length} emails).`);
     savedCount += batch.length;

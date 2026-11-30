@@ -1,5 +1,5 @@
 // Lint and Format with ruff, compiled to WebAssembly (vendor/ruff), on the page itself: a check
-// of a solution takes a few milliseconds. The settings come from swe_prac/user_ruff.toml and
+// of a solution takes a few milliseconds. The settings come from engjobkit/user_ruff.toml and
 // user_ruff_algo.toml, merged into data.json by tools/build_static.py.
 //
 // lint() answers in the shape the pages show: {issues: [{code, message, row, col, end_row,

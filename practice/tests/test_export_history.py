@@ -14,7 +14,7 @@ from support import TempDirCase
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import export_history  # noqa: E402
 
-# The tables as the server last created them (swe_prac/db.py before the app moved to the browser).
+# The tables as the server last created them (db.py, before the app moved to the browser).
 CODING_AND_DESIGN = """
 CREATE TABLE sessions (
     id INTEGER PRIMARY KEY AUTOINCREMENT, problem_id TEXT NOT NULL, mode TEXT NOT NULL,
@@ -109,7 +109,7 @@ class ExportHistoryTests(TempDirCase):
             """,
         )
         data = export_history.export(db)
-        self.assertEqual((data["format"], data["version"]), ("swe-prac-history", 1))
+        self.assertEqual((data["format"], data["version"]), ("engjobkit-history", 1))
         (coding,) = data["coding"]["sessions"]
         self.assertEqual(
             coding,

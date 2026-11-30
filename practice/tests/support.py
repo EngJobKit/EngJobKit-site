@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from swe_prac import config, problems
+from engjobkit import config, problems
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

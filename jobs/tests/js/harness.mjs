@@ -1,5 +1,5 @@
 // Shared setup for the Jobs JavaScript tests. They import the built site (site/ at the repo root,
-// from `python build.py`, or $SWE_PRAC_ROOT_SITE), so what they check is exactly what ships:
+// from `python build.py`, or $ENGJOBKIT_ROOT_SITE), so what they check is exactly what ships:
 // site/jobs/ for the page's modules and the tracker's Python, site/practice/vendor/ for Pyodide.
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-export const SITE = resolve(process.env.SWE_PRAC_ROOT_SITE ?? join(REPO, "site"));
+export const SITE = resolve(process.env.ENGJOBKIT_ROOT_SITE ?? join(REPO, "site"));
 
 if (!existsSync(join(SITE, "practice", "vendor", "pyodide", "pyodide.mjs")) || !existsSync(join(SITE, "jobs", "py"))) {
   throw new Error(`No built site at ${SITE}. Run: python build.py`);

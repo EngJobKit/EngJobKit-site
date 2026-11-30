@@ -14,8 +14,8 @@ import { cpp, java } from "./compiled.js";
 import * as python from "./python.js";
 import * as ruff from "./lint.js";
 
-const STORAGE_KEY = "swe-prac-static-v1"; // the name predates the in-browser runner; kept so old sessions load
-const BACKUP_FORMAT = "swe-prac-history";
+const STORAGE_KEY = "engjobkit-static-v1"; // "static" predates the in-browser runner
+const BACKUP_FORMAT = "engjobkit-history";
 
 export class ApiError extends Error {
   constructor(message, status = 409) {
@@ -205,7 +205,7 @@ export function createBackend(deps) {
   // ---------------------------------------------------------------- languages
   // A coding or algorithms session is in one language, picked when it starts. The problems are
   // written in Python; data.json and the tests files carry each one's Java and C++ files too
-  // (swe_prac/langs.py). Sessions from before there was a choice are Python.
+  // (engjobkit/langs.py). Sessions from before there was a choice are Python.
   const LANGUAGES = ["python", "java", "cpp"];
   const OTHER_FILES = {
     python: { scratch: "scratch.py", tests: "tests.py" },

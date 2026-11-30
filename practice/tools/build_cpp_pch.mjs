@@ -3,15 +3,15 @@
 //
 //   node tools/build_cpp_pch.mjs <@yowasp/clang's gen/bundle.js> <out.pch>
 //
-// The header is swe_prac/static/lang/cpp/include/bits/stdc++.h, compiled with the flags the app
-// compiles with (CPP_FLAGS in swe_prac/static/compilers.js): clang refuses a precompiled header
+// The header is engjobkit/static/lang/cpp/include/bits/stdc++.h, compiled with the flags the app
+// compiles with (CPP_FLAGS in engjobkit/static/compilers.js): clang refuses a precompiled header
 // built with other flags.
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const staticDir = path.join(here, "..", "swe_prac", "static");
+const staticDir = path.join(here, "..", "engjobkit", "static");
 const [bundle, out] = process.argv.slice(2);
 if (!bundle || !out) {
   console.error("usage: node tools/build_cpp_pch.mjs <clang bundle.js> <out.pch>");

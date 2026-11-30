@@ -13,8 +13,8 @@ const NATIVE = process.env.RUFF
   ?? [join(REPO, ".venv", "Scripts", "ruff.exe"), join(REPO, ".venv", "bin", "ruff")].find(existsSync)
   ?? "ruff";
 const CONFIGS = {
-  coding: join(REPO, "swe_prac", "user_ruff.toml"),
-  algo: join(REPO, "swe_prac", "user_ruff_algo.toml"),
+  coding: join(REPO, "engjobkit", "user_ruff.toml"),
+  algo: join(REPO, "engjobkit", "user_ruff_algo.toml"),
 };
 
 function native(args, code) {

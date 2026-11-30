@@ -37,8 +37,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import dsl  # noqa: E402
 
-from swe_prac.execution import format_code  # noqa: E402
-from swe_prac.runner import matches  # noqa: E402
+from engjobkit.execution import format_code  # noqa: E402
+from engjobkit.runner import matches  # noqa: E402
 
 
 def _format_methods(methods: str) -> str:
@@ -49,7 +49,7 @@ def _format_methods(methods: str) -> str:
     return result["code"].split("\n", 1)[1]
 
 
-RUNNER = ROOT / "swe_prac" / "runner.py"
+RUNNER = ROOT / "engjobkit" / "runner.py"
 ALLOWED_RETURN = (type(None), bool, int, float, str)
 
 

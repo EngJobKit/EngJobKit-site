@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import unittest
 
-from swe_prac import designs
+from engjobkit import designs
 
 REAL = designs.list_questions()
 

@@ -8,7 +8,7 @@ import unittest
 
 from support import EnvCase
 
-from swe_prac import algorithms, config, pages
+from engjobkit import algorithms, config, pages
 
 REAL = algorithms.list_problems()  # loaded before any test patches config.ALGO_DIR
 

@@ -80,7 +80,7 @@
   <text class="m" x="758" y="408">lint.js</text>
   <text x="758" y="432">ruff compiled to WebAssembly,</text>
   <text x="758" y="454">on the page: lint as you type</text>
-  <text x="758" y="476">rules: <tspan class="c">swe_prac/user_ruff*.toml</tspan></text>
+  <text x="758" y="476">rules: <tspan class="c">engjobkit/user_ruff*.toml</tspan></text>
 
   <path class="edge" d="M193,494 V570" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
   <text class="l" x="205" y="536">postMessage: the job in, the results out</text>

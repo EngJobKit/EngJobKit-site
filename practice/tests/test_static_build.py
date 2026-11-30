@@ -18,7 +18,7 @@ from support import EnvCase, TempDirCase
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import build_static  # noqa: E402
 
-from swe_prac import config  # noqa: E402
+from engjobkit import config  # noqa: E402
 
 
 class StaticBuildTests(EnvCase):

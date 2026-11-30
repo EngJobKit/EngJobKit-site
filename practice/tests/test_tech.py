@@ -7,7 +7,7 @@ import unittest
 
 from support import EnvCase
 
-from swe_prac import config, pages, tech
+from engjobkit import config, pages, tech
 
 
 def cards() -> list[dict]:

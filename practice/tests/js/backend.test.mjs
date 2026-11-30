@@ -471,7 +471,7 @@ describe("system design sessions", () => {
       paused_at: null, total_paused: 0, current_step: 2, step_starts: { 1: 0, 2: 300 },
       notes: { 1: "Functional:\n- paste" }, diagram, assessment: null, finished_at: 2000, final_elapsed: 1000, pauses: [],
     };
-    await t.api("POST", "/api/backup", { format: "swe-prac-history", version: 1, design: { sessions: [legacy] } });
+    await t.api("POST", "/api/backup", { format: "engjobkit-history", version: 1, design: { sessions: [legacy] } });
     const [{ id }] = (await t.api("GET", "/api/design/history")).sessions;
     const review = await t.api("GET", `/api/design/sessions/${id}/review`);
     assert.deepEqual(review.board, diagram);
@@ -572,7 +572,7 @@ describe("history export and import", () => {
     const a = tab();
     await someHistory(a);
     const exported = await a.api("GET", "/api/backup");
-    assert.equal(exported.format, "swe-prac-history");
+    assert.equal(exported.format, "engjobkit-history");
     assert.equal(exported.version, 1);
 
     const b = tab();
@@ -603,9 +603,9 @@ describe("history export and import", () => {
   test("files that aren't an export are refused", async () => {
     const t = tab();
     await assert.rejects(t.api("POST", "/api/backup", { hello: 1 }), { status: 400, message: /isn't a history export/ });
-    await assert.rejects(t.api("POST", "/api/backup", { format: "swe-prac-history", version: 2 }), { status: 400, message: /newer version/ });
+    await assert.rejects(t.api("POST", "/api/backup", { format: "engjobkit-history", version: 2 }), { status: 400, message: /newer version/ });
     await assert.rejects(
-      t.api("POST", "/api/backup", { format: "swe-prac-history", version: 1, coding: { sessions: [{ problem_id: CODING }] } }),
+      t.api("POST", "/api/backup", { format: "engjobkit-history", version: 1, coding: { sessions: [{ problem_id: CODING }] } }),
       { status: 400, message: /started_at/ },
     );
     assert.deepEqual((await t.api("GET", "/api/history")).sessions, []);

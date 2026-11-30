@@ -36,7 +36,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from swe_prac import algorithms, config, pages, problems, tech  # noqa: E402
+from engjobkit import algorithms, config, pages, problems, tech  # noqa: E402
 
 LINK = re.compile(r'href="(#/[^"]*)"')
 
@@ -198,7 +198,7 @@ def main(argv: list[str]) -> int:
     summary = []
     if "designs" in which:
         n = check_pages(design_dir, "designs/foundations", targets, errors)
-        from swe_prac import designs
+        from engjobkit import designs
 
         for q in designs.list_questions():
             where = f"designs/{q.id}"

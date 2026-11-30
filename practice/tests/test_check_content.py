@@ -12,7 +12,7 @@ from pathlib import Path
 
 from support import EnvCase
 
-from swe_prac import algorithms, config
+from engjobkit import algorithms, config
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import check_content  # noqa: E402

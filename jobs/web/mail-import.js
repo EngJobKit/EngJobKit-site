@@ -5,7 +5,7 @@
 import { py as runPython } from "./python.js";
 import * as browserStore from "./store.js";
 
-export const EXPORT_KIND = "swe-prac-gmail-export";
+export const EXPORT_KIND = "engjobkit-gmail-export";
 const BATCH = 25;
 
 // The script to paste: Code.gs with your Gmail search written in.

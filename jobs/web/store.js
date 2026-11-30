@@ -1,4 +1,4 @@
-// Everything the Jobs page keeps, in this browser's IndexedDB (database "swe-prac-jobs"): your
+// Everything the Jobs page keeps, in this browser's IndexedDB (database "engjobkit-jobs"): your
 // imported mail, the applications found in it, your settings, the statuses you set by hand and
 // the postings you imported.
 // Nothing is sent anywhere. IndexedDB rather than localStorage because mail can run to megabytes,
@@ -7,7 +7,7 @@
 //   kv store:        settings, run, apps, overrides, hidden, guides, sort, finder
 //   messages store:  one record per email (gmail_message.py's shape), keyed by Gmail's id
 
-const DB_NAME = "swe-prac-jobs";
+const DB_NAME = "engjobkit-jobs";
 const VERSION = 1;
 let opening = null;
 
@@ -60,7 +60,7 @@ const KV_KEYS = ["settings", "run", "overrides", "hidden", "guides", "finder"];
 
 // A backup of everything but the derived applications (they are found again from the mail).
 export async function exportAll() {
-  const out = { kind: "swe-prac-jobs", version: 1, exported_at: new Date().toISOString() };
+  const out = { kind: "engjobkit-jobs", version: 1, exported_at: new Date().toISOString() };
   for (const key of KV_KEYS) out[key] = await getKV(key);
   out.messages = await allMessages();
   return out;
@@ -81,7 +81,7 @@ export async function importAll(data) {
     }));
   const known = await messageIds();
   await putMessages(clean);
-  if (data?.kind === "swe-prac-jobs") {
+  if (data?.kind === "engjobkit-jobs") {
     for (const key of ["overrides", "hidden", "guides"]) {
       if (data[key] && typeof data[key] === "object") await setKV(key, { ...(await getKV(key, {})), ...data[key] });
     }

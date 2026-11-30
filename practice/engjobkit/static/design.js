@@ -24,7 +24,7 @@ const scoreText = (score) => (score ? `${score.done}/${score.total}` : "not revi
 // Which speech model transcribes the recording about to start: a key of MODELS, or null to not
 // record after all. The last choice is preselected, and a model already in this browser says so.
 async function chooseSpeech() {
-  const last = MODELS[storage("swe-prac-design-speech")] ? storage("swe-prac-design-speech") : DEFAULT_SPEECH;
+  const last = MODELS[storage("engjobkit-design-speech")] ? storage("engjobkit-design-speech") : DEFAULT_SPEECH;
   const { fast, accurate } = MODELS;
   const [fastSaved, accurateSaved] = await Promise.all([modelSaved(fast), modelSaved(accurate)]);
   const about = (m, saved) => `${m.label}, ${m.params}M parameters, ${m.mb} MB ${saved ? "(already downloaded)" : "download"}`;
@@ -44,7 +44,7 @@ async function chooseSpeech() {
   });
   [...document.querySelectorAll(".modal-backdrop")].pop()?.querySelector(".actions .primary")?.focus();
   const choice = await pending;
-  if (choice) storage("swe-prac-design-speech", choice);
+  if (choice) storage("engjobkit-design-speech", choice);
   return choice;
 }
 
@@ -157,7 +157,7 @@ export async function renderDesignHome() {
     api("GET", "/api/design/questions"), api("GET", "/api/design/active"),
     foundationsSection("design", "Networking and APIs, data, the building blocks, and reliability."),
   ]);
-  const preferUnseen = storage("swe-prac-design-prefer-unseen") !== "0";
+  const preferUnseen = storage("engjobkit-design-prefer-unseen") !== "0";
 
   const banner = active ? `<div class="banner">
       <div><strong>Session in progress:</strong> ${esc(active.question.title)} · ${active.mode} ·
@@ -208,7 +208,7 @@ export async function renderDesignHome() {
   </main>`;
 
   const unseenBox = $app.querySelector("[data-unseen]");
-  unseenBox.addEventListener("change", () => storage("swe-prac-design-prefer-unseen", unseenBox.checked ? "1" : "0"));
+  unseenBox.addEventListener("change", () => storage("engjobkit-design-prefer-unseen", unseenBox.checked ? "1" : "0"));
   $app.querySelector("[data-ai-settings]").onclick = async () => {
     if (await openAiSettings()) $app.querySelector("[data-ai-status]").textContent = aiStatus();
   };
@@ -260,8 +260,8 @@ export async function renderDesignSession(sessionId) {
     timer: { ...session.timer, syncedAt: performance.now() },
     dirty: false,
     lastSaved: null,
-    timeUpShown: storage(`swe-prac-design-timeup-${sessionId}`) === "1",
-    persona: PERSONAS[storage("swe-prac-design-persona")] ? storage("swe-prac-design-persona") : "strict",
+    timeUpShown: storage(`engjobkit-design-timeup-${sessionId}`) === "1",
+    persona: PERSONAS[storage("engjobkit-design-persona")] ? storage("engjobkit-design-persona") : "strict",
     asking: false,
     transcribing: null, // {skip()} while a prompt waits for the recording's transcript
     closed: false,
@@ -432,7 +432,7 @@ export async function renderDesignSession(sessionId) {
     } else if (remaining <= 0) {
       el.classList.add("overtime");
       el.textContent = `+${fmtClock(-remaining)} over`;
-      if (!st.timeUpShown) { st.timeUpShown = true; storage(`swe-prac-design-timeup-${sessionId}`, "1"); showTimeUp(); }
+      if (!st.timeUpShown) { st.timeUpShown = true; storage(`engjobkit-design-timeup-${sessionId}`, "1"); showTimeUp(); }
     } else {
       if (remaining <= 300) el.classList.add("critical");
       else if (remaining <= 600) el.classList.add("low");
@@ -611,7 +611,7 @@ export async function renderDesignSession(sessionId) {
   }
 
   $app.querySelectorAll("[data-persona]").forEach((b) => {
-    b.onclick = () => { st.persona = b.dataset.persona; storage("swe-prac-design-persona", st.persona); renderAsk(); };
+    b.onclick = () => { st.persona = b.dataset.persona; storage("engjobkit-design-persona", st.persona); renderAsk(); };
   });
   q("[data-send]").onclick = ask;
   q("[data-skip]").onclick = () => st.transcribing?.skip();

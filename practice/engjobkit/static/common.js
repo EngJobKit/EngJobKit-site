@@ -171,7 +171,7 @@ export function modal({ title, body, actions, read }) {
 // With `languages`, it also asks which language to code in (last time's is preselected) and
 // resolves to {mode, language}.
 export function chooseMode(minutes, firstView, { title = `Start a ${minutes}-minute session?`, languages = false } = {}) {
-  const saved = storage("swe-prac-language");
+  const saved = storage("engjobkit-language");
   const current = LANGUAGES.some(([key]) => key === saved) ? saved : "python";
   const picker = languages ? `<fieldset class="lang-picker"><legend>Language</legend>
       ${LANGUAGES.map(([key, label]) => `<label><input type="radio" name="language" value="${key}" ${key === current ? "checked" : ""}> ${label}</label>`).join("")}
@@ -191,7 +191,7 @@ export function chooseMode(minutes, firstView, { title = `Start a ${minutes}-min
     read: languages ? (dialog, mode) => {
       if (!mode) return null;
       const language = dialog.querySelector("input[name=language]:checked")?.value ?? "python";
-      storage("swe-prac-language", language);
+      storage("engjobkit-language", language);
       return { mode, language };
     } : undefined,
   });
@@ -255,13 +255,13 @@ export function dragGutter(gutter, onMove) {
 
 // The left/right split of a session workspace, remembered across sessions.
 export function resizableSplit(workspace, gutter) {
-  const saved = storage("swe-prac-left-width");
+  const saved = storage("engjobkit-left-width");
   if (saved) workspace.style.setProperty("--left-width", saved);
   dragGutter(gutter, (e) => {
     const rect = workspace.getBoundingClientRect();
     const pct = Math.min(70, Math.max(20, ((e.clientX - rect.left) / rect.width) * 100));
     workspace.style.setProperty("--left-width", `${pct}%`);
-    storage("swe-prac-left-width", `${pct}%`);
+    storage("engjobkit-left-width", `${pct}%`);
   });
 }
 
