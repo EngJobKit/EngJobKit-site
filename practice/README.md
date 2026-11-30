@@ -137,16 +137,15 @@ it. It needs Python 3.12 or newer, and Node 22 or newer: the build precompiles t
 headers with the same clang the browser runs. From the repo root:
 
 ```
-python -m venv .venv
-.venv\Scripts\python -m pip install -r practice\requirements.txt
-.venv\Scripts\python build.py --serve    # builds site/, opens http://127.0.0.1:8765/
+python serve.py    # makes .venv if needed, builds site/, opens http://127.0.0.1:8765/
 ```
 
 That builds the whole site: the landing page, this section in `site/practice/` and the Jobs
-section in `site/jobs/`. `--port 9000` and `--no-browser` change how it serves; without `--serve`
-it only builds `site/` (gitignored). `tools\build_static.py --serve`, run in this folder, builds
-and serves this section alone, in `practice/site/` (its "Job search" link has nothing to go to
-there). The first build downloads the runtimes your code runs with in the browser, Pyodide
+section in `site/jobs/`. `--no-build` serves the last build again, and `--port 9000` and
+`--no-browser` change how it serves. To only build `site/` (gitignored), run
+`.venv\Scripts\python build.py`. `tools\build_static.py --serve`, run in this folder with that
+Python, builds and serves this section alone, in `practice/site/` (its "Job search" link has
+nothing to go to there). The first build downloads the runtimes your code runs with in the browser, Pyodide
 (Python), ruff, javac with TeaVM (Java) and clang (C++), plus Transformers.js and ONNX Runtime
 Web, which transcribe design recordings. They come from the npm registry at pinned versions;
 the build checks them against their published hashes and keeps them in `practice/.cache/` for

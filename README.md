@@ -13,7 +13,8 @@ entirely in the browser: no account, no server, and what you do stays in your br
 ## Layout
 
 ```
-build.py      builds the whole site into site/ (gitignored); --serve serves it locally
+serve.py      runs the site locally: sets up .venv, builds site/ and serves it
+build.py      builds the whole site into site/ (gitignored)
 home/         the landing page (site/index.html)
 practice/     the interview practice app (site/practice/)
 jobs/         the job tracker page, its Python and the AI skills (site/jobs/)
@@ -26,10 +27,12 @@ Python 3.12 or newer, and Node 22 or newer (the build precompiles the C++ header
 runs the browser tests):
 
 ```
-python -m venv .venv
-.venv\Scripts\python -m pip install -r practice\requirements.txt
-.venv\Scripts\python build.py --serve       # builds site/, opens http://127.0.0.1:8765/
+python serve.py                # builds site/, opens http://127.0.0.1:8765/
+python serve.py --no-build     # serves the last build again
 ```
+
+The first run makes `.venv` and installs `practice/requirements.txt` there; the tests below use
+it too.
 
 The first build downloads Pyodide, ruff, javac with TeaVM, and clang (all WebAssembly) at
 pinned, hash-checked versions and caches them in `practice/.cache/`. The Jobs section uses the same Pyodide, from
