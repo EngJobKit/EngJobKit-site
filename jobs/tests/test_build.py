@@ -84,8 +84,11 @@ class SkillText(unittest.TestCase):
         cls.texts = {skill: jobs_build.skill_text(skill) for skill in jobs_build.SKILLS}
 
     def test_every_skill_in_the_kit_can_be_copied(self):
+        """On a card of its own, or as part of another skill's text."""
         folders = {p.name for p in (jobs_build.KIT / "skills").iterdir() if p.is_dir()}
-        self.assertEqual(folders, set(jobs_build.SKILLS))
+        carried = {rel.split("/")[1] for files in jobs_build.SKILLS.values() for rel in files.values()
+                   if rel.endswith("/SKILL.md")}
+        self.assertEqual(folders, set(jobs_build.SKILLS) | carried)
 
     def test_a_skill_carries_every_document_in_its_folder(self):
         for skill, files in jobs_build.SKILLS.items():
@@ -136,8 +139,8 @@ class Skills(unittest.TestCase):
         return (jobs_build.KIT / "skills").joinpath(*parts).read_text(encoding="utf-8")
 
     def test_the_profile_questions_cover_every_field_in_the_schema(self):
-        """job-apply writes a missing profile from these questions, so a field they skip is never asked."""
-        asked = set(re.findall(r"`([a-z_./]+)`", self.skill_text("job-apply", "references", "profile-questions.md")))
+        """A missing profile is written from these questions, so a field they skip is never asked."""
+        asked = set(re.findall(r"`([a-z_./]+)`", self.skill_text("application-profile", "SKILL.md")))
         asked |= {name.split(".")[-1] for name in asked}
         schema = json.loads((jobs_build.KIT / "profile.schema.json").read_text(encoding="utf-8"))
         for section, spec in schema["properties"].items():
@@ -162,12 +165,19 @@ class Skills(unittest.TestCase):
         self.assertEqual((counts["new"], counts["skipped"]), (1, 0))
         self.assertEqual(data["postings"][0]["salary_min"], 150000)
 
+    def test_the_profile_step_opens_job_apply_and_closes_the_career_record(self):
+        apply = self.skill_text("job-apply", "SKILL.md")
+        self.assertLess(apply.index("follow the `application-profile` skill"), apply.index("## For each job link"))
+        steps = self.skill_text("career-record", "SKILL.md").split("## Steps")[1].split("## Documents")[0]
+        self.assertIn("follow the `application-profile` skill", steps.strip().splitlines()[-1])
+
     def test_career_record_stands_alone(self):
-        """It is used on a work computer by itself, so it can't lean on the rest of the kit."""
+        """It is used on a work computer by itself, so all it can lean on is the profile step it ends with."""
         self.assertEqual([p.name for p in (jobs_build.KIT / "skills" / "career-record").iterdir()], ["SKILL.md"])
-        text = self.skill_text("career-record", "SKILL.md")
-        for other in ("job-apply", "scripts/", "references/", "profile.yaml", "examples/"):
+        text = self.skill_text("career-record", "SKILL.md") + self.skill_text("application-profile", "SKILL.md")
+        for other in ("scripts/", "references/"):
             self.assertNotIn(other, text)
+        self.assertNotIn("job-apply", self.skill_text("career-record", "SKILL.md"))
 
 
 if __name__ == "__main__":

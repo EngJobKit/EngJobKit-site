@@ -17,8 +17,9 @@ Three tools for the job search, on one page of the site:
   busywork of applying, in three sections (Search-prep, Search, Interview-prep). One "Before you
   start" list covers the agent and the reference docs to collect; each skill's card takes any
   details, shows a badge for each third-party account it needs, and its **Copy skill** button
-  copies the whole skill, to paste into your AI agent. Nothing is downloaded or installed. The page asks for nothing personal (the job-apply skill
-  collects your profile when you run it) and never runs a skill: your agent does, on your computer.
+  copies the whole skill, to paste into your AI agent. Nothing is downloaded or installed. The page asks for nothing personal (the job-apply and
+  career-record skills collect your profile when you run them) and never runs a skill: your agent does, on your
+  computer.
 
 It also has an **Open jobs** page (`#/open`, `web/open.js`): no listings yet, just the address
 employers write to to post a position (`CONTACT_EMAIL`; the footer's email button on every page

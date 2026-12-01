@@ -29,15 +29,19 @@ SAMPLE_POSTINGS = KIT / "examples" / "postings.json"
 TRACKER_FILES = ("job_tracker.py", "gmail_message.py", "postings.py", "tracker_api.py")
 # Each skill's copied text is its SKILL.md followed by every file it names: {the name its text
 # uses: the file, relative to the kit}.
+# The profile step has no card of its own: job-apply starts with it, career-record ends with it.
+PROFILE = {
+    "application-profile": "skills/application-profile/SKILL.md",
+    "examples/reference/profile.yaml": "examples/reference/profile.yaml",
+}
 SKILLS = {
-    "career-record": {},
+    "career-record": PROFILE,
     "resume-review": {},
     "job-find": {},
     "job-apply": {
-        "references/profile-questions.md": "skills/job-apply/references/profile-questions.md",
+        **PROFILE,
         "references/written-answers.md": "skills/job-apply/references/written-answers.md",
         "references/ats-notes.md": "skills/job-apply/references/ats-notes.md",
-        "examples/reference/profile.yaml": "examples/reference/profile.yaml",
     },
     "job-contacts": {},
     "interview-prep": {

@@ -1,6 +1,18 @@
-# Profile questions
+---
+name: application-profile
+description: Create or complete the user's job application profile (profile.yaml), the answers that go on application forms, by asking about contact details, acceptable locations, work authorization, voluntary self-ID, target roles and resume. Use when the user runs /application-profile or asks to set up or update their application profile, and when the job-apply or career-record skill reaches its profile step.
+---
 
-Ask these when there's no profile at the location the user gave, then write the file there. The shape is `examples/reference/profile.yaml` (copy its layout, none of its values).
+# Application profile
+
+The profile, `profile.yaml`, holds the answers that go on application forms. Its shape is `examples/reference/profile.yaml` (copy its layout, none of its values).
+
+## Which file
+
+Use the profile file the user or the calling skill named. If neither did, ask, suggesting `profile.yaml` in their reference folder.
+
+- **No file there:** ask every question below and write it.
+- **A file there:** keep its answers. Ask only for required fields, and anything the current task needs, that are missing, still say `TODO` or still have the example's fake values (the name "Jordan Example", an `@example.com` email). Write those answers into the file, so the user only answers once. Change other answers only when the user asks.
 
 ## How to ask
 

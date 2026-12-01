@@ -26,23 +26,30 @@ async function loadInstructions() {
   return instructions;
 }
 
+// The folder we suggest, with the file names the skills and the examples use.
+const FILE_TREE = `job-search/                  in your home folder
+└─ reference/
+   ├─ resume.pdf             your current resume: add it yourself
+   ├─ career-record.md       projects, timeline and awards
+   ├─ brag-doc.md            your wins, with numbers
+   ├─ behavioral-stories.md  situation, action, result
+   ├─ project-name.md        one per project: problem, your part, outcome
+   └─ profile.yaml           your application profile`;
+
 function beforeSection() {
   return `<section class="panel">
     <h2>Before you start</h2>
+    <p class="callout caution"><strong>Always read an agent's instructions, and any code, before running them on your
+      data or computer.</strong> Each skill's <em>See what gets copied</em> shows its full text.</p>
     <ol class="setup-steps">
-      <li><strong>Use an AI agent that can read and write files on your computer.</strong> Copy a skill below and
-        paste it into the agent. Paste it again in each new session.</li>
-      <li><strong>Put your resume and docs in a references folder.</strong> If you need to make reference docs, use the
-        <a href="#/skills/career-record">Record your career</a> skill. Recommended docs:
-        <ul class="doc-list">
-          <li><strong>Career record</strong>: projects, timeline and awards.</li>
-          <li><strong>Brag doc</strong>: your wins, with numbers.</li>
-          <li><strong>Behavioral stories</strong>: situation, action, result.</li>
-          <li><strong>Project write-ups</strong>: the problem, your part, the outcome.</li>
-        </ul>
-        Markdown, PDF, .txt or .docx; see the ${link(`${SOURCE}/examples/reference`, "examples")}.</li>
-      <li><strong>For skills that use Chrome</strong>, connect your agent to Chrome and sign in to LinkedIn and the
-        job sites there.</li>
+      <li><strong>Set up an AI agent</strong> that can access files on your computer.</li>
+      <li><strong>Gather your job artifacts into a folder.</strong> Recommended file structure:
+        <pre class="file-tree">${FILE_TREE}</pre>
+        <p>Docs can be Markdown, PDF, .txt or .docx; see the ${link(`${SOURCE}/examples/reference`, "examples")}.</p>
+        <p><strong>Note:</strong> <a href="#/skills/career-record">Record your career</a> creates these documents for
+          you.</p></li>
+      <li><strong>Connect your browser if a skill needs it.</strong> Some skills require your agent to have a browser
+        connection and be signed in to third-party sites. The badges on each skill show which.</li>
     </ol>
   </section>`;
 }

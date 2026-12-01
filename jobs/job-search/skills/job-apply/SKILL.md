@@ -20,7 +20,7 @@ The **job-search folder** holds what this skill writes: `$JOB_SEARCH_DIR` if set
 | Resume, career record, stories and project write-ups | the reference folder the user names (default `reference/`) |
 | One folder per application | `applications/<YYYY-MM-DD>-<company>-<role>/` (lowercase, hyphens, under ~60 characters) |
 | Tracker (CSV, opens in Excel) | `tracker.csv` (see The tracker, below) |
-| Questions to ask when there's no profile | this skill's `references/profile-questions.md` |
+| How to create or complete the profile, and the keys it stores | the `application-profile` skill |
 | How to draft written answers and cover letters | this skill's `references/written-answers.md` |
 | Site-specific tips (Greenhouse, Lever, Ashby, Workday, LinkedIn, ...) | this skill's `references/ats-notes.md` |
 | What a profile looks like, with fake data | `examples/reference/profile.yaml` |
@@ -59,13 +59,14 @@ Offer the paths saved in `job-paths.json` as defaults, so the user only has to c
 ```
 
 - If the reference folder doesn't exist or there's no resume to be found, say so and ask for the right folder or file. The `career-record` skill can start a reference folder.
-- **If the profile doesn't exist**, ask every question in `references/profile-questions.md` and write the file.
+
+**Then, before opening any link, follow the `application-profile` skill** on that profile file: it writes the profile from the user's answers if there is none, and asks for anything still missing.
 
 Tracker updates (at the end) need none of this.
 
 ## Setup check (once per session)
 
-1. Read the profile. If anything this run needs still says `TODO` or still has the example's fake values (the name "Jordan Example", an `@example.com` email), ask the user for those fields before touching any form, and write the answers into the profile so they only answer once.
+1. Read the profile. Never put `TODO` or one of the example's fake values on a form: if anything this run needs still has one, go back to the `application-profile` skill first.
 2. Read the resume at `resume.path`: absolute, or relative to the reference folder, then to the job-search folder. Make it absolute before passing it to a tool. Blank `background` fields in the profile come from it: current employer and title are the most recent role, plus education and years of experience. If the file is missing, ask where it is and save the path.
 3. Check that you can use the user's own signed-in Chrome. If you can't, tell the user to connect their agent to Chrome, then stop. Work in new tabs, one per application, and leave the user's other tabs alone.
 
@@ -88,7 +89,7 @@ Work through links one at a time, since they share one browser.
 
 ### 3. Fill the form
 
-Profile values that have a fixed set of answers are stored as keys (`not_a_protected_veteran`, `us_citizen`, `decline`), not as form wording; the keys are listed in `references/profile-questions.md`. Answer with the form option that means the same thing, since every employer words these differently: `true` / `false` become Yes / No; `decline` becomes the form's decline option ("Decline to self-identify", "I don't wish to answer", "Prefer not to say"); `eeo.other_self_id_questions: ask` means leave that question blank and list it. If no option on the form has the meaning, leave it blank and list it rather than picking the nearest-sounding one.
+Profile values that have a fixed set of answers are stored as keys (`not_a_protected_veteran`, `us_citizen`, `decline`), not as form wording; the keys are listed in the `application-profile` skill. Answer with the form option that means the same thing, since every employer words these differently: `true` / `false` become Yes / No; `decline` becomes the form's decline option ("Decline to self-identify", "I don't wish to answer", "Prefer not to say"); `eeo.other_self_id_questions: ask` means leave that question blank and list it. If no option on the form has the meaning, leave it blank and list it rather than picking the nearest-sounding one.
 
 Go section by section. Find the section's form fields, set plain inputs, textareas, native selects and checkboxes directly, and click and type for custom dropdowns and button groups. Re-read each section afterwards to confirm the values stuck, because custom widgets often ignore values set programmatically.
 
@@ -149,7 +150,7 @@ End with the folder paths.
 
 ## Drafting answers without filling a form
 
-When the user only wants answers or a cover letter (they pasted questions, or there's no form to fill), don't ask for job links. Ask for the reference folder, and the profile if they have one (a missing profile doesn't need the questions here), then follow `references/written-answers.md`.
+When the user only wants answers or a cover letter (they pasted questions, or there's no form to fill), don't ask for job links. Ask for the reference folder, and the profile if they have one (skip the `application-profile` skill: drafting works without a profile), then follow `references/written-answers.md`.
 
 ## Tracker updates
 
