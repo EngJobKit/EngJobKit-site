@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "account-triage": {
+      "command": "uv",
+      "args": ["run", "triage-mcp"]
+    }
+  }
+}

@@ -123,6 +123,24 @@ the sections of the guide that explain it. Nothing is timed or graded.
   npm test
   ```
 
+- **LLM systems: an agent that triages security alerts** (`tech/llm-triage/`): synthetic login
+  telemetry with attacks hidden in it, a DuckDB pipeline to point-in-time features, a risk model
+  that raises alerts, hybrid retrieval over a team's runbooks, a Claude agent that investigates
+  an alert with read-only tools and proposes a verdict for a person to approve, and an MCP server
+  with the same tools. The page covers how LLM calls work and what they cost, RAG, agent best
+  practices, MCP, feature engineering and large-scale data processing. Everything runs offline
+  by default (`--model claude` calls the API). You need Python 3.12 or newer and
+  [uv](https://docs.astral.sh/uv/):
+
+  ```
+  cd tech\llm-triage
+  uv sync
+  uv run triage generate
+  uv run triage pipeline
+  uv run triage investigate alr_e1ee1bf77f
+  uv run pytest
+  ```
+
 ## Start
 
 Open https://engjobkit.com/practice/. There's nothing to install: the whole app runs in the
@@ -603,6 +621,13 @@ output and `.env` files; the static site publishes the rest. For the React proje
 ```
 cd tech\react-swapi
 npm run typecheck && npm run lint && npm test && npx prettier --check .
+```
+
+For the LLM project:
+
+```
+cd tech\llm-triage
+uv run pytest && uv run ruff check
 ```
 
 These environment variables point the build at other directories: `ENGJOBKIT_PROBLEMS` (problem

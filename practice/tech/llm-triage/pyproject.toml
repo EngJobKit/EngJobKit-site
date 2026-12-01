@@ -1,0 +1,44 @@
+[project]
+name = "llm-triage"
+version = "0.1.0"
+description = "Account-takeover alert triage: a telemetry pipeline, risk features and model, runbook RAG, an investigation agent and an MCP server."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.15",     # the Claude API: messages, tool use, structured outputs, batches
+    "mcp>=2.3",            # the Model Context Protocol SDK: MCPServer and Client
+    "duckdb>=2.0",         # SQL over Parquet on one machine, out of core
+    "numpy>=2.3",
+    "scikit-learn>=1.8",   # the risk model
+    "pydantic>=2.12",      # tool inputs and the agent's verdict
+]
+
+[project.optional-dependencies]
+# A real embedding model for retrieval (rag.FastEmbedEmbedder), run locally with ONNX.
+embeddings = ["fastembed>=0.9"]
+
+[project.scripts]
+triage = "triage.cli:main"
+triage-mcp = "triage.mcp_server:main"
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.17"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/triage"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4"]
+ignore = ["SIM905"]  # a word list is easier to read as one string to split

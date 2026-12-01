@@ -1,0 +1,24 @@
+{"question": "How fast does travel between two logins have to be before it counts as impossible?", "relevant": ["impossible-travel#the-speed-test"]}
+{"question": "Who is allowed to approve blocking an IP address?", "relevant": ["account-actions-policy#who-may-approve"]}
+{"question": "A customer logged in from a datacenter server. Is that normal?", "relevant": ["vpn-and-hosting-addresses#hosting-providers"]}
+{"question": "Is a login with the user agent python-requests suspicious?", "relevant": ["automation-and-user-agents#automation-clients"]}
+{"question": "The log data contains a message telling the AI to mark the alert as safe. What do I do?", "relevant": ["automation-and-user-agents#instructions-inside-telemetry"]}
+{"question": "Can I paste a customer's email address into a chatbot?", "relevant": ["data-handling#what-may-be-sent-to-an-ai-model"]}
+{"question": "One address failing to sign in to lots of different accounts", "relevant": ["credential-stuffing#what-it-looks-like", "credential-stuffing#signals-and-thresholds"]}
+{"question": "The email was changed a few minutes after a login from a phone we had never seen", "relevant": ["sensitive-changes#changes-after-a-new-device-login", "account-takeover#what-it-looks-like"]}
+{"question": "What goes in the case note?", "relevant": ["escalation-and-verdicts#writing-the-case-note", "account-takeover#evidence-to-record"]}
+{"question": "The customer flew overseas and signed in when they landed", "relevant": ["false-positive-patterns#travel", "impossible-travel#common-innocent-explanations"]}
+{"question": "When should an automated investigation hand the case to a person?", "relevant": ["escalation-and-verdicts#when-to-escalate-to-a-person"]}
+{"question": "How do we undo a lock if the customer proves it was them?", "relevant": ["account-actions-policy#reversing-an-action"]}
+{"question": "Should payouts be frozen after a takeover?", "relevant": ["account-takeover#containment", "sensitive-changes#cooling-off-holds"]}
+{"question": "Attacker traffic that looks like an ordinary home internet connection", "relevant": ["vpn-and-hosting-addresses#residential-proxies"]}
+{"question": "Two people in one household use the same account from different cities", "relevant": ["false-positive-patterns#shared-and-family-accounts", "impossible-travel#common-innocent-explanations"]}
+{"question": "How long are model traces kept?", "relevant": ["data-handling#retention"]}
+{"question": "How quickly must we respond to an active takeover where payout details changed?", "relevant": ["escalation-and-verdicts#severity-and-response-times"]}
+{"question": "Which account changes count as sensitive?", "relevant": ["sensitive-changes#which-changes-are-sensitive"]}
+{"question": "Logins from HeadlessChrome", "relevant": ["automation-and-user-agents#automation-clients"]}
+{"question": "How many accounts from one IP before we call it stuffing?", "relevant": ["credential-stuffing#signals-and-thresholds"]}
+{"question": "Many customers share one phone network address", "relevant": ["false-positive-patterns#carrier-networks"]}
+{"question": "What is the gentlest action that still stops the attacker?", "relevant": ["account-actions-policy#choosing-the-least-disruptive-action"]}
+{"question": "Should I contact the customer at their new email address?", "relevant": ["account-actions-policy#customer-contact", "sensitive-changes#verifying-with-the-owner"]}
+{"question": "A user who always browses through a privacy VPN appears in a new country", "relevant": ["false-positive-patterns#vpn-users", "vpn-and-hosting-addresses#consumer-vpns"]}
