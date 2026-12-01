@@ -105,9 +105,10 @@ class SkillText(unittest.TestCase):
             named = set(re.findall(r"(?:references|examples)/[\w./-]*\.\w+|[\w-]+(?:briefs|outline)\.md", text))
             self.assertLessEqual(named, set(jobs_build.SKILLS[skill]), skill)
 
-    def test_a_skill_that_hands_on_to_another_includes_it(self):
-        self.assertIn("job-contacts skill", jobs_build.SKILLS["job-apply"])
-        self.assertIn("\n# Job contacts\n", self.texts["job-apply"])
+    def test_filling_applications_looks_for_no_contacts(self):
+        """Finding people is the job-contacts skill alone."""
+        for handover in ("`job-contacts`", "contacts.md", "# Job contacts", "People to contact"):
+            self.assertNotIn(handover, self.texts["job-apply"])
 
     def test_no_skill_needs_a_program(self):
         """An agent gets the text alone: nothing may send it to a script, or to fetch one."""

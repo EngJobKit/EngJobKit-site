@@ -40,7 +40,7 @@ export const SKILLS = [
   {
     id: "job-apply",
     title: "Fill in applications",
-    does: "Asks for your reference folder, your profile (none yet? it asks you the questions and writes it) and job links. Then it fills each application in Chrome, drafts the written answers and finds contacts. Stops before Submit.",
+    does: "Asks for your reference folder, your profile (none yet? it asks you the questions and writes it) and job links. Then it fills each application in Chrome and drafts the written answers. Stops before Submit.",
     browser: true,
     fields: [
       { id: "links", label: "Job links, one per line (optional: it asks)", kind: "textarea", placeholder: "https://job-boards.greenhouse.io/…\nhttps://jobs.lever.co/…" },

@@ -1,6 +1,6 @@
 ---
 name: job-contacts
-description: Find people at a target company on LinkedIn (recruiters, talent partners, engineers and engineering managers) whom the user can personally reach out to for a referral, advice or a read on the team, and draft a short personalized note for each. Use this whenever the user wants referrals, networking contacts, recruiters, the hiring manager, or "people to talk to" at a company, and when the job-apply skill starts a new application.
+description: Find people at a target company on LinkedIn (recruiters, talent partners, engineers and engineering managers) whom the user can personally reach out to for a referral, advice or a read on the team, and draft a short personalized note for each. Use this whenever the user wants referrals, networking contacts, recruiters, the hiring manager, or "people to talk to" at a company.
 ---
 
 # Job contacts

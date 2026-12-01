@@ -37,7 +37,6 @@ SKILLS = {
         "references/written-answers.md": "skills/job-apply/references/written-answers.md",
         "references/ats-notes.md": "skills/job-apply/references/ats-notes.md",
         "examples/reference/profile.yaml": "examples/reference/profile.yaml",
-        "job-contacts skill": "skills/job-contacts/SKILL.md",
     },
     "job-contacts": {},
     "interview-prep": {

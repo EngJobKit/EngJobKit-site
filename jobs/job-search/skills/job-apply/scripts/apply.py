@@ -2,22 +2,20 @@
 """Pipeline driver for the job-apply skill.
 
 Doing several applications in one conversation lets steps slip: the model
-fills the forms and forgets the LinkedIn contacts. This script takes that
-decision away. It runs each step of each application as its own short,
-headless agent run, then checks the files the step must leave behind. A step
-that left nothing is retried, then reported as FAILED. Tracker rows are written
-by the script itself, never left to an agent.
+fills the forms and forgets to log them. This script takes that decision away.
+It runs each step of each application as its own short, headless agent run, then
+checks the files the step must leave behind. A step that left nothing is
+retried, then reported as FAILED. Tracker rows are written by the script itself,
+never left to an agent.
 
 Steps, in order (every one has a check):
   read      posting read, location checked      -> job.md           (agent)
   fill      form filled, answers drafted        -> fill-log.md      (agent)
             (and answers.md when there are written questions)
-  contacts  people to reach out to              -> contacts.md      (agent)
   log       tracker row with folder and status  -> tracker.csv      (script)
 
-fill and contacts don't depend on each other, so a form blocked on a sign-in
-page does not stop the contacts step. Agents run one at a time: they share one
-Chrome, and LinkedIn limits accounts that browse fast (see --linkedin-delay).
+A form blocked on a sign-in page still gets its tracker row. Agents run one at
+a time: they share one Chrome.
 
 Usage:
   apply.py run URL [URL ...]      all steps for each link; safe to re-run, steps
@@ -25,7 +23,7 @@ Usage:
   apply.py audit                  list every application folder and the steps
                                   it is missing (exit code 1 if any)
   apply.py backfill               run the missing steps for existing
-                                  applications (default: contacts and log)
+                                  applications (default: log)
 
 The agents can't ask questions, so run the job-apply skill in your agent once
 first: it asks where your reference folder and profile are (writing the profile
@@ -45,7 +43,6 @@ the same rules as the skills.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
 import os
 import re
@@ -63,10 +60,9 @@ sys.path.insert(0, str(HERE))
 import tracker  # noqa: E402
 
 SKILLS_DIR = HERE.parents[1]
-PHASES = ("read", "fill", "contacts", "log")
+PHASES = ("read", "fill", "log")
 # Statuses after the form has gone in: never re-run fill for these.
 SENT = ("submitted", "interviewing", "rejected", "offer", "withdrawn")
-CONTACTS_MAX_AGE_DAYS = 30
 
 
 def say(msg: str = "") -> None:
@@ -193,20 +189,6 @@ def gate_fill(app: App) -> list[str]:
     return problems
 
 
-def gate_contacts(app: App) -> list[str]:
-    if not app.folder:
-        return ["no application folder"]
-    text = read_text(app.file("contacts.md"))
-    if not text:
-        return ["contacts.md is missing"]
-    if "# Contacts" not in text:
-        return ["contacts.md has no '# Contacts' heading (wrong format)"]
-    none_found = re.search(r"no (suitable|good|qualified|usable) (contacts|matches|people)|none found", text, re.I)
-    if "Connection note" not in text and not none_found:
-        return ["contacts.md lists nobody and doesn't say why"]
-    return []
-
-
 def gate_log(app: App) -> list[str]:
     row = tracker_row(app)
     if row is None:
@@ -216,7 +198,7 @@ def gate_log(app: App) -> list[str]:
     return []
 
 
-GATES = {"read": gate_read, "fill": gate_fill, "contacts": gate_contacts, "log": gate_log}
+GATES = {"read": gate_read, "fill": gate_fill, "log": gate_log}
 
 
 def needed_phases(app: App, phases=PHASES, refill: bool = False) -> dict[str, list[str]]:
@@ -297,25 +279,13 @@ Job link: {url}
 Return the outcome ("continue" or "skipped-location"), company, role, location, the absolute path of the folder, and notes on anything the user should know (role below their target level, unclear location, poor fit against the resume).
 """,
     "fill": """\
-STEP: FILL THE FORM (job-apply skill, steps 2 to 5; skip steps 1, 6 and 7).
+STEP: FILL THE FORM (job-apply skill, steps 2 to 5; skip steps 1 and 6).
 Job link: {url}
 Application folder: {folder} (job.md there holds the posting; don't rewrite it).
 Open the application in Chrome and fill it from the profile and resume as the skill describes. Draft written questions as the skill's references/written-answers.md says, into answers.md in the folder. Paste the drafts into the fields, except anti-AI "human-check" questions, which the skill says to leave for the user. Stop before Submit. Write fill-log.md in the folder as the skill describes, and leave the tab open on the form.
 Return status "ready-for-review" if the form is filled and only the user's own items remain, or "in-progress" if you couldn't finish (sign-in needed, errors, blocked). Also return the ATS name, how many free-text written questions the form has (human-check ones included), the list of things the user must do or decide, and a one-line note for the tracker (pay range, fit gaps, what's still needed).
 """,
-    "contacts": """\
-STEP: FIND PEOPLE TO CONTACT (the job-contacts skill).
-Company: {company}
-Role: {role}
-Location: {location}
-Application folder: {folder} (job.md there holds the posting).
-Find the people the skill describes and write contacts.md in that folder, in the skill's format, with a connection note and a follow-up message for each person. Nothing is sent. If you find fewer people than the skill's target, say why in contacts.md.
-{sibling}Return how many people you found and a one-line summary.
-""",
 }
-
-SIBLING = ("An earlier application at this company already has {path} (found {when}). "
-           "Start from it as the skill says and re-tailor the notes for this role.\n")
 
 SCHEMAS = {
     "read": {"type": "object", "required": ["outcome", "company", "role", "location", "folder"],
@@ -328,9 +298,6 @@ SCHEMAS = {
                             "ats": {"type": "string"}, "written_questions": {"type": "integer"},
                             "needs_you": {"type": "array", "items": {"type": "string"}},
                             "tracker_note": {"type": "string"}, "blocked_reason": {"type": "string"}}},
-    "contacts": {"type": "object", "required": ["people", "summary"],
-                 "properties": {"people": {"type": "integer"}, "summary": {"type": "string"},
-                                "blocked_reason": {"type": "string"}}},
 }
 
 
@@ -358,16 +325,11 @@ def apply_result(app: App, phase: str, out: dict) -> None:
         app.needs_you.extend(out.get("needs_you") or [])
         if out.get("blocked_reason"):
             app.needs_you.append("blocked: " + out["blocked_reason"])
-    elif phase == "contacts":
-        app.results["contacts"] = f"{out.get('people', '?')} people. {out.get('summary', '')}".strip()
 
 
 # --------------------------------------------------------------------------
 # Running an agent
 # --------------------------------------------------------------------------
-
-_last_linkedin = 0.0
-
 
 AGENT_ENV = "JOB_SEARCH_AGENT"
 AGENT_HELP = (f"Set {AGENT_ENV} to the command that runs your AI agent non-interactively, with access to "
@@ -447,30 +409,21 @@ def run_agent(app: App, phase: str, prompt: str, args) -> tuple[dict | None, str
 
 def run_phase(app: App, phase: str, args) -> bool:
     """Run one agent step until its check passes or the attempts run out."""
-    global _last_linkedin
     reference, profile = user_paths()
     if not reference.is_dir() or not profile.is_file():
         sys.exit(f"No reference folder at {reference}, or no profile at {profile}. Run /job-apply once in your "
                  "agent: it asks where they are and writes the profile. Agents run by this script can't ask.")
     feedback = ""
     for attempt in range(1, args.retries + 2):
-        if phase == "contacts":
-            wait = _last_linkedin + args.linkedin_delay - time.monotonic()
-            if _last_linkedin and wait > 0:
-                say(f"    waiting {wait:.0f}s between LinkedIn searches")
-                time.sleep(wait)
         prompt = COMMON.format(root=root(), skills=SKILLS_DIR, profile=profile, reference=reference) \
             + "\n" + PROMPTS[phase].format(
             url=app.url, folder=app.folder, company=app.company or "(see job.md)",
-            role=app.role or "(see job.md)", location=app.location or "(see job.md)",
-            sibling=sibling_note(app) if phase == "contacts" else "")
+            role=app.role or "(see job.md)", location=app.location or "(see job.md)")
         if feedback:
             prompt += f"\nA previous attempt at this step failed these checks. Fix them:\n{feedback}\n"
         say(f"  {phase}: running agent (attempt {attempt} of {args.retries + 1})...")
         start = time.monotonic()
         out, error = run_agent(app, phase, prompt, args)
-        if phase == "contacts":
-            _last_linkedin = time.monotonic()
         problems = [error] if error else []
         if out is None:
             problems.append("agent returned no structured answer")
@@ -493,26 +446,6 @@ def run_phase(app: App, phase: str, args) -> bool:
     return False
 
 
-def sibling_note(app: App) -> str:
-    """Point the agent at an earlier contacts.md for the same company."""
-    name = app.company.strip().lower()
-    if not name:
-        return ""
-    for row in tracker.load():
-        if row["company"].strip().lower() != name or not row["folder"]:
-            continue
-        folder = Path(row["folder"])
-        if norm_path(folder) == norm_path(app.folder):
-            continue
-        candidate = folder / "contacts.md"
-        age_days = (time.time() - candidate.stat().st_mtime) / 86400 if candidate.exists() else None
-        if age_days is not None and age_days <= CONTACTS_MAX_AGE_DAYS and \
-                not gate_contacts(App(folder=folder)):
-            when = dt.date.fromtimestamp(candidate.stat().st_mtime).isoformat()
-            return SIBLING.format(path=candidate, when=when)
-    return ""
-
-
 # --------------------------------------------------------------------------
 # The pipeline for one application
 # --------------------------------------------------------------------------
@@ -532,11 +465,11 @@ def process(app: App, phases: tuple[str, ...], args) -> bool:
             say(f"    {phase}: {'; '.join(problems)}")
         return not todo
 
-    for phase in ("read", "fill", "contacts"):
+    for phase in ("read", "fill"):
         if phase not in phases:
             continue
         if app.skipped and phase != "read":
-            continue  # the posting doesn't fit; don't fill it or look for contacts
+            continue  # the posting doesn't fit; don't fill it
         if phase == "fill" and app.status in SENT and not args.force:
             continue
         if not GATES[phase](app):
@@ -603,7 +536,7 @@ def finish(apps: list[App], args) -> int:
     for a in incomplete:
         say(f"  INCOMPLETE {a.label}: {', '.join(a.failed)}")
     if incomplete:
-        say("Fix the cause (sign-in, a Chrome permission, LinkedIn limit) and re-run the same command. "
+        say("Fix the cause (sign-in, a Chrome permission) and re-run the same command. "
             "Steps that already pass their check are skipped.")
     return 1 if incomplete else 0
 
@@ -672,7 +605,7 @@ def cmd_audit(args) -> int:
         todo = needed_phases(a, refill=True)
         cells = []
         for p in PHASES:
-            applies = not (a.status.startswith("skipped") and p in ("fill", "contacts"))
+            applies = not (a.status.startswith("skipped") and p == "fill")
             cells.append(f"{'-' if not applies else ('MISSING' if p in todo else 'ok'):<10}")
         say(f"{short(a):<48}{(a.status or 'untracked')[:17]:<18}" + "".join(cells))
         text = read_text(a.file("job.md")).lower()
@@ -693,14 +626,14 @@ def cmd_audit(args) -> int:
                 + ", ".join(f"{p}: {n}" for p, n in missing.items() if n) + ")."
                 if bad else f"All {len(apps)} applications pass every check."))
     if bad:
-        say("Run `python apply.py backfill` to run the missing contacts and log steps.")
+        say("Run `python apply.py backfill` to run the missing log step.")
     return 1 if bad else 0
 
 
 def cmd_backfill(args) -> int:
-    phases = parse_phases(args.only, default=("contacts", "log"))
+    phases = parse_phases(args.only, default=("log",))
     candidates = [a for a in scan() if not (args.company and args.company.lower() not in a.company.lower())]
-    candidates.sort(key=lambda a: (a.company.lower(), str(a.folder)))  # same company together, so contacts get reused
+    candidates.sort(key=lambda a: (a.company.lower(), str(a.folder)))
     apps = []
     for app in candidates:
         if not needed_phases(app, phases):
@@ -721,8 +654,6 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--only", help=f"comma-separated steps to run ({', '.join(PHASES)})")
     common.add_argument("--retries", type=int, default=1, help="extra attempts per step (default 1)")
     common.add_argument("--timeout", type=int, default=40, help="minutes per agent call (default 40)")
-    common.add_argument("--linkedin-delay", type=int, default=45,
-                        help="seconds between LinkedIn searches (default 45)")
     common.add_argument("--dry-run", action="store_true", help="show which steps would run and stop")
     common.add_argument("--force", action="store_true",
                         help="re-run skipped or already-sent applications too")

@@ -4,7 +4,7 @@ Five AI agent skills (SKILL.md) that do the busywork of finding and applying for
 
 - **career-record**: writes a reference folder with a record of your career (major projects worked on or led, an overview of each, a brief timeline, awards), leaving confidential detail out. It's one short file, made to run on your work computer.
 - **job-find**: searches LinkedIn and Indeed in your browser for jobs posted in the last day (or 3, 7 or 14) that match your target roles and locations, reading only the results pages, and saves what it read to a file in `postings-raw/`. Import that file on the site's **Jobs > Job finder** page, which cleans and merges the postings and charts them by day, company, workplace and pay. **It never applies or saves a job.**
-- **job-apply**: asks where your reference folder and profile are (with no profile yet, it asks you the questions and writes it) and which job links to apply to. For each, it reads the posting, checks the location against yours, fills the application in Chrome (contact details, work authorization, self-ID, resume upload), drafts written answers and cover letters from your own docs, finds people to contact, logs it in a tracker, and **stops before Submit** so you can review. It only uses facts you've written down and leaves `[ADD: ...]` placeholders for anything it doesn't know.
+- **job-apply**: asks where your reference folder and profile are (with no profile yet, it asks you the questions and writes it) and which job links to apply to. For each, it reads the posting, checks the location against yours, fills the application in Chrome (contact details, work authorization, self-ID, resume upload), drafts written answers and cover letters from your own docs, logs it in a tracker, and **stops before Submit** so you can review. It only uses facts you've written down and leaves `[ADD: ...]` placeholders for anything it doesn't know.
 - **job-contacts**: finds a recruiter, an engineer and the likely hiring manager on LinkedIn and drafts a connection note and follow-up for each. **It never sends anything.**
 - **interview-prep**: researches how a company interviews (the loop, behavioral, coding and system design rounds) with four research agents, and writes a sourced study guide that maps likely behavioral questions onto your stories and links the Eng Job Kit study pages. On the AI skills page, pick an application from your tracker to add what your emails say about the loop.
 
@@ -86,19 +86,18 @@ The slash commands work only for installed skills. The AI skills page puts what 
 
 ### Batches that can't skip a step (from a clone)
 
-Working through several links in one conversation lets steps slip (the form gets filled, the LinkedIn contacts don't). `apply.py` runs each step as its own short, headless agent and then checks the file the step must leave behind. It's for a clone of the repo with the skills installed: the site doesn't offer it, and the pasted skills never use it. It needs an agent that runs from the command line without a chat window (below). Anything missing is retried, then reported as FAILED. The tracker row is written by the script, not left to an agent.
+Working through several links in one conversation lets steps slip (a form gets filled but never logged). `apply.py` runs each step as its own short, headless agent and then checks the file the step must leave behind. It's for a clone of the repo with the skills installed: the site doesn't offer it, and the pasted skills never use it. It needs an agent that runs from the command line without a chat window (below). Anything missing is retried, then reported as FAILED. The tracker row is written by the script, not left to an agent.
 
 ```sh
-python skills/job-apply/scripts/apply.py run <link> <link> ...   # read, fill, contacts, log for each
+python skills/job-apply/scripts/apply.py run <link> <link> ...   # read, fill, log for each
 python skills/job-apply/scripts/apply.py audit                   # which applications are missing which step
-python skills/job-apply/scripts/apply.py backfill                # run the missing contacts and tracker steps
+python skills/job-apply/scripts/apply.py backfill                # run the missing tracker step
 ```
 
 | Step | Leaves behind | Done when |
 |---|---|---|
 | read | `job.md` | at least 500 characters, in an application folder |
 | fill | `fill-log.md`, plus `answers.md` if the form had written questions | both exist |
-| contacts | `contacts.md` | has the `# Contacts` heading and a connection note, or says nobody suitable was found |
 | log | a row in `tracker.csv` | the row has a folder and a status |
 
 The script's agents can't ask you anything, so run `/job-apply` once first: that saves where your reference folder and profile are.
@@ -110,10 +109,10 @@ export JOB_SEARCH_AGENT='["my-agent", "--headless", "{prompt}"]'   # PowerShell:
 ```
 
 - **Safe to re-run.** A step whose check already passes is skipped, so re-running the same command after a failure only does the missing work. `--dry-run` shows what would run.
-- **A blocked form doesn't stop the contacts step.** Sign-in pages, CAPTCHAs and the like leave the application `in-progress` with what you need to do listed.
-- **One agent at a time**, because they share your Chrome. `--linkedin-delay` (default 45 seconds) spaces out the LinkedIn searches.
+- **A blocked form is still logged.** Sign-in pages, CAPTCHAs and the like leave the application `in-progress` with what you need to do listed.
+- **One agent at a time**, because they share your Chrome.
 - **Nobody can answer prompts**, so a site Chrome hasn't been approved for fails that step instead of waiting. The report includes the denial; approve the site and re-run.
-- **Options:** `--only read,fill` (or `contacts,log`, ...) to run some steps, `--retries`, `--timeout` (minutes per step, default 40). Run with `-h` for the rest.
+- **Options:** `--only read,fill` (or `log`, ...) to run some steps, `--retries`, `--timeout` (minutes per step, default 40). Run with `-h` for the rest.
 
 The tracker is a plain CSV that opens in Excel. You can also run the script directly:
 

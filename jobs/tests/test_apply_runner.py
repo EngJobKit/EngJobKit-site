@@ -22,27 +22,27 @@ A = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = A  # @dataclass looks its module up here
 spec.loader.exec_module(A)
 
-KEYS = ["people", "summary"]
+KEYS = ["questions", "summary"]
 
 
 class LastJson(unittest.TestCase):
     def test_answer_at_the_end_of_free_text(self):
-        out = 'Found three people.\n{"people": 3, "summary": "a recruiter, an engineer, a manager"}\n'
-        self.assertEqual(A.last_json(out, KEYS), {"people": 3, "summary": "a recruiter, an engineer, a manager"})
+        out = 'Filled the form.\n{"questions": 3, "summary": "all fields but salary"}\n'
+        self.assertEqual(A.last_json(out, KEYS), {"questions": 3, "summary": "all fields but salary"})
 
     def test_last_matching_object_wins_and_others_are_ignored(self):
-        out = '{"people": 1, "summary": "draft"} then {"note": "x"} and {"people": 2, "summary": "final"}'
+        out = '{"questions": 1, "summary": "draft"} then {"note": "x"} and {"questions": 2, "summary": "final"}'
         self.assertEqual(A.last_json(out, KEYS)["summary"], "final")
 
     def test_answer_inside_a_wrapper(self):
-        wrapped = json.dumps({"type": "result", "result": 'Done.\n```json\n{"people": 2, "summary": "ok"}\n```'})
-        self.assertEqual(A.last_json(wrapped, KEYS), {"people": 2, "summary": "ok"})
-        nested = json.dumps({"output": {"answer": {"people": 4, "summary": "nested"}}})
-        self.assertEqual(A.last_json(nested, KEYS)["people"], 4)
+        wrapped = json.dumps({"type": "result", "result": 'Done.\n```json\n{"questions": 2, "summary": "ok"}\n```'})
+        self.assertEqual(A.last_json(wrapped, KEYS), {"questions": 2, "summary": "ok"})
+        nested = json.dumps({"output": {"answer": {"questions": 4, "summary": "nested"}}})
+        self.assertEqual(A.last_json(nested, KEYS)["questions"], 4)
 
     def test_no_answer(self):
         self.assertIsNone(A.last_json("I couldn't finish: sign-in page.", KEYS))
-        self.assertIsNone(A.last_json('{"people": 2}', KEYS))
+        self.assertIsNone(A.last_json('{"questions": 2}', KEYS))
         self.assertIsNone(A.last_json("{not json", KEYS))
 
 
@@ -74,17 +74,19 @@ class RunAgent(unittest.TestCase):
             (Path(d) / "reference").mkdir()
             env = {"JOB_SEARCH_AGENT": json.dumps([sys.executable, str(stub)]), "JOB_SEARCH_DIR": d}
             with mock.patch.dict(os.environ, env):
-                return A.run_agent(A.App(url="https://jobs.example.com/1"), "contacts", "Find people.",
+                return A.run_agent(A.App(url="https://jobs.example.com/1"), "fill", "Fill the form.",
                                    SimpleNamespace(timeout=1))
 
     def test_the_prompt_asks_for_the_schema_and_the_answer_is_read(self):
+        answer = {"status": "ready-for-review", "ats": "Lever", "written_questions": 0, "needs_you": [],
+                  "tracker_note": "salary left blank"}
         out, error = self.run_stub(
             "import sys, json\n"
             "prompt = sys.stdin.read()\n"
-            "assert 'JSON Schema' in prompt and '\"people\"' in prompt, prompt\n"
+            "assert 'JSON Schema' in prompt and '\"tracker_note\"' in prompt, prompt\n"
             "print('working...')\n"
-            "print(json.dumps({'people': 3, 'summary': 'three people'}))\n")
-        self.assertEqual((out, error), ({"people": 3, "summary": "three people"}, ""))
+            f"print(json.dumps({answer!r}))\n")
+        self.assertEqual((out, error), (answer, ""))
 
     def test_a_failed_agent_reports_why(self):
         out, error = self.run_stub("import sys\nprint('blocked by a sign-in page')\nsys.exit(2)\n")
@@ -133,7 +135,7 @@ class UserPaths(unittest.TestCase):
             return None, "stub"
 
         with mock.patch.object(A, "run_agent", agent), mock.patch.object(A, "say"):
-            A.run_phase(app, "read", SimpleNamespace(retries=0, linkedin_delay=0))
+            A.run_phase(app, "read", SimpleNamespace(retries=0))
         return prompts
 
     def test_no_agent_starts_without_a_profile(self):

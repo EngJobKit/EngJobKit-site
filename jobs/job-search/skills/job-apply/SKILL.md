@@ -1,11 +1,11 @@
 ---
 name: job-apply
-description: Fill out job applications and draft written answers. A run asks for the user's reference folder, profile file (creating it from their answers if there is none) and job links. For each link it reads the posting, checks the location, fills the application in Chrome (contact details, work authorization, EEO/self-ID, resume upload), drafts written answers and cover letters in the user's voice from their reference docs, finds people to contact, logs it in a tracker, and stops before submitting. Use whenever the user pastes job links (Greenhouse, Lever, Ashby, Workday, iCIMS, LinkedIn, company careers pages), says things like "apply to this" or "fill this out", pastes application questions or wants draft answers or a cover letter, or asks about their application tracker or marks an application submitted, rejected or interviewing.
+description: Fill out job applications and draft written answers. A run asks for the user's reference folder, profile file (creating it from their answers if there is none) and job links. For each link it reads the posting, checks the location, fills the application in Chrome (contact details, work authorization, EEO/self-ID, resume upload), drafts written answers and cover letters in the user's voice from their reference docs, logs it in a tracker, and stops before submitting. Use whenever the user pastes job links (Greenhouse, Lever, Ashby, Workday, iCIMS, LinkedIn, company careers pages), says things like "apply to this" or "fill this out", pastes application questions or wants draft answers or a cover letter, or asks about their application tracker or marks an application submitted, rejected or interviewing.
 ---
 
 # Job apply
 
-Turns a job link into an application that's filled in and waiting for the user's review, plus a folder holding the posting, drafted answers and people to contact. Everything about the user (identity, location rules, target roles, work authorization, EEO answers, resume) comes from their profile and reference folder. Nothing about them is written into this skill.
+Turns a job link into an application that's filled in and waiting for the user's review, plus a folder holding the posting and drafted answers. Everything about the user (identity, location rules, target roles, work authorization, EEO answers, resume) comes from their profile and reference folder. Nothing about them is written into this skill.
 
 The user reviews and submits. Everything entered on a form is something the user is telling an employer, so accuracy matters more than completeness: when the profile or resume doesn't answer a question, leave it blank and put it on the "needs you" list rather than guessing.
 
@@ -23,7 +23,6 @@ The **job-search folder** holds what this skill writes: `$JOB_SEARCH_DIR` if set
 | Questions to ask when there's no profile | this skill's `references/profile-questions.md` |
 | How to draft written answers and cover letters | this skill's `references/written-answers.md` |
 | Site-specific tips (Greenhouse, Lever, Ashby, Workday, LinkedIn, ...) | this skill's `references/ats-notes.md` |
-| Finding people to contact | the `job-contacts` skill |
 | What a profile looks like, with fake data | `examples/reference/profile.yaml` |
 
 Write personal data only to the reference folder, the profile, `job-paths.json`, the application folders and the tracker.
@@ -135,11 +134,7 @@ Write `fill-log.md` in the folder: what was filled and from where, what was left
 
 If the user later tells you to submit a specific application, click submit, check that a confirmation page appeared, and update the tracker to `submitted`.
 
-### 6. People to contact
-
-Use the `job-contacts` skill for the company and role; it writes `contacts.md`. When several links are at the same company, search once and reuse the list, adjusting the notes for each role.
-
-### 7. Log it
+### 6. Log it
 
 Add the application's row to the tracker (or update the one it has): company, role, link, location, ATS, the folder's path, status `ready-for-review`, and a note of anything notable.
 
@@ -149,7 +144,6 @@ After the last link, give a short summary per job:
 
 - **Company, Role** (location): tab ready for review, or skipped and why
 - Needs you: blank fields, consent boxes, draft answers to read
-- Contacts: the people found, with profile links (details in `contacts.md`)
 
 End with the folder paths.
 
