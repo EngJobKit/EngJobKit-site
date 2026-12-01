@@ -213,7 +213,7 @@ export function confirmSpoil(title, what) {
 export function topnav(active) {
   const link = (key, href, label) => `<a href="${href}" class="${active === key ? "active" : ""}">${label}</a>`;
   return `<header class="topnav">
-    <a class="brand" href="#/"><span class="brand-mark">&lt;/&gt;</span>Eng Job Kit</a>
+    <a class="brand" href="../"><span class="brand-mark">&lt;/&gt;</span>Eng Job Kit</a>
     <nav>
       ${link("coding", "#/coding", "Coding")}
       ${link("algo", "#/algo", "Algorithms")}
