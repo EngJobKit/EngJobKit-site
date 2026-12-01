@@ -4,7 +4,7 @@ Six AI agent skills (SKILL.md) that do the busywork of finding and applying for 
 
 - **career-record**: writes a reference folder with a record of your career (major projects worked on or led, an overview of each, a brief timeline, awards), a write-up per major project, a brag doc and behavioral stories, leaving confidential detail out, then offers to set up your application profile. It's made to run on your work computer.
 - **resume-review**: takes your current resume, your reference docs and links to the jobs you want, and writes a new, improved resume to `resumes/`, with a review of what the jobs ask for, what changed and what's still missing. It uses only facts from your materials, and **never edits your original.**
-- **job-find**: searches LinkedIn and Indeed in your browser for jobs posted in the last day (or 3, 7 or 14) that match your target roles and locations, reading only the results pages. It ranks them by fit to your resume (graded strong, good or weak from what each results card shows), then by how recently they were posted, then by pay, and saves the top ones (at most 15, unless you ask for another max) to a file in `postings-raw/`. Import that file on the site's **Jobs > Job finder** page, which cleans and merges the postings and charts them by day, company, workplace and pay. **It never applies or saves a job.**
+- **job-find**: searches LinkedIn and Indeed in your browser for jobs posted in the last day (or 3, 7 or 14) that match your target roles and locations, reading only the results pages. It ranks them by fit to your resume (graded strong, good or weak from what each results card shows), then by how recently they were posted, then by pay, and saves the top ones (at most 15, unless you ask for another max) to a file in `postings-raw/`. Upload that file to the site's **Shortlist** page (the **Upload results here** link on the skill's card), which cleans and merges the postings so you can save the ones worth applying to and dismiss the rest. **It never applies or saves a job.**
 - **job-apply**: asks where your reference folder and profile are (with no profile yet, it asks you the questions and writes it) and which job links to apply to. For each, it reads the posting, checks the location against yours, fills the application in Chrome (contact details, work authorization, self-ID, resume upload), drafts written answers and cover letters from your own docs, logs it in a tracker, and **stops before Submit** so you can review. It only uses facts you've written down and leaves `[ADD: ...]` placeholders for anything it doesn't know.
 - **job-contacts**: finds a recruiter, an engineer and the likely hiring manager on LinkedIn and drafts a connection note and follow-up for each. **It never sends anything.**
 - **interview-prep**: researches how a company interviews (the loop, behavioral, coding and system design rounds) with four research agents, and writes a sourced study guide that maps likely behavioral questions onto your stories and links the Eng Job Kit study pages. On the AI skills page, pick an application from your tracker to add what your emails say about the loop.
@@ -23,7 +23,7 @@ examples/              fake data showing the files the skills read and write (tr
                          behavioral stories and a design write-up
   applications/          one worked application: job.md, answers.md, contacts.md, fill-log.md
   tracker.csv            a sample tracker
-  postings.json          sample Job finder data (fictional companies, example.com links)
+  postings.json          sample Shortlist data (fictional companies, example.com links)
 
 reference/             your profile, resume, stories and docs  ┐  gitignored:
 job-paths.json         where your reference folder and profile │  personal data stays
@@ -78,7 +78,7 @@ for s in application-profile career-record resume-review job-find job-apply job-
 
 After pasting a skill, or with it installed, just say what you want:
 
-- `/job-find` or "Find backend jobs posted this week in Denver": job-find searches both sites and saves a file to import on Job finder.
+- `/job-find` or "Find backend jobs posted this week in Denver": job-find searches both sites and saves a file to upload to the Shortlist page.
 - `/job-apply`, or "Apply to these: \<link\> \<link\>": job-apply confirms your reference folder and profile, then fills each link's application and leaves its tab open on the filled form.
 - "Draft answers for these questions: ...": job-apply drafts them without filling a form.
 - `/career-record` (on the work computer): writes the documents for your reference folder, then offers the profile questions.

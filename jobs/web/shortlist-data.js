@@ -1,9 +1,11 @@
-// The Job finder's data: reading the files you import, checking a postings.json (what postings.py
-// makes of the searches) and the counts its charts draw. No page code here, so the Node tests can
-// check it.
+// The Shortlist page's data: reading the files you upload, checking a postings.json (what postings.py
+// makes of the searches), sorting the postings into the page's lists and the counts its charts draw.
+// No page code here, so the Node tests can check it.
 
 export const SOURCES = { linkedin: "LinkedIn", indeed: "Indeed" };
 export const WORKPLACES = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site", "": "Not stated" };
+// How well a posting fits your resume, as the skill grades it, best first.
+export const FITS = { strong: "Strong fit", good: "Good fit", weak: "Weak fit" };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const https = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || "")) ? String(u) : "");
@@ -32,7 +34,7 @@ export const forMerge = (file) => ({
   postings: file.postings.map((p) => (p.company === NO_COMPANY ? { ...p, company: "" } : p)),
 });
 
-// Throws with a message for the person importing; drops postings it can't use rather than failing.
+// Throws with a message for the person uploading; drops postings it can't use rather than failing.
 export function readPostingsFile(data) {
   if (!data || typeof data !== "object" || !Array.isArray(data.postings)) {
     throw new Error("That isn't a file from the Find open positions skill (no postings list).");
@@ -54,7 +56,7 @@ export function readPostingsFile(data) {
       location: str(p.location), workplace: WORKPLACES[workplace] ? workplace : "",
       posted: day(p.posted), posted_text: str(p.posted_text),
       salary_text: str(p.salary_text), salary_min: lo ?? hi, salary_max: hi ?? lo,
-      easy_apply: p.easy_apply === true, query: str(p.query),
+      easy_apply: p.easy_apply === true, fit: Object.hasOwn(FITS, str(p.fit)) ? str(p.fit) : "", query: str(p.query),
       first_seen: day(p.first_seen), last_seen: day(p.last_seen),
       also_on: Array.isArray(p.also_on) ? p.also_on.map(str).filter((x) => SOURCES[x.split(":")[0]]) : [],
     });
@@ -65,6 +67,76 @@ export function readPostingsFile(data) {
   }));
   return { postings, searches, updated_at: str(data.updated_at) };
 }
+
+// ---------------------------------------------------------------- the lists
+
+// One job can have an id on each site.
+export const idsOf = (p) => [p.id, ...p.also_on];
+
+// The postings in `after` that `before` didn't have under any id. None if there was no `before`.
+export function newIds(before, after) {
+  if (!before) return [];
+  const known = new Set(before.postings.flatMap(idsOf));
+  return after.postings.filter((p) => !idsOf(p).some((id) => known.has(id))).map((p) => p.id);
+}
+
+// Marks are what you chose for a posting, kept apart from the postings: {id: "saved" | "dismissed"}.
+const MARKS = ["saved", "dismissed"];
+export const markOf = (p, marks) => idsOf(p).map((id) => marks[id]).find((m) => MARKS.includes(m)) ?? "";
+
+// The marks with one posting's set to `mark` ("" clears it), under every id it has.
+export function setMark(marks, p, mark) {
+  const out = { ...marks };
+  for (const id of idsOf(p)) {
+    if (mark) out[id] = mark;
+    else delete out[id];
+  }
+  return out;
+}
+
+const TITLE_WORDS = new Map([["sr", "senior"], ["jr", "junior"], ["eng", "engineer"], ["swe", "software engineer"], ["mgr", "manager"]]);
+// Same idea as norm_title in postings.py, so "Sr. Backend Eng" matches "Senior Backend Engineer".
+export const normTitle = (s) => String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+  .map((w) => TITLE_WORDS.get(w) ?? w).join(" ");
+
+// Which companies, and which roles at them, the tracker's applications cover.
+export function applicationIndex(apps) {
+  const companies = new Set(), roles = new Set();
+  for (const a of apps) {
+    const company = normCompany(a.company);
+    if (!company) continue;
+    companies.add(company);
+    const role = normTitle(a.position);
+    if (role) roles.add(`${company}|${role}`);
+  }
+  return { companies, roles };
+}
+
+// "role": the tracker has an application for this job; "company": only for others there; "": neither.
+export function appliedTo(p, index) {
+  const company = normCompany(p.company);
+  if (index.roles.has(`${company}|${normTitle(p.title)}`)) return "role";
+  return index.companies.has(company) ? "company" : "";
+}
+
+export const LISTS = { review: "To review", saved: "Saved", applied: "Applied", dismissed: "Dismissed" };
+
+// The list a posting is in. Dismissing it wins; then an application takes it out of the other two.
+export function listOf(p, marks, index) {
+  const mark = markOf(p, marks);
+  if (mark === "dismissed") return "dismissed";
+  if (appliedTo(p, index) === "role") return "applied";
+  return mark === "saved" ? "saved" : "review";
+}
+
+// The order a list shows, the same as the skill ranks in: best fit, then the latest posting day, then
+// the most pay (the middle of the range). What isn't known goes last.
+const FIT_ORDER = Object.keys(FITS);
+const fitRank = (p) => (p.fit ? FIT_ORDER.indexOf(p.fit) : FIT_ORDER.length);
+const midPay = (p) => (p.salary_min ? (p.salary_min + p.salary_max) / 2 : 0);
+export const byRank = (a, b) => fitRank(a) - fitRank(b) || b.posted.localeCompare(a.posted) || midPay(b) - midPay(a);
+
+// ---------------------------------------------------------------- filters and counts
 
 // Days are local calendar days (YYYY-MM-DD), compared as dates.
 const toDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };

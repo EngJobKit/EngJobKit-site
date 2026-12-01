@@ -2,12 +2,13 @@
 //   #/                     the application tracker
 //   #/skills[/<id>][?…]    the AI skills, optionally scrolled to one and prefilled (company, role, app)
 //   #/gmail                Get your mail: the export script, settings and your data
-//   #/finder               Job finder: postings the job-find skill found, imported and charted
+//   #/shortlist            Shortlist: upload what the job-find skill saved, then pick what to apply to
+//                          (linked from that skill's card, not the nav; #/finder is its old address)
 //   #/open                 Open jobs: how employers get a position posted here
 
-import { renderFinder } from "./finder.js";
 import { renderOpenJobs } from "./open.js";
 import { renderGmail } from "./setup.js";
+import { renderShortlist } from "./shortlist.js";
 import { renderSkills } from "./skills.js";
 import { renderTracker, rescan } from "./tracker.js";
 import { toast } from "./ui.js";
@@ -29,9 +30,9 @@ async function route() {
       document.title = "Get your mail · Jobs";
       await renderGmail(rescan);
       scrollTo(0, 0);
-    } else if (parts[0] === "finder") {
-      document.title = "Job finder · Jobs";
-      leave = await renderFinder();
+    } else if (parts[0] === "shortlist" || parts[0] === "finder") {
+      document.title = "Shortlist · Jobs";
+      leave = await renderShortlist();
       scrollTo(0, 0);
     } else if (parts[0] === "open") {
       document.title = "Open jobs · Jobs";

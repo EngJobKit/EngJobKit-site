@@ -51,6 +51,11 @@ test("a skill that needs a third-party account names it", () => {
   assert.deepEqual(accounts, { "job-find": ["LinkedIn", "Indeed"], "job-contacts": ["LinkedIn"] });
 });
 
+test("job-find is the skill whose results you upload, on the Shortlist page", () => {
+  assert.deepEqual(SKILLS.filter((s) => s.upload).map((s) => [s.id, s.upload]), [["job-find", "#/shortlist"]]);
+  assert.match(instructions["job-find"], /\/jobs\/#\/shortlist/);
+});
+
 test("resume-review: only what you typed goes in the request", () => {
   const s = skill("resume-review");
   assert.equal(s.request({ resume: " ", links: "\n" }), "");

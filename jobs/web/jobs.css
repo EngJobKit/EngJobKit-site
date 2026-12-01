@@ -210,8 +210,13 @@ a.button-like.primary:hover, label.button-like.primary:hover { background: var(-
 }
 .foot { color: var(--text-faint); }
 
-/* ---------- job finder ---------- */
-.finder-filters { display: flex; flex-direction: column; gap: 10px; }
+/* ---------- shortlist ---------- */
+.shortlist-filters { display: flex; flex-direction: column; gap: 10px; }
+.lists { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.lists .chipf { font-size: 14px; font-weight: 600; }
+.stats summary { cursor: pointer; font-weight: 600; }
+.stats .stack { margin-top: 12px; gap: 12px; }
+.stats .two-col { margin-top: 0; }
 .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .kpi {
   background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
@@ -246,13 +251,16 @@ table.postings { width: 100%; border-collapse: collapse; font-size: 13px; }
 .postings tr:last-child td { border-bottom: 0; }
 .postings .t-role { min-width: 14rem; }
 .postings .t-role a { font-weight: 600; }
+.postings .t-source { display: block; margin-top: 2px; font-size: 12px; color: var(--text-faint); }
 .postings td .dot { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+.row-acts { display: flex; gap: 6px; justify-content: flex-end; }
 .postings .mono { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
 .tag {
   display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px;
   border: 1px solid var(--border-strong); color: var(--text-dim); white-space: nowrap;
 }
 .tag.on { border-color: var(--pass); color: var(--pass); }
+.tag.new { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
 a.button-like.small { padding: 3px 9px; font-size: 12px; }
 .searches { display: block; }
 .searches summary { cursor: pointer; font-weight: 600; }
@@ -290,13 +298,14 @@ a.button-like.small { padding: 3px 9px; font-size: 12px; }
   .when { grid-area: when; }
   .tl li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "d a" "c c" "t t"; gap: 4px 10px; }
   .tl .d { grid-area: d; } .tl .c { grid-area: c; } .tl .t { grid-area: t; } .tl a { grid-area: a; }
-  /* Job finder: each posting becomes a card, its button on the right */
+  /* Shortlist: each posting becomes a card, its buttons along the bottom */
   .postings thead { display: none; }
-  .postings tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .postings tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
   .postings tr:last-child { border-bottom: 0; }
-  .postings td { grid-column: 1; padding: 0; border: 0; }
+  .postings td { padding: 0; border: 0; }
   .postings .t-role { min-width: 0; }
-  .postings td:last-child { grid-column: 2; grid-row: 1 / span 6; align-self: center; }
+  .postings .t-acts { margin-top: 6px; }
+  .row-acts { justify-content: flex-start; flex-wrap: wrap; }
   .hbar { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }

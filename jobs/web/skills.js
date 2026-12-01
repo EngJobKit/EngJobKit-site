@@ -89,7 +89,7 @@ function card(s, apps) {
     <p>${esc(s.does)}</p>
     ${s.fields.length ? `<div class="fields">${s.fields.map((f) => field(s, f, apps)).join("")}</div>` : ""}
     <div class="copy-area">
-      <div class="actions"><button class="primary" data-copy-skill>Copy skill</button><span class="dim small" data-missing></span></div>
+      <div class="actions"><button class="primary" data-copy-skill>Copy skill</button>${s.upload ? `<a class="button-like" href="${s.upload}">Upload results here</a>` : ""}<span class="dim small" data-missing></span></div>
       <p class="dim small" data-note></p>
       <details class="skill-text"><summary>See what gets copied</summary><pre></pre></details>
       ${s.after ? `<p class="dim small">${s.after}</p>` : ""}
@@ -123,7 +123,7 @@ async function pickApp(key, apps) {
   }
 }
 
-// focus: a skill id to scroll to. params (from the tracker's and Job finder's links): company, role,
+// focus: a skill id to scroll to. params (from the tracker's and Shortlist's links): company, role,
 // links (job links), and app (an application's key, which interview-prep reads the emails for).
 export async function renderSkills(focus, params = new URLSearchParams()) {
   const apps = (await getKV("apps", [])) ?? [];

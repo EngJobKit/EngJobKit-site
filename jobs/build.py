@@ -3,7 +3,7 @@
     python jobs/build.py --out site/jobs
 
 It copies the page (web/), the page's Python (tracker/, which it runs in Pyodide) and the sample
-postings the Job finder can load (the kit's examples/postings.json), and writes skills.json: the
+postings the Shortlist page can load (the kit's examples/postings.json), and writes skills.json: the
 text each Copy skill button on the AI skills page copies, put together from the kit
 (job-search/). The page loads Pyodide from ../practice/vendor/, so build the practice section
 next to it.

@@ -1,12 +1,12 @@
-// Job finder: the postings the Find open positions skill read, imported into this browser and
-// charted: postings per day by source, the companies posting most, advertised pay, and a table
-// that hands any posting to the job-apply skill. The skill does the searching; this page cleans
-// what it saved, merges it with earlier imports and charts it.
+// Shortlist: where you upload what the Find open positions skill saved, then go through it: save the
+// postings worth applying to, dismiss the rest and hand the saved ones to the job-apply skill. Jobs
+// your tracker has an application for move to their own list. The skill does the searching; this page
+// cleans what it saved, merges it with earlier uploads and charts it below the list.
 
 import {
-  SOURCES, WORKPLACES, filterPostings, forMerge, money, normCompany, perDay, readPostingsFile, refDay,
-  salaryBins, searchesIn, summary, topCompanies, workplaceCounts,
-} from "./finder-data.js";
+  FITS, LISTS, SOURCES, WORKPLACES, applicationIndex, appliedTo, byRank, filterPostings, forMerge, idsOf, listOf, money,
+  newIds, perDay, readPostingsFile, refDay, salaryBins, searchesIn, setMark, summary, topCompanies, workplaceCounts,
+} from "./shortlist-data.js";
 import { py } from "./python.js";
 import { getKV, setKV } from "./store.js";
 import { ago, esc, fmtDay, fmtFull, mount, plural, toast, topnav } from "./ui.js";
@@ -14,35 +14,46 @@ import { ago, esc, fmtDay, fmtFull, mount, plural, toast, topnav } from "./ui.js
 // Series colours, checked for colour-blind separation on the panel surface.
 const COLOR = { linkedin: "#4f8cff", indeed: "#e07a35" };
 const DAY_OPTIONS = [[0, "Any time"], [1, "Last day"], [3, "Last 3 days"], [7, "Last week"], [14, "Last 2 weeks"]];
-const view = { q: "", source: "all", workplace: "all", days: 0 }; // kept while the page is open
+const EMPTY = {
+  review: ["Nothing left to review", "Upload newer results, or look through the other lists."],
+  saved: ["Nothing saved yet", "Press Save on a posting you may apply to."],
+  applied: ["No applications here", "Jobs your tracker has an application for show up here."],
+  dismissed: ["Nothing dismissed", "Postings you dismiss show up here, and you can restore them."],
+};
+const START = { list: "review", q: "", source: "all", workplace: "all", days: 0 };
+const view = { ...START, open: new Set() }; // kept while the page is open; open: the sections unfolded
 let onResize = null;
 
 // Returns a cleanup for the router.
-export async function renderFinder() {
+export async function renderShortlist() {
   if (onResize) removeEventListener("resize", onResize);
   onResize = null;
+  // "finder" holds the postings: the key keeps the page's first name, so earlier uploads still load
   const stored = await getKV("finder");
-  const apps = (await getKV("apps", [])) ?? [];
-  const tracked = new Set(apps.map((a) => normCompany(a.company)));
-  const root = mount(`${topnav("finder")}<main class="page jobs">
-    <h1>Job finder</h1>
-    <p class="lead">Recent LinkedIn and Indeed postings found by the <a href="#/skills/job-find">Find open positions</a>
-      skill. Import the files it saves; they add up here and stay in this browser.</p>
+  let marks = (await getKV("marks", {})) ?? {};
+  const hidden = (await getKV("hidden", {})) ?? {}; // rows you told the tracker aren't applications
+  const index = applicationIndex(((await getKV("apps", [])) ?? []).filter((a) => !hidden[a.key]));
+  const has = !!stored?.file?.postings?.length;
+  const root = mount(`${topnav("skills")}<main class="page jobs">
+    <h1>Shortlist</h1>
+    <p class="lead">Upload the results the <a href="#/skills/job-find">Find open positions</a> skill saved, then save the
+      postings worth applying to and dismiss the rest. The best fit to your resume comes first, then the newest, then
+      the highest pay. Everything stays in this browser.</p>
     <div class="actions">
-      <label class="button-like primary"><span>Import postings</span><input type="file" id="import-postings" accept=".json,application/json" multiple hidden></label>
-      <button data-sample>Load sample</button>
+      <label class="button-like primary"><span>Upload results</span><input type="file" id="upload-results" accept=".json,application/json" multiple hidden></label>
+      ${!has || stored.sample ? "<button data-sample>Load sample</button>" : ""}
       ${stored ? "<button data-clear>Clear</button>" : ""}
     </div>
-    <div id="finder-body" class="stack"></div>
+    <div id="shortlist-body" class="stack"></div>
     <div class="viz-tip" role="tooltip" hidden></div>
   </main>`);
-  const body = root.querySelector("#finder-body");
+  const body = root.querySelector("#shortlist-body");
   const tip = root.querySelector(".viz-tip");
 
-  const save = async (file, name, sample) => {
-    await setKV("finder", { file, name, sample, imported_at: new Date().toISOString() });
-    Object.assign(view, { q: "", source: "all", workplace: "all", days: 0 });
-    if (root.isConnected) await renderFinder(); // not if you've moved to another page meanwhile
+  const save = async (value) => {
+    await setKV("finder", { ...value, imported_at: new Date().toISOString() });
+    Object.assign(view, START);
+    if (root.isConnected) await renderShortlist(); // not if you've moved to another page meanwhile
   };
   const readJson = async (f) => {
     try {
@@ -53,12 +64,13 @@ export async function renderFinder() {
   };
   // Searches the skill saved are added to your postings (but not to the sample's). A postings.json,
   // which is already merged, takes their place.
-  const importFiles = async (files) => {
+  const upload = async (files) => {
     const read = await Promise.all(files.map(readJson));
     const searches = read.flatMap((d) => searchesIn(d) ?? []);
     const whole = read.filter((d) => !searchesIn(d));
     if (whole.length > 1) throw new Error("Choose one postings.json at a time.");
-    let file = whole.length ? readPostingsFile(whole[0]) : stored && !stored.sample ? stored.file : null;
+    const before = stored && !stored.sample ? stored.file : null;
+    let file = whole.length ? readPostingsFile(whole[0]) : before;
     let added = "";
     if (searches.length) {
       const out = await py("add_postings", { data: file && forMerge(file), searches });
@@ -66,10 +78,13 @@ export async function renderFinder() {
       file = readPostingsFile(out.data);
       added = `Added ${plural(out.counts.new, "new posting")}. `;
     }
-    await save(file, files.map((f) => f.name).join(", "), false);
+    // An upload with nothing new in it (the same file again, say) leaves the "New" tags as they were.
+    const fresh = newIds(before, file);
+    await save({ file, name: files.map((f) => f.name).join(", "), sample: false,
+      fresh: fresh.length || !before ? fresh : stored.fresh ?? [] });
     toast(`${added}${plural(file.postings.length, "posting")} in all.`, "good");
   };
-  const input = root.querySelector("#import-postings");
+  const input = root.querySelector("#upload-results");
   input.onchange = async () => {
     const files = [...input.files];
     input.value = "";
@@ -78,61 +93,84 @@ export async function renderFinder() {
     input.disabled = true;
     label.textContent = "Reading…"; // Python takes a few seconds to start, longer the first time
     try {
-      await importFiles(files);
+      await upload(files);
     } catch (err) {
       toast(err.message, "bad");
     } finally {
       input.disabled = false;
-      label.textContent = "Import postings";
+      label.textContent = "Upload results";
     }
   };
-  root.querySelector("[data-sample]").onclick = async () => {
+  root.querySelector("[data-sample]")?.addEventListener("click", async () => {
     try {
       const res = await fetch("sample-postings.json", { cache: "no-cache" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      await save(readPostingsFile(await res.json()), "sample", true);
+      await save({ file: readPostingsFile(await res.json()), name: "sample", sample: true });
     } catch (err) {
       toast(`Couldn't load the sample: ${err.message}`, "bad");
     }
-  };
+  });
   root.querySelector("[data-clear]")?.addEventListener("click", async () => {
-    if (!confirm("Remove the imported postings from this browser?")) return;
+    if (!confirm("Remove the uploaded postings from this browser? What you saved or dismissed is remembered if you upload them again.")) return;
     await setKV("finder", null);
-    renderFinder();
+    renderShortlist();
   });
 
-  if (!stored?.file?.postings?.length) {
+  if (!has) {
     body.innerHTML = `<div class="panel empty-state"><strong>No postings yet</strong>
-      <p>Run <a href="#/skills/job-find">Find open positions</a> with your AI agent, then import the
-        file it saves in <code>postings-raw/</code>. Or load the sample to see the charts.</p></div>`;
+      <p>Run <a href="#/skills/job-find">Find open positions</a> with your AI agent, then upload the
+        file it saves in <code>postings-raw/</code>. Or load the sample to try the page.</p></div>`;
     return;
   }
 
   const { file } = stored;
   const ref = refDay(file);
+  const fresh = new Set(stored.fresh ?? []);
+  const isNew = (p) => idsOf(p).some((id) => fresh.has(id));
   const draw = () => {
-    const shown = filterPostings(file.postings, { ...view, ref });
+    const list = new Map(file.postings.map((p) => [p, listOf(p, marks, index)]));
+    const inList = file.postings.filter((p) => list.get(p) === view.list);
+    const matching = filterPostings(file.postings, { ...view, ref }); // whichever list they're in
+    const shown = matching.filter((p) => list.get(p) === view.list).sort(byRank);
+    const newCount = file.postings.filter(isNew).length;
     // Charts are drawn at their on-screen width (panel padding is 20px a side; two columns above 760px).
     const full = Math.max(280, body.clientWidth - 42);
     const half = innerWidth > 760 ? Math.max(280, (body.clientWidth - 12) / 2 - 42) : full;
     body.innerHTML = `
-      ${stored.sample ? '<div class="callout info">Sample data from fictional companies. Importing your own postings replaces it.</div>' : ""}
+      ${stored.sample ? '<div class="callout info">Sample data from fictional companies. Uploading your own results replaces it.</div>' : ""}
       <p class="dim small">Last search ${esc(fmtFull(ref))} · ${file.searches.length} ${file.searches.length === 1 ? "search" : "searches"} ·
-        ${plural(file.postings.length, "posting")}</p>
-      ${filters(file.postings, ref)}
-      ${kpis(shown, ref)}
-      <section class="panel chart-panel">${dayChart(shown, ref, full)}</section>
-      <div class="two-col">
-        <section class="panel">${companyBars(shown)}</section>
-        <section class="panel">${salaryChart(shown, half)}</section>
-      </div>
-      ${table(shown, tracked)}
+        ${plural(file.postings.length, "posting")}${newCount ? ` · ${newCount} new in your latest upload` : ""}</p>
+      ${listTabs(file.postings, matching, list)}
+      ${filters(inList, ref)}
+      ${applySaved(shown)}
+      ${shown.length ? table(shown, list, index, isNew) : emptyList(inList.length)}
+      ${charts(matching, ref, full, half)}
       ${searchesRun(file.searches)}`;
   };
   draw();
 
-  // Filters: chips and the posted-within menu redraw everything; the search box keeps its focus.
+  // Save, Dismiss and the like: the row leaves the list, and focus moves to the one that takes its place.
+  const mark = async (button) => {
+    const p = file.postings.find((x) => x.id === button.dataset.id);
+    const at = [...body.querySelectorAll(".postings tbody tr")].indexOf(button.closest("tr"));
+    const value = button.dataset.mark;
+    marks = setMark(marks, p, value);
+    draw();
+    const rows = body.querySelectorAll(".postings tbody tr");
+    const next = rows[Math.min(at, rows.length - 1)];
+    (next?.querySelector(`[data-mark="${value}"]`) ?? body.querySelector('[data-filter="list"][aria-pressed="true"]'))
+      ?.focus({ preventScroll: true });
+    try {
+      await setKV("marks", marks);
+    } catch (err) {
+      toast(`Couldn't save that: ${err.message}`, "bad");
+    }
+  };
+
+  // Lists and filters: chips and the posted-within menu redraw everything; the search box keeps its focus.
   body.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-mark]");
+    if (button) return mark(button);
     const chip = e.target.closest("[data-filter]");
     if (chip) {
       view[chip.dataset.filter] = chip.dataset.value;
@@ -142,20 +180,25 @@ export async function renderFinder() {
     if (co) {
       view.q = view.q === co.dataset.company ? "" : co.dataset.company;
       draw();
-      body.querySelector("#finder-q")?.focus();
+      body.querySelector("#shortlist-q")?.focus();
     }
   });
   body.addEventListener("change", (e) => {
-    if (e.target.id === "finder-days") { view.days = Number(e.target.value); draw(); }
+    if (e.target.id === "shortlist-days") { view.days = Number(e.target.value); draw(); }
   });
   body.addEventListener("input", (e) => {
-    if (e.target.id !== "finder-q") return;
+    if (e.target.id !== "shortlist-q") return;
     view.q = e.target.value;
     draw();
-    const q = body.querySelector("#finder-q");
+    const q = body.querySelector("#shortlist-q");
     q.focus();
     q.setSelectionRange(q.value.length, q.value.length);
   });
+  // remember which sections are unfolded, so a redraw doesn't fold them ("toggle" doesn't bubble)
+  body.addEventListener("toggle", (e) => {
+    const name = e.target.dataset.section;
+    if (name) view.open[e.target.open ? "add" : "delete"](name);
+  }, true);
 
   // One tooltip for every chart mark: anything with data-tip.
   body.addEventListener("pointermove", (e) => {
@@ -182,19 +225,70 @@ function chips(name, options) {
     aria-pressed="${String(view[name]) === String(value)}">${color ? `<span class="dot" style="--c:${color}"></span>` : ""}<span>${esc(label)}</span>${n == null ? "" : `<span class="n">${n}</span>`}</button>`).join("");
 }
 
-function filters(all, ref) {
-  const inWindow = filterPostings(all, { days: view.days, ref });
+// To review and Saved are always offered; the others once there's something in them.
+function listTabs(all, matching, list) {
+  const count = (postings, key) => postings.filter((p) => list.get(p) === key).length;
+  const keys = Object.keys(LISTS).filter((k) => k === "review" || k === "saved" || k === view.list || count(all, k));
+  return `<nav class="strip lists" aria-label="Lists">${chips("list", keys.map((k) => [k, LISTS[k], count(matching, k)]))}</nav>`;
+}
+
+function filters(inList, ref) {
+  const inWindow = filterPostings(inList, { days: view.days, ref });
   const bySource = Object.keys(SOURCES).map((k) => [k, SOURCES[k], inWindow.filter((p) => p.source === k).length, COLOR[k]]);
-  const byPlace = workplaceCounts(inWindow).filter((w) => w.count).map((w) => [w.key, w.label, w.count]);
-  return `<div class="finder-filters">
+  const byPlace = workplaceCounts(inWindow).filter((w) => w.count || view.workplace === w.key).map((w) => [w.key, w.label, w.count]);
+  return `<div class="shortlist-filters">
     <div class="toolbar">
-      <input type="search" id="finder-q" placeholder="Search title, company or location" value="${esc(view.q)}" aria-label="Search postings">
-      <label class="dim">Posted <select id="finder-days">${DAY_OPTIONS.map(([d, l]) => `<option value="${d}" ${view.days === d ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <input type="search" id="shortlist-q" placeholder="Search title, company or location" value="${esc(view.q)}" aria-label="Search postings">
+      <label class="dim">Posted <select id="shortlist-days">${DAY_OPTIONS.map(([d, l]) => `<option value="${d}" ${view.days === d ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     </div>
     <nav class="strip" aria-label="Filter by source">${chips("source", [["all", "All sources", inWindow.length], ...bySource])}</nav>
     <nav class="strip" aria-label="Filter by workplace">${chips("workplace", [["all", "Any workplace"], ...byPlace])}</nav>
   </div>`;
 }
+
+const applyLink = (links) => `#/skills/job-apply?${new URLSearchParams({ links: links.join("\n") })}`;
+
+// On the Saved list, one button hands every posting shown to the job-apply skill.
+function applySaved(shown) {
+  const links = shown.map((p) => p.url).filter(Boolean);
+  if (view.list !== "saved" || !links.length) return "";
+  return `<div class="actions"><a class="button-like primary" href="${applyLink(links)}">Apply skill for ${links.length === 1 ? "this posting" : `these ${links.length}`}</a></div>`;
+}
+
+function emptyList(size) {
+  const [title, text] = size ? ["Nothing matches", "Try a different search or filter."] : EMPTY[view.list];
+  return `<div class="panel empty-state"><strong>${title}</strong><p>${text}</p></div>`;
+}
+
+function table(shown, list, index, isNew) {
+  const rows = shown.map((p) => {
+    const link = p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title);
+    const also = p.also_on.length ? ` + ${p.also_on.map((x) => SOURCES[x.split(":")[0]]).join(", ")}` : "";
+    const applied = appliedTo(p, index);
+    const where = list.get(p);
+    const button = (value, label) => `<button class="small" data-mark="${value}" data-id="${esc(p.id)}">${label}</button>`;
+    const apply = p.url ? `<a class="button-like small" href="${esc(applyLink([p.url]))}">Apply skill</a>` : "";
+    const actions = {
+      review: [button("saved", "Save"), button("dismissed", "Dismiss"), apply],
+      saved: [button("", "Unsave"), button("dismissed", "Dismiss"), apply],
+      applied: [],
+      dismissed: [button("", "Restore")],
+    }[where];
+    return `<tr>
+      <td class="t-role">${isNew(p) ? '<span class="tag new">New</span> ' : ""}${link}${p.fit ? ` <span class="tag">${FITS[p.fit]}</span>` : ""}${p.easy_apply ? ' <span class="tag">Easy apply</span>' : ""}
+        <span class="t-source"><span class="dot" style="--c:${COLOR[p.source]}"></span>${SOURCES[p.source]}${also}</span></td>
+      <td>${esc(p.company)}${applied === "role" ? ' <span class="tag on">Applied</span>' : applied ? ' <span class="tag">Applied at company</span>' : ""}</td>
+      <td>${p.location ? `${esc(p.location)}${p.workplace ? `<span class="dim"> · ${WORKPLACES[p.workplace]}</span>` : ""}` : esc(p.workplace ? WORKPLACES[p.workplace] : "–")}</td>
+      <td class="mono">${p.salary_min ? esc(p.salary_min === p.salary_max ? money(p.salary_min) : `${money(p.salary_min)}–${money(p.salary_max)}`) : '<span class="dim">–</span>'}</td>
+      <td class="mono" title="${esc(p.posted_text)}">${p.posted ? `${esc(fmtDay(p.posted))} <span class="dim">${esc(ago(p.posted))}</span>` : esc(p.posted_text || "–")}</td>
+      <td class="t-acts"><div class="row-acts">${actions.join("")}</div></td></tr>`;
+  }).join("");
+  return `<div class="ledger table-wrap"><table class="postings">
+    <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Pay / yr</th><th>Posted</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+// ---------------------------------------------------------------- charts
 
 function kpis(shown, ref) {
   const s = summary(shown, ref);
@@ -294,24 +388,18 @@ function salaryChart(shown, width) {
     hourly pay counts as 2,080 hours.</p>`;
 }
 
-function table(shown, tracked) {
-  if (!shown.length) return `<div class="panel empty-state"><strong>Nothing matches</strong><p>Try a different search or filter.</p></div>`;
-  const rows = shown.map((p) => {
-    const link = p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title);
-    const also = p.also_on.length ? ` <span class="dim">+ ${p.also_on.map((x) => SOURCES[x.split(":")[0]]).join(", ")}</span>` : "";
-    const apply = p.url ? `<a class="button-like small" href="#/skills/job-apply?${new URLSearchParams({ links: p.url })}">Apply skill</a>` : "";
-    return `<tr>
-      <td class="t-role">${link}${p.easy_apply ? ' <span class="tag">Easy apply</span>' : ""}</td>
-      <td>${esc(p.company)}${tracked.has(normCompany(p.company)) ? ' <span class="tag on">In tracker</span>' : ""}</td>
-      <td>${p.location ? `${esc(p.location)}${p.workplace ? `<span class="dim"> · ${WORKPLACES[p.workplace]}</span>` : ""}` : esc(p.workplace ? WORKPLACES[p.workplace] : "–")}</td>
-      <td class="mono">${p.salary_min ? esc(p.salary_min === p.salary_max ? money(p.salary_min) : `${money(p.salary_min)}–${money(p.salary_max)}`) : '<span class="dim">–</span>'}</td>
-      <td class="mono" title="${esc(p.posted_text)}">${p.posted ? `${esc(fmtDay(p.posted))} <span class="dim">${esc(ago(p.posted))}</span>` : esc(p.posted_text || "–")}</td>
-      <td><span class="dot" style="--c:${COLOR[p.source]}"></span>${SOURCES[p.source]}${also}</td>
-      <td>${apply}</td></tr>`;
-  }).join("");
-  return `<div class="ledger table-wrap"><table class="postings">
-    <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Pay / yr</th><th>Posted</th><th>Source</th><th></th></tr></thead>
-    <tbody>${rows}</tbody></table></div>`;
+// Folded away until asked for. They count every posting that matches the filters, in any list.
+function charts(matching, ref, full, half) {
+  return `<details class="stats" data-section="charts" ${view.open.has("charts") ? "open" : ""}>
+    <summary>Charts of these search results</summary>
+    <div class="stack">
+      ${kpis(matching, ref)}
+      <section class="panel chart-panel">${dayChart(matching, ref, full)}</section>
+      <div class="two-col">
+        <section class="panel">${companyBars(matching)}</section>
+        <section class="panel">${salaryChart(matching, half)}</section>
+      </div>
+    </div></details>`;
 }
 
 function searchesRun(searches) {
@@ -320,5 +408,5 @@ function searchesRun(searches) {
     ${esc(s.query || "any role")} · ${esc(s.remote ? "remote" : s.location || "anywhere")}${s.days ? ` · last ${plural(s.days, "day")}` : ""}
     · ${s.found == null ? "" : plural(s.found, "result")}${s.note ? ` <span class="warn-text">${esc(s.note)}</span>` : ""}
     <span class="dim">${esc(s.ran_at ? new Date(s.ran_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "")}</span></li>`).join("");
-  return `<details class="panel searches"><summary>Searches run (${searches.length})</summary><ul>${li}</ul></details>`;
+  return `<details class="panel searches" data-section="searches" ${view.open.has("searches") ? "open" : ""}><summary>Searches run (${searches.length})</summary><ul>${li}</ul></details>`;
 }

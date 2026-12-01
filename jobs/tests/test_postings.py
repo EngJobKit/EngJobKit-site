@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tests for postings.py, which the Job finder page runs on what the job-find skill saved: reading
+Tests for postings.py, which the Shortlist page runs on what the job-find skill saved: reading
 what the cards show (dates, pay, workplace), clean links, merging runs without duplicates, and the
 sample examples/postings.json the page can load.
 
@@ -242,7 +242,7 @@ DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def check_contract(test: unittest.TestCase, data: dict) -> None:
-    """What the site's Job finder page relies on, checked on every record."""
+    """What the site's Shortlist page relies on, checked on every record."""
     test.assertEqual(data["version"], 1)
     test.assertIsInstance(data["updated_at"], str)
     ids = set()

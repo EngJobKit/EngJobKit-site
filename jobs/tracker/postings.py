@@ -1,8 +1,8 @@
 """
-postings.py - the job postings the Find open positions skill reads, for the Job finder page.
+postings.py - the job postings the Find open positions skill reads, for the Shortlist page.
 
 The skill reads LinkedIn and Indeed search results in the browser and saves what the cards show, as
-text, with how well each fits your resume. The page runs this in its Python (Pyodide) when you import
+text, with how well each fits your resume. The page runs this in its Python (Pyodide) when you upload
 that file: it turns the cards into clean records (dates, pay, workplace, plain links) and merges them
 without duplicates.
 

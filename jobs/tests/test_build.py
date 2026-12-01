@@ -43,7 +43,7 @@ class SiteBuild(unittest.TestCase):
         for rel in ("index.html", ".nojekyll", "practice/index.html", "practice/data.json", "jobs/index.html",
                     "jobs/jobs.js", "jobs/tracker-worker.js", "jobs/skills.json",
                     "jobs/py/job_tracker.py", "jobs/py/gmail_message.py", "jobs/py/postings.py", "jobs/py/tracker_api.py",
-                    "jobs/finder.js", "jobs/finder-data.js", "jobs/sample-postings.json",
+                    "jobs/shortlist.js", "jobs/shortlist-data.js", "jobs/sample-postings.json",
                     "jobs/mail-import.js", "jobs/apps-script/Code.gs", "jobs/apps-script/Search.gs",
                     "jobs/apps-script/appsscript.json"):
             self.assertTrue((self.out / rel).is_file(), rel)
@@ -68,7 +68,7 @@ class SiteBuild(unittest.TestCase):
         for name in jobs_build.TRACKER_FILES:
             self.assertEqual((self.out / "jobs" / "py" / name).read_bytes(), (jobs_build.TRACKER / name).read_bytes())
 
-    def test_the_job_finder_sample_is_the_kits_example(self):
+    def test_the_shortlist_sample_is_the_kits_example(self):
         self.assertEqual((self.out / "jobs" / "sample-postings.json").read_bytes(), jobs_build.SAMPLE_POSTINGS.read_bytes())
 
     def test_nothing_is_offered_for_download(self):

@@ -7,7 +7,7 @@ Every function takes and returns JSON text, so only strings cross between JavaSc
   parse(batch)         Gmail API messages (format=raw) -> records (gmail_message.from_api)
   scan(payload)        records -> applications (job_tracker.scan_messages), with your settings
   prep_context(args)   one company's applications and emails, as text for an interview-prep prompt
-  add_postings(args)   the Job finder's postings, with a job search's results added (postings.py)
+  add_postings(args)   the Shortlist's postings, with a job search's results added (postings.py)
 """
 
 from __future__ import annotations

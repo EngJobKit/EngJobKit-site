@@ -1,10 +1,11 @@
 // Everything the Jobs page keeps, in this browser's IndexedDB (database "engjobkit-jobs"): your
-// imported mail, the applications found in it, your settings, the statuses you set by hand and
-// the postings you imported.
+// imported mail, the applications found in it, your settings, the statuses you set by hand, the
+// postings you uploaded and which of them you saved or dismissed.
 // Nothing is sent anywhere. IndexedDB rather than localStorage because mail can run to megabytes,
 // and localStorage (about 5 MB for the whole site) also holds the practice history.
 //
-//   kv store:        settings, run, apps, overrides, hidden, guides, sort, finder
+//   kv store:        settings, run, apps, overrides, hidden, guides, sort, finder (the Shortlist's
+//                    postings, under the page's first name), marks (saved and dismissed postings)
 //   messages store:  one record per email (gmail_message.py's shape), keyed by Gmail's id
 
 const DB_NAME = "engjobkit-jobs";
@@ -56,7 +57,7 @@ export async function clearAll() {
 }
 
 // ---------------------------------------------------------------- export / import
-const KV_KEYS = ["settings", "run", "overrides", "hidden", "guides", "finder"];
+const KV_KEYS = ["settings", "run", "overrides", "hidden", "guides", "finder", "marks"];
 
 // A backup of everything but the derived applications (they are found again from the mail).
 export async function exportAll() {
@@ -82,14 +83,14 @@ export async function importAll(data) {
   const known = await messageIds();
   await putMessages(clean);
   if (data?.kind === "engjobkit-jobs") {
-    for (const key of ["overrides", "hidden", "guides"]) {
+    for (const key of ["overrides", "hidden", "guides", "marks"]) {
       if (data[key] && typeof data[key] === "object") await setKV(key, { ...(await getKV(key, {})), ...data[key] });
     }
     if (data.settings && typeof data.settings === "object") {
       // the settings already in this browser win over the file's
       await setKV("settings", { ...data.settings, ...(await getKV("settings", {})) });
     }
-    // Job finder postings: taken if this browser has none (the skill's files can be imported again)
+    // Shortlist postings: taken if this browser has none (the skill's files can be uploaded again)
     if (data.finder?.file?.postings && !(await getKV("finder"))) await setKV("finder", data.finder);
   }
   return clean.filter((m) => !known.has(m.id)).length;

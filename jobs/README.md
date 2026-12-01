@@ -2,17 +2,13 @@
 
 Live: https://engjobkit.com/jobs/
 
-Three tools for the job search, on one page of the site:
+Tools for the job search, on one page of the site:
 
 - **Tracker** (`#/`): finds your job applications in your Gmail and shows each one with the status
   from the company's latest email (applied, assessment, scheduling, interviewing, offer,
   rejected, ...), a chart of applications over time, the flow of statuses, and each application's
   email trail. Statuses come from rules in Python, not AI. You can set a status yourself, hide
   something that isn't an application, and hand any application to an AI skill.
-- **Job finder** (`#/finder`): charts the recent LinkedIn and Indeed postings that the job-find
-  skill read: postings per day by site, the companies posting most, advertised pay, and a table
-  that hands any posting to the job-apply skill. You import the files the skill saves (or load
-  the sample, `job-search/examples/postings.json`); the page never searches on its own.
 - **AI skills** (`#/skills`): six agent skills that improve your resume, find postings and do the
   busywork of applying, in three sections (Search-prep, Search, Interview-prep). One "Before you
   start" list covers the agent and the reference docs to collect; each skill's card takes any
@@ -20,6 +16,17 @@ Three tools for the job search, on one page of the site:
   copies the whole skill, to paste into your AI agent. Nothing is downloaded or installed. The page asks for nothing personal (the job-apply and
   career-record skills collect your profile when you run them) and never runs a skill: your agent does, on your
   computer.
+
+The job-find skill's card has an **Upload results here** link to the **Shortlist** page
+(`#/shortlist`, `web/shortlist.js`), which isn't in the nav. You upload the files the skill saves
+(or load the sample, `job-search/examples/postings.json`); the page never searches on its own. The
+postings from LinkedIn and Indeed add up without duplicates, those new in your latest upload are
+tagged, and you save the ones worth applying to or dismiss the rest. Each list is ranked by the
+fit to your resume that the skill graded (strong, good, weak), then the posting day, then pay;
+postings missing one of these go after those that have it. A job the tracker has an
+application for (same company and title) moves to the Applied list. One button hands the saved
+postings to the job-apply skill, and charts of the results fold out below the list. `#/finder`, the
+page's old address, still opens it.
 
 It also has an **Open jobs** page (`#/open`, `web/open.js`): no listings yet, just the address
 employers write to to post a position (`CONTACT_EMAIL`; the footer's email button on every page
@@ -66,8 +73,8 @@ WebAssembly, the same build the practice section uses), in a Web Worker. `gmail_
 turns Gmail's raw messages into records, and `tracker_api.py` is the JSON-in, JSON-out surface
 the page calls.
 
-**Storage.** Mail, applications, settings, the statuses you set and imported postings stay in
-the browser's IndexedDB (database `engjobkit-jobs`). Export and Import (on the Get your mail page)
+**Storage.** Mail, applications, settings, the statuses you set, uploaded postings and which of
+them you saved or dismissed stay in the browser's IndexedDB (database `engjobkit-jobs`). Export and Import (on the Get your mail page)
 move them between browsers; the export holds the full text of your job emails, so keep it private.
 The script's files hold it too, and can be deleted once imported.
 
@@ -78,21 +85,21 @@ download (a test checks this), and each tells the agent to install nothing.
 
 **The AI agent.** A static page can't drive your agent or your browser, so it hands off text to
 paste. The skills that fill forms and search LinkedIn and Indeed need the agent connected to
-Chrome. The same goes for the Job finder: the job-find skill searches in your Chrome and saves what
-the results show, and the page does the rest when you import it. `tracker/postings.py`, run in the
+Chrome. The same goes for the Shortlist: the job-find skill searches in your Chrome and saves what
+the results show, and the page does the rest when you upload it. `tracker/postings.py`, run in the
 same Pyodide, works out dates, pay and workplace, and merges the postings without duplicates.
 
 ## Layout
 
 ```
-web/          the page: jobs.js (router), tracker.js, finder.js + finder-data.js (Job finder), skills.js +
+web/          the page: jobs.js (router), tracker.js, shortlist.js + shortlist-data.js, skills.js +
               prompts.js, setup.js (Get your mail, settings, export/import), mail-import.js (reading the
               script's files), apps-script/ (the export script), open.js (Open jobs), store.js
               (IndexedDB), python.js + tracker-worker.js + tracker-py.js (Pyodide), ui.js, jobs.css,
               example-graphs.png (a screenshot of the graphs for made-up applications, shown before
               any mail is imported; retake it when the graphs change)
 tracker/      job_tracker.py (the rules; also a command-line tool), gmail_message.py, postings.py
-              (the Job finder's cleanup), tracker_api.py
+              (the Shortlist's cleanup), tracker_api.py
 job-search/   the AI skills' text and example files (see its README)
 tests/        Python tests; tests/js/ runs the built page's modules and the tracker in Pyodide in Node
 build.py      writes site/jobs/ (the root build.py calls it)

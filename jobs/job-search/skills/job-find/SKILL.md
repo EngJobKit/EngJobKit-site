@@ -1,11 +1,11 @@
 ---
 name: job-find
-description: Search LinkedIn and Indeed in the user's own browser for recently posted jobs that match their profile (target roles and acceptable locations), rank them by fit to their resume, then newest, then pay, save the top ones (at most 15 unless asked for another max) as a file the Eng Job Kit Job finder imports, and summarize what's new. Use this whenever the user runs /job-find, or asks to find or rank jobs, search LinkedIn or Indeed, see recent or new postings, or check what's been posted this week, including with their own keywords, places, date range or max.
+description: Search LinkedIn and Indeed in the user's own browser for recently posted jobs that match their profile (target roles and acceptable locations), rank them by fit to their resume, then newest, then pay, save the top ones (at most 15 unless asked for another max) as a file to upload to the Eng Job Kit Shortlist page, and summarize what's new. Use this whenever the user runs /job-find, or asks to find or rank jobs, search LinkedIn or Indeed, see recent or new postings, or check what's been posted this week, including with their own keywords, places, date range or max.
 ---
 
 # Job find
 
-Searches LinkedIn and Indeed for jobs posted recently, reading only the search results pages, ranks what it reads against the user's resume and saves the best to a file in `postings-raw/` in the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it has `job-paths.json`, `profile.schema.json` or `reference/profile.yaml`, otherwise `~/job-search`. The site's **Jobs > Job finder** page imports that file, cleans and de-duplicates the postings and charts them.
+Searches LinkedIn and Indeed for jobs posted recently, reading only the search results pages, ranks what it reads against the user's resume and saves the best to a file in `postings-raw/` in the **job-search folder**: `$JOB_SEARCH_DIR` if set, otherwise the current directory if it has `job-paths.json`, `profile.schema.json` or `reference/profile.yaml`, otherwise `~/job-search`. The user uploads that file to the site's **Shortlist** page, which cleans and de-duplicates the postings so they can pick which to apply to.
 
 This skill only looks. It never applies, saves a job, sets an alert or messages anyone: those are the user's actions, under their name. To apply to something it finds, the user hands the link to the `job-apply` skill.
 
@@ -79,10 +79,10 @@ Turn each card's lines into one posting, taking text **as shown**:
 | Field | From the card |
 |---|---|
 | `id` | the number from `/jobs/view/<id>` (LinkedIn) or the `jk` value (Indeed) |
-| `url` | the job link if you have it; Job finder rebuilds a clean one from the id anyway |
+| `url` | the job link if you have it; the page rebuilds a clean one from the id anyway |
 | `title` | the job title (LinkedIn often repeats it on the next line; take it once) |
 | `company` | the company name |
-| `location` | the place line, with any "(Remote)", "(Hybrid)", "Hybrid work in ..." left in; Job finder reads the workplace from it |
+| `location` | the place line, with any "(Remote)", "(Hybrid)", "Hybrid work in ..." left in; the page reads the workplace from it |
 | `posted_text` | "2 days ago", "Just posted", "30+ days ago", "Posted 3 days ago"; empty if the card shows no date |
 | `salary_text` | the pay line ("$150K/yr - $190K/yr", "$60 - $75 an hour"), or empty |
 | `easy_apply` | `true` if the card says "Easy Apply" (LinkedIn) or "Easily apply" (Indeed), otherwise `null` |
@@ -141,7 +141,7 @@ Each run writes one file, `postings-raw/<YYYY-MM-DD-HHMM>.json` in the job-searc
 ]
 ```
 
-`source` is `linkedin` or `indeed`. `ran_at` is the time you read the page, in UTC; posting dates are worked out from it. Put anything odd in `note` ("stopped: verification check", "only 3 results"). A search that found nothing, or had nothing make the max, still gets an entry with an empty `postings` list, so the site shows it ran. Keep dates and pay as the cards word them: Job finder converts them, and merges the same job seen twice. Before reporting, check that the file reads as valid JSON.
+`source` is `linkedin` or `indeed`. `ran_at` is the time you read the page, in UTC; posting dates are worked out from it. Put anything odd in `note` ("stopped: verification check", "only 3 results"). A search that found nothing, or had nothing make the max, still gets an entry with an empty `postings` list, so the site shows it ran. Keep dates and pay as the cards word them: the page converts them, and merges the same job seen twice. Before reporting, check that the file reads as valid JSON.
 
 ## 5. Report
 
@@ -153,7 +153,7 @@ Tell the user, briefly:
 - which resume you ranked against, and that fit was graded from the results cards, not the full job descriptions;
 - the saved postings as a numbered list in rank order (the top 15 if you saved more), each with its fit and a few words on why, title, company, posting date, pay if listed, and link (`https://www.linkedin.com/jobs/view/<id>/` or `https://www.indeed.com/viewjob?jk=<id>`).
 
-Finish with where to see it all: on the site's **Jobs > Job finder** page (`https://engjobkit.com/jobs/#/finder`, or the same page on a local build), choose **Import postings** and pick this run's file. The page adds it to earlier imports without duplicates, charts postings by day, source, company, workplace and pay, and keeps the data in that browser only.
+Finish with where to upload the results: the **Upload results here** link on the site's Find open positions card, which opens the Shortlist page (`https://engjobkit.com/jobs/#/shortlist`, or the same page on a local build). There they choose **Upload results** and pick this run's file. The page adds it to earlier uploads without duplicates, lists the postings in the same rank order, tags what's new, lets them save or dismiss each posting and hand the saved ones to `job-apply`, and keeps the data in that browser only.
 
 ## Ground rules
 

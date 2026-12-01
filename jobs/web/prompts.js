@@ -42,7 +42,8 @@ export const SKILLS = [
     section: "Search",
     title: "Find open positions",
     does: "Searches LinkedIn and Indeed in Chrome for recent postings that fit your profile, ranks them by fit to your resume, then newest, then pay, and saves the top ones to a file. Read-only: it never applies or messages anyone.",
-    after: 'Then import the file it saves on <a href="#/finder">Job finder</a> to chart it.',
+    upload: "#/shortlist", // where the file it saves goes: a link next to Copy skill
+    after: "When it finishes, upload the file it saved, then pick the postings to apply to.",
     browser: true,
     accounts: ["LinkedIn", "Indeed"],
     fields: [
