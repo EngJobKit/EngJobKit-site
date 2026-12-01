@@ -14,7 +14,8 @@ site/
 .cache/
 
 # Personal job-search data, if the tracker's command line or the skills are run inside this repo.
-# (jobs/job-search/.gitignore also keeps out its reference/, applications/, guides/ and tracker.csv.)
+# (jobs/job-search/.gitignore also keeps out its reference/, applications/, resumes/, guides/ and
+# tracker.csv.)
 .env
 emails*.json
 applications*.json

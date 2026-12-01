@@ -106,7 +106,7 @@ async function pickApp(key, apps) {
 }
 
 // focus: a skill id to scroll to. params (from the tracker's and Job finder's links): company, role,
-// links (job-apply), and app (an application's key, which interview-prep reads the emails for).
+// links (job links), and app (an application's key, which interview-prep reads the emails for).
 export async function renderSkills(focus, params = new URLSearchParams()) {
   const apps = (await getKV("apps", [])) ?? [];
   const texts = await loadInstructions();

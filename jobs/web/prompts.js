@@ -15,6 +15,24 @@ export const SKILLS = [
     request: () => "",
   },
   {
+    id: "resume-review",
+    title: "Review your resume",
+    does: "Reads your resume, your reference docs and the jobs you want, then writes a new, improved resume with notes on what changed. Your original isn't edited.",
+    fields: [
+      { id: "resume", label: "Current resume: file or link (optional: it asks)", kind: "text", placeholder: "~/job-search/reference/resume.pdf" },
+      { id: "docs", label: "Reference docs: folder or links (optional: it asks)", kind: "text", placeholder: "~/job-search/reference" },
+      { id: "links", label: "Job links, one per line (optional: it asks)", kind: "textarea", placeholder: "https://job-boards.greenhouse.io/…\nhttps://jobs.lever.co/…" },
+    ],
+    request: (v) => {
+      const out = [];
+      if (v.resume?.trim()) out.push(`Current resume: ${v.resume.trim()}`);
+      if (v.docs?.trim()) out.push(`Reference docs: ${v.docs.trim()}`);
+      const links = lines(v.links);
+      if (links.length) out.push("Job links:", ...links);
+      return out.join("\n");
+    },
+  },
+  {
     id: "job-find",
     title: "Find open positions",
     does: "Searches LinkedIn and Indeed in Chrome for recent postings that fit your profile, and saves them to a file. Read-only: it never applies or messages anyone.",

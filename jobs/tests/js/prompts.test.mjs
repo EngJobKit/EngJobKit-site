@@ -7,11 +7,11 @@ const { SKILLS, compose, skill } = await importSite("jobs/prompts.js");
 const instructions = JSON.parse(await readJobsText("skills.json"));
 
 test("every skill has what the page shows, and instructions to copy", () => {
-  const ids = ["career-record", "job-find", "job-apply", "job-contacts", "interview-prep"];
+  const ids = ["career-record", "resume-review", "job-find", "job-apply", "job-contacts", "interview-prep"];
   assert.deepEqual(SKILLS.map((s) => s.id), ids);
   assert.deepEqual(Object.keys(instructions), ids);
   // these can be copied with nothing typed in (the skill asks, or uses your profile); the others need input
-  const bare = ["career-record", "job-find", "job-apply"];
+  const bare = ["career-record", "resume-review", "job-find", "job-apply"];
   for (const s of SKILLS) {
     assert.ok(s.title && s.does && Array.isArray(s.fields), s.id);
     const text = compose(s, {}, instructions[s.id]);
@@ -37,6 +37,13 @@ test("the copied text is the request, then the whole skill", () => {
 
 test("the skills that drive a browser are marked as using Chrome", () => {
   assert.deepEqual(SKILLS.filter((s) => s.browser).map((s) => s.id), ["job-find", "job-apply", "job-contacts"]);
+});
+
+test("resume-review: only what you typed goes in the request", () => {
+  const s = skill("resume-review");
+  assert.equal(s.request({ resume: " ", links: "\n" }), "");
+  assert.equal(s.request({ resume: " resume.pdf ", docs: "~/reference", links: "https://a.example/1\r\n\nhttps://b.example/2" }),
+    "Current resume: resume.pdf\nReference docs: ~/reference\nJob links:\nhttps://a.example/1\nhttps://b.example/2");
 });
 
 test("job-apply: one link per line", () => {

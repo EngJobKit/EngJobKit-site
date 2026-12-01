@@ -13,7 +13,8 @@ Three tools for the job search, on one page of the site:
   skill read: postings per day by site, the companies posting most, advertised pay, and a table
   that hands any posting to the job-apply skill. You import the files the skill saves (or load
   the sample, `job-search/examples/postings.json`); the page never searches on its own.
-- **AI skills** (`#/skills`): five agent skills that find postings and do the busywork of applying.
+- **AI skills** (`#/skills`): six agent skills that improve your resume, find postings and do the
+  busywork of applying.
   One "Before you start" list covers the agent and the reference docs to collect; each skill's card
   takes any details, and its **Copy skill** button copies the whole skill, to paste into your AI
   agent. Nothing is downloaded or installed. The page asks for nothing personal (the job-apply skill
@@ -111,7 +112,7 @@ python jobs/tracker/job_tracker.py scan job-tracker-2026-11-26.json --since 2026
   Coding-assessment platforms are not named: the tracker learns them from the "Assessment and
   interview services" setting, which each visitor fills in.
 - Personal job-search data never goes in the repo. The kit's `.gitignore` keeps out its
-  `reference/`, `applications/`, `guides/` and `tracker.csv`, the root `.gitignore` keeps out
+  `reference/`, `applications/`, `resumes/`, `guides/` and `tracker.csv`, the root `.gitignore` keeps out
   `emails*.json`, `applications*.json` and exports, and `build.py` takes only the kit files it
   names, so a personal folder in it never reaches the site.
 

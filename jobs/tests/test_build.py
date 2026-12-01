@@ -122,7 +122,8 @@ class SkillText(unittest.TestCase):
             kit = Path(d) / "job-search"
             shutil.copytree(jobs_build.KIT, kit, ignore=shutil.ignore_patterns("__pycache__"))
             for rel in ("reference/profile.yaml", "reference/resume.md", "applications/x/job.md", "tracker.csv",
-                        "job-paths.json", "guides/northwind-interview-guide.md", "skills/job-apply/notes.md"):
+                        "job-paths.json", "guides/northwind-interview-guide.md", "skills/job-apply/notes.md",
+                        "resumes/2026-11-30/review.md"):
                 (kit / rel).parent.mkdir(parents=True, exist_ok=True)
                 (kit / rel).write_text("PRIVATE-DATA", encoding="utf-8")
             with mock.patch.object(jobs_build, "KIT", kit):

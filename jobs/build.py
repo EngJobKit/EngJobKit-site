@@ -31,6 +31,7 @@ TRACKER_FILES = ("job_tracker.py", "gmail_message.py", "postings.py", "tracker_a
 # uses: the file, relative to the kit}.
 SKILLS = {
     "career-record": {},
+    "resume-review": {},
     "job-find": {},
     "job-apply": {
         "references/profile-questions.md": "skills/job-apply/references/profile-questions.md",

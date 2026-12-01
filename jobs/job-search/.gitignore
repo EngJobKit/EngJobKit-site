@@ -12,6 +12,9 @@
 # names and LinkedIn profiles of real people to contact.
 /applications/
 
+# New resumes and their reviews, as resume-review writes them.
+/resumes/
+
 # Interview study guides written as files (when there's no docs connector).
 # They can quote details of your interview loop from your email.
 /guides/

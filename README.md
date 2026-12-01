@@ -8,7 +8,7 @@ entirely in the browser: no account, no server, and what you do stays in your br
 | Section | On the site | In the repo |
 | --- | --- | --- |
 | **Interview practice**: timed multi-level coding problems and algorithm problems in Python, Java or C++, system design rounds, with foundations pages to study from and tech investigations | [/practice/](https://engjobkit.com/practice/) | [practice/](practice/README.md) |
-| **Job search**: an application tracker that reads your job mail from Gmail, a Job finder that charts recent LinkedIn and Indeed postings, and five AI skills (record your career for a reference folder, find postings, fill in applications with drafted answers, find people to contact, research an interview loop), each copied whole into your AI agent with one button; and an Open jobs page for employers who want to post a position | [/jobs/](https://engjobkit.com/jobs/) | [jobs/](jobs/README.md) |
+| **Job search**: an application tracker that reads your job mail from Gmail, a Job finder that charts recent LinkedIn and Indeed postings, and six AI skills (record your career for a reference folder, review your resume, find postings, fill in applications with drafted answers, find people to contact, research an interview loop), each copied whole into your AI agent with one button; and an Open jobs page for employers who want to post a position | [/jobs/](https://engjobkit.com/jobs/) | [jobs/](jobs/README.md) |
 
 ## Layout
 

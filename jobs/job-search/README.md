@@ -1,8 +1,9 @@
 # job-search
 
-Five AI agent skills (SKILL.md) that do the busywork of finding and applying for software engineering jobs, plus the folder layout they read and write. They're part of the Eng Job Kit site: its **Jobs > AI skills** page explains each skill, and its **Copy skill** button copies the skill's whole text from this folder, to paste into your AI agent. There is nothing to download or install.
+Six AI agent skills (SKILL.md) that do the busywork of finding and applying for software engineering jobs, plus the folder layout they read and write. They're part of the Eng Job Kit site: its **Jobs > AI skills** page explains each skill, and its **Copy skill** button copies the skill's whole text from this folder, to paste into your AI agent. There is nothing to download or install.
 
 - **career-record**: writes a reference folder with a record of your career (major projects worked on or led, an overview of each, a brief timeline, awards), leaving confidential detail out. It's one short file, made to run on your work computer.
+- **resume-review**: takes your current resume, your reference docs and links to the jobs you want, and writes a new, improved resume to `resumes/`, with a review of what the jobs ask for, what changed and what's still missing. It uses only facts from your materials, and **never edits your original.**
 - **job-find**: searches LinkedIn and Indeed in your browser for jobs posted in the last day (or 3, 7 or 14) that match your target roles and locations, reading only the results pages, and saves what it read to a file in `postings-raw/`. Import that file on the site's **Jobs > Job finder** page, which cleans and merges the postings and charts them by day, company, workplace and pay. **It never applies or saves a job.**
 - **job-apply**: asks where your reference folder and profile are (with no profile yet, it asks you the questions and writes it) and which job links to apply to. For each, it reads the posting, checks the location against yours, fills the application in Chrome (contact details, work authorization, self-ID, resume upload), drafts written answers and cover letters from your own docs, logs it in a tracker, and **stops before Submit** so you can review. It only uses facts you've written down and leaves `[ADD: ...]` placeholders for anything it doesn't know.
 - **job-contacts**: finds a recruiter, an engineer and the likely hiring manager on LinkedIn and drafts a connection note and follow-up for each. **It never sends anything.**
@@ -13,7 +14,7 @@ Finding postings, filling forms and searching LinkedIn need your agent connected
 ## Layout
 
 ```
-skills/               the five skills, one SKILL.md folder each (tracked)
+skills/               the six skills, one SKILL.md folder each (tracked)
 profile.schema.json    allowed values for the profile's fixed-answer fields (tracked)
 examples/              fake data showing the files the skills read and write (tracked)
   reference/             profile template, a fictional resume, a brag doc,
@@ -26,6 +27,7 @@ reference/             your profile, resume, stories and docs  ┐  gitignored:
 job-paths.json         where your reference folder and profile │  personal data stays
 applications/          one folder per job                      │  on your machine
 tracker.csv            your applications                       │
+resumes/               new resumes resume-review wrote         │
 guides/                interview study guides written as files │
 postings-raw/          one file per job-find run               ┘
 ```
@@ -59,7 +61,7 @@ Pasting needs none of this. If you've cloned the repo and would rather your agen
 ```powershell
 # Windows (junctions need no admin rights)
 $skills = "$HOME\path\to\agent\skills"
-foreach ($s in "career-record", "job-find", "job-apply", "job-contacts", "interview-prep") {
+foreach ($s in "career-record", "resume-review", "job-find", "job-apply", "job-contacts", "interview-prep") {
   New-Item -ItemType Junction -Path "$skills\$s" -Target "$PWD\skills\$s"
 }
 ```
@@ -67,7 +69,7 @@ foreach ($s in "career-record", "job-find", "job-apply", "job-contacts", "interv
 ```sh
 # macOS / Linux
 skills=~/path/to/agent/skills
-for s in career-record job-find job-apply job-contacts interview-prep; do ln -s "$PWD/skills/$s" "$skills/$s"; done
+for s in career-record resume-review job-find job-apply job-contacts interview-prep; do ln -s "$PWD/skills/$s" "$skills/$s"; done
 ```
 
 ## Use
@@ -78,6 +80,7 @@ After pasting a skill, or with it installed, just say what you want:
 - `/job-apply`, or "Apply to these: \<link\> \<link\>": job-apply confirms your reference folder and profile, then fills each link's application and leaves its tab open on the filled form.
 - "Draft answers for these questions: ...": job-apply drafts them without filling a form.
 - `/career-record` (on the work computer): writes the career record for your reference folder.
+- `/resume-review`, or "Improve my resume for these jobs: \<link\> \<link\>": a new resume and a review of the changes.
 - "Find me people to talk to at Northwind about the payments role": job-contacts on its own.
 - "I submitted the Northwind one" / "What have I applied to?": tracker updates and listing.
 - `/interview-prep Northwind`: a study guide for Northwind's interviews. The AI skills page adds the role, status and your email context to what it copies.
