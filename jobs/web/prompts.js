@@ -108,7 +108,7 @@ export const SKILLS = [
     id: "interview-prep",
     section: "Interview-prep",
     title: "Research the interview loop",
-    does: "Researches the company's interview loop and writes a study guide that maps likely questions to your stories.",
+    does: "Researches the company's interview loop, culture and recent news, and writes a study guide that answers “Why this company?” from your background and maps likely questions to your stories.",
     fields: [
       { id: "app", label: "Application from your tracker (optional)", kind: "app" },
       { id: "company", label: "Company", kind: "text", placeholder: "Northwind" },
