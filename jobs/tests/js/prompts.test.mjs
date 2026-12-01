@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { importSite, readJobsText } from "./harness.mjs";
 
-const { SKILLS, compose, skill } = await importSite("jobs/prompts.js");
+const { SECTIONS, SKILLS, compose, skill } = await importSite("jobs/prompts.js");
 const instructions = JSON.parse(await readJobsText("skills.json"));
 
 test("every skill has what the page shows, and instructions to copy", () => {
@@ -35,8 +35,20 @@ test("the copied text is the request, then the whole skill", () => {
   assert.equal(compose(s, { company: "Northwind" }, undefined), "", "nothing to copy until the instructions load");
 });
 
+test("the skills are in three sections, in the order a search goes", () => {
+  assert.deepEqual(SECTIONS, ["Search-prep", "Search", "Interview-prep"]);
+  const inSection = (name) => SKILLS.filter((s) => s.section === name).map((s) => s.id);
+  assert.deepEqual(SECTIONS.map(inSection),
+    [["career-record", "resume-review"], ["job-find", "job-apply", "job-contacts"], ["interview-prep"]]);
+});
+
 test("the skills that drive a browser are marked as using Chrome", () => {
   assert.deepEqual(SKILLS.filter((s) => s.browser).map((s) => s.id), ["job-find", "job-apply", "job-contacts"]);
+});
+
+test("a skill that needs a third-party account names it", () => {
+  const accounts = Object.fromEntries(SKILLS.filter((s) => s.accounts).map((s) => [s.id, s.accounts]));
+  assert.deepEqual(accounts, { "job-find": ["LinkedIn", "Indeed"], "job-contacts": ["LinkedIn"] });
 });
 
 test("resume-review: only what you typed goes in the request", () => {

@@ -14,10 +14,10 @@ Three tools for the job search, on one page of the site:
   that hands any posting to the job-apply skill. You import the files the skill saves (or load
   the sample, `job-search/examples/postings.json`); the page never searches on its own.
 - **AI skills** (`#/skills`): six agent skills that improve your resume, find postings and do the
-  busywork of applying.
-  One "Before you start" list covers the agent and the reference docs to collect; each skill's card
-  takes any details, and its **Copy skill** button copies the whole skill, to paste into your AI
-  agent. Nothing is downloaded or installed. The page asks for nothing personal (the job-apply skill
+  busywork of applying, in three sections (Search-prep, Search, Interview-prep). One "Before you
+  start" list covers the agent and the reference docs to collect; each skill's card takes any
+  details, shows a badge for each third-party account it needs, and its **Copy skill** button
+  copies the whole skill, to paste into your AI agent. Nothing is downloaded or installed. The page asks for nothing personal (the job-apply skill
   collects your profile when you run it) and never runs a skill: your agent does, on your computer.
 
 It also has an **Open jobs** page (`#/open`, `web/open.js`): no listings yet, just the address

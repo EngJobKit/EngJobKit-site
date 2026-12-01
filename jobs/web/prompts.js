@@ -1,13 +1,17 @@
 // The skills on the AI skills page: what each does, the details you type in, and the text its
 // Copy skill button copies: your request, then the skill's instructions (skills.json, which
 // jobs/build.py puts together from jobs/job-search/). No page code here, so the Node tests can
-// check the text. browser: it drives your Chrome.
+// check the text. section: the heading it sits under. browser: it drives your Chrome. accounts:
+// the third-party accounts it needs, each shown as a badge on its card.
 
 const lines = (text) => String(text || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+
+export const SECTIONS = ["Search-prep", "Search", "Interview-prep"];
 
 export const SKILLS = [
   {
     id: "career-record",
+    section: "Search-prep",
     title: "Record your career",
     does: "Writes a reference folder with your major projects, a short timeline and your awards, leaving confidential detail out. Made to run on your work computer.",
     after: "On your work computer, open this page and copy the skill there. Check that your employer allows your AI agent on work material, and read the file before it leaves that computer.",
@@ -16,6 +20,7 @@ export const SKILLS = [
   },
   {
     id: "resume-review",
+    section: "Search-prep",
     title: "Review your resume",
     does: "Reads your resume, your reference docs and the jobs you want, then writes a new, improved resume with notes on what changed. Your original isn't edited.",
     fields: [
@@ -34,10 +39,12 @@ export const SKILLS = [
   },
   {
     id: "job-find",
+    section: "Search",
     title: "Find open positions",
     does: "Searches LinkedIn and Indeed in Chrome for recent postings that fit your profile, and saves them to a file. Read-only: it never applies or messages anyone.",
     after: 'Then import the file it saves on <a href="#/finder">Job finder</a> to chart it.',
     browser: true,
+    accounts: ["LinkedIn", "Indeed"],
     fields: [
       { id: "keywords", label: "Keywords (optional)", kind: "text", placeholder: "Default: your target roles" },
       { id: "locations", label: "Locations, one per line (optional)", kind: "textarea", placeholder: "Default: where you'd work\nDenver, CO\nRemote" },
@@ -57,6 +64,7 @@ export const SKILLS = [
   },
   {
     id: "job-apply",
+    section: "Search",
     title: "Fill in applications",
     does: "Asks for your reference folder, your profile (none yet? it asks you the questions and writes it) and job links. Then it fills each application in Chrome and drafts the written answers. Stops before Submit.",
     browser: true,
@@ -70,9 +78,11 @@ export const SKILLS = [
   },
   {
     id: "job-contacts",
+    section: "Search",
     title: "Find people to contact",
     does: "Finds a recruiter, an engineer and the likely hiring manager on LinkedIn, and drafts a note to each. Sends nothing.",
     browser: true,
+    accounts: ["LinkedIn"],
     fields: [
       { id: "company", label: "Company", kind: "text", placeholder: "Northwind" },
       { id: "role", label: "Role", kind: "text", placeholder: "Senior Backend Engineer" },
@@ -90,6 +100,7 @@ export const SKILLS = [
   },
   {
     id: "interview-prep",
+    section: "Interview-prep",
     title: "Research the interview loop",
     does: "Researches the company's interview loop and writes a study guide that maps likely questions to your stories.",
     fields: [

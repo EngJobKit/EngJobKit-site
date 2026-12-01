@@ -1,8 +1,8 @@
-// The AI skills page: a short "Before you start" list, then a card per skill with the details to
-// fill in and a button that copies the whole skill, to paste into your AI agent. The page never
-// runs a skill: the agent does, on your computer, with your own browser.
+// The AI skills page: a short "Before you start" list, then a card per skill, grouped in sections,
+// with the details to fill in and a button that copies the whole skill, to paste into your AI
+// agent. The page never runs a skill: the agent does, on your computer, with your own browser.
 
-import { SKILLS, compose, skill } from "./prompts.js";
+import { SECTIONS, SKILLS, compose, skill } from "./prompts.js";
 import { py } from "./python.js";
 import { allMessages, getKV } from "./store.js";
 import { copyText, esc, fmtFull, mount, topnav } from "./ui.js";
@@ -32,10 +32,10 @@ function beforeSection() {
     <ol class="setup-steps">
       <li><strong>Use an AI agent that can read and write files on your computer.</strong> Copy a skill below and
         paste it into the agent. Paste it again in each new session.</li>
-      <li><strong>Put your resume and docs in a reference folder</strong>, such as <code>job-search/reference/</code>
-        in your home folder. The skills use only facts from there:
+      <li><strong>Put your resume and docs in a references folder.</strong> If you need to make reference docs, use the
+        <a href="#/skills/career-record">Record your career</a> skill. Recommended docs:
         <ul class="doc-list">
-          <li><strong>Career record</strong>: projects, timeline and awards. <em>Record your career</em> below writes it.</li>
+          <li><strong>Career record</strong>: projects, timeline and awards.</li>
           <li><strong>Brag doc</strong>: your wins, with numbers.</li>
           <li><strong>Behavioral stories</strong>: situation, action, result.</li>
           <li><strong>Project write-ups</strong>: the problem, your part, the outcome.</li>
@@ -70,9 +70,15 @@ function field(s, f, apps) {
   return `<label class="field" for="${id}"><span>${esc(f.label)}</span>${input}</label>`;
 }
 
+function badges(s) {
+  const chips = (s.accounts ?? []).map((a) => `<span class="chip account">${esc(a)} account</span>`);
+  if (s.browser) chips.unshift('<span class="chip">Uses Chrome</span>');
+  return chips.length ? `<div class="badges">${chips.join("")}</div>` : "";
+}
+
 function card(s, apps) {
   return `<article class="skill-card" id="skill-${s.id}" data-skill="${s.id}">
-    <header><h2>${esc(s.title)}</h2>${s.browser ? '<span class="chip">Uses Chrome</span>' : ""}</header>
+    <header><h3>${esc(s.title)}</h3>${badges(s)}</header>
     <p>${esc(s.does)}</p>
     ${s.fields.length ? `<div class="fields">${s.fields.map((f) => field(s, f, apps)).join("")}</div>` : ""}
     <div class="copy-area">
@@ -83,6 +89,11 @@ function card(s, apps) {
     </div>
   </article>`;
 }
+
+const section = (name, apps) => `<section class="skill-section">
+  <h2>${esc(name)}</h2>
+  <div class="skill-list">${SKILLS.filter((s) => s.section === name).map((s) => card(s, apps)).join("")}</div>
+</section>`;
 
 // Picking an application fills the company and role, and adds what the emails say (prep_context).
 async function pickApp(key, apps) {
@@ -122,7 +133,7 @@ export async function renderSkills(focus, params = new URLSearchParams()) {
     <h1>AI skills</h1>
     <p class="lead">Instructions your AI agent follows on your computer. Copy one and paste it in; nothing is submitted or sent for you.</p>
     ${beforeSection()}
-    <div class="skill-list">${SKILLS.map((s) => card(s, apps)).join("")}</div>
+    ${SECTIONS.map((name) => section(name, apps)).join("")}
     <section class="panel">
       <h2>What the skills never do</h2>
       <ul class="rules">
@@ -158,7 +169,7 @@ export async function renderSkills(focus, params = new URLSearchParams()) {
     const pre = button.closest(".copy-area").querySelector("pre");
     copyText(pre.textContent, button, pre);
   });
-  root.querySelector(".skill-list").addEventListener("input", (e) => {
+  root.addEventListener("input", (e) => {
     const el = e.target.closest("[data-field]");
     const s = skill(el?.closest("[data-skill]")?.dataset.skill);
     if (!s || el.dataset.field === "app") return; // the application picker is handled on change
