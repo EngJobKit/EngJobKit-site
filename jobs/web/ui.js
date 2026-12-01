@@ -31,10 +31,9 @@ export function topnav(active) {
   return `<header class="topnav">
     <a class="brand" href="../"><span class="brand-mark">&lt;/&gt;</span>Eng Job Kit</a>
     <nav>
+      ${link("skills", "#/skills", "AI skills")}
       ${link("tracker", "#/", "Tracker")}
       ${link("finder", "#/finder", "Job finder")}
-      ${link("skills", "#/skills", "AI skills")}
-      ${link("gmail", "#/gmail", "Get your mail")}
       ${link("open", "#/open", "Open jobs")}
     </nav>
     <span class="nav-spacer"></span>

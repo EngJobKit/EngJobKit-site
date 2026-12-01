@@ -39,7 +39,8 @@ export async function renderGmail(rescan) {
   const [mail, apps] = [await countMessages(), (await getKV("apps", [])) ?? []];
   const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
   const preparing = '<p class="dim small">Preparing the file…</p>';
-  const root = mount(`${topnav("gmail")}<main class="page jobs">
+  // Get your mail has no nav link of its own: it's reached from the Tracker, which stays lit
+  const root = mount(`${topnav("tracker")}<main class="page jobs">
     <div class="privacy-banner" role="note">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
       <div><strong>Your mail stays yours.</strong> Your own script saves it to your own Drive, and this page reads
