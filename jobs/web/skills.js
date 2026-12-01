@@ -73,7 +73,7 @@ function field(s, f, apps) {
   }
   const input = f.kind === "textarea"
     ? `<textarea id="${id}" data-field="${f.id}" rows="4" placeholder="${esc(f.placeholder)}">${esc(v)}</textarea>`
-    : `<input id="${id}" data-field="${f.id}" type="text" value="${esc(v)}" placeholder="${esc(f.placeholder)}">`;
+    : `<input id="${id}" data-field="${f.id}" type="text" ${f.kind === "number" ? 'inputmode="numeric"' : ""} value="${esc(v)}" placeholder="${esc(f.placeholder)}">`;
   return `<label class="field" for="${id}"><span>${esc(f.label)}</span>${input}</label>`;
 }
 

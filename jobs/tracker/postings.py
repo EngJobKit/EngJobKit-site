@@ -2,15 +2,16 @@
 postings.py - the job postings the Find open positions skill reads, for the Job finder page.
 
 The skill reads LinkedIn and Indeed search results in the browser and saves what the cards show, as
-text. The page runs this in its Python (Pyodide) when you import that file: it turns the cards into
-clean records (dates, pay, workplace, plain links) and merges them without duplicates.
+text, with how well each fits your resume. The page runs this in its Python (Pyodide) when you import
+that file: it turns the cards into clean records (dates, pay, workplace, plain links) and merges them
+without duplicates.
 
 One search, as the skill saves it (a run's file is a list of these):
   {"source": "linkedin", "query": "backend engineer", "location": "Denver, CO", "remote": false,
    "days": 1, "url": "<search url>", "ran_at": "2026-11-27T15:04:05Z", "note": "",
    "postings": [{"id": "4012345678", "url": "...", "title": "...", "company": "...",
                  "location": "Denver, CO (Hybrid)", "posted_text": "2 days ago",
-                 "salary_text": "$150K/yr - $190K/yr", "easy_apply": true}]}
+                 "salary_text": "$150K/yr - $190K/yr", "easy_apply": true, "fit": "strong"}]}
 """
 
 from __future__ import annotations
@@ -24,8 +25,9 @@ SOURCES = ("linkedin", "indeed")
 MAX_SEARCHES = 200
 POSTING_KEYS = (
     "id", "source", "url", "title", "company", "location", "workplace", "posted", "posted_text",
-    "salary_text", "salary_min", "salary_max", "easy_apply", "query", "first_seen", "last_seen", "also_on",
+    "salary_text", "salary_min", "salary_max", "easy_apply", "fit", "query", "first_seen", "last_seen", "also_on",
 )
+FITS = ("strong", "good", "weak")  # how well a posting fits the resume, as the skill grades it
 SEARCH_KEYS = ("source", "query", "location", "remote", "days", "url", "ran_at", "found", "note")
 # Query parameters that only record where a click came from.
 TRACKING_PARAMS = {"trk", "trackingid", "refid", "ref", "referrer", "src", "source", "from", "tk", "vjs", "eid"}
@@ -185,6 +187,7 @@ def normalize(source: str, raw: dict, on: dt.date, query: str) -> dict | None:
     low, high = parse_salary(salary_text)
     posted_text = clean(raw.get("posted_text"))
     easy = raw.get("easy_apply")
+    fit = clean(raw.get("fit")).lower()
     return {
         "id": f"{source}:{sid}",
         "source": source,
@@ -199,6 +202,7 @@ def normalize(source: str, raw: dict, on: dt.date, query: str) -> dict | None:
         "salary_min": low,
         "salary_max": high,
         "easy_apply": True if easy is True or str(easy).lower() in ("true", "yes", "1") else None,
+        "fit": fit if fit in FITS else "",
         "query": clean(raw.get("query")) or query,
         "first_seen": on.isoformat(),
         "last_seen": on.isoformat(),
@@ -245,6 +249,9 @@ def _fill(existing: dict, new: dict) -> None:
         existing["salary_min"], existing["salary_max"] = new["salary_min"], new["salary_max"]
     if not existing.get("easy_apply") and new.get("easy_apply"):
         existing["easy_apply"] = True
+    # Unlike the card's facts, fit is a judgement (the resume may have changed): the latest one stands.
+    if new["fit"] and (not existing.get("fit") or new["last_seen"] >= (existing.get("last_seen") or "")):
+        existing["fit"] = new["fit"]
     existing["last_seen"] = max(existing.get("last_seen") or "", new["last_seen"])
     existing["first_seen"] = min(existing.get("first_seen") or new["first_seen"], new["first_seen"])
 

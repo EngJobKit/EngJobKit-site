@@ -171,6 +171,21 @@ class Merge(unittest.TestCase):
         P.add_batch(data, batch(postings=[card("4100")]))  # a second LinkedIn opening, same title and place
         self.assertEqual(len(data["postings"]), 4)
 
+    def test_fit_is_kept_if_known_and_the_latest_grade_stands(self):
+        data = P.empty()
+        P.add_batch(data, batch(postings=[card(fit="Strong"), card("2", title="B", fit="superb")],
+                                ran_at="2026-11-27T10:00:00Z"))
+        fits = lambda: {p["id"]: p["fit"] for p in data["postings"]}
+        self.assertEqual(fits(), {"linkedin:4012345678": "strong", "linkedin:2": ""})
+        # a later search regrades one and grades the other
+        P.add_batch(data, batch(postings=[card(fit="weak"), card("2", title="B", fit="good")],
+                                ran_at="2026-11-29T10:00:00Z"))
+        self.assertEqual(fits(), {"linkedin:4012345678": "weak", "linkedin:2": "good"})
+        # an older file uploaded late, or a card with no grade, changes neither
+        P.add_batch(data, batch(postings=[card(fit="strong")], ran_at="2026-11-20T10:00:00Z"))
+        P.add_batch(data, batch(postings=[card("2", title="B")], ran_at="2026-11-30T10:00:00Z"))
+        self.assertEqual(fits(), {"linkedin:4012345678": "weak", "linkedin:2": "good"})
+
     def test_cards_without_id_or_title_are_skipped(self):
         data = P.empty()
         c = P.add_batch(data, batch(postings=[card(id="", url=""), card(title=""), "junk"]))
@@ -256,6 +271,7 @@ def check_contract(test: unittest.TestCase, data: dict) -> None:
         if p["salary_min"] is not None:
             test.assertLessEqual(p["salary_min"], p["salary_max"])
         test.assertIn(p["easy_apply"], (True, None))
+        test.assertIn(p["fit"], (*P.FITS, ""))
         test.assertIsInstance(p["also_on"], list)
         for other in p["also_on"]:
             test.assertFalse(other.startswith(p["source"] + ":"), other)
@@ -277,6 +293,7 @@ class SampleData(unittest.TestCase):
         self.assertGreaterEqual(len({p["company"] for p in posts}), 8)
         self.assertTrue(any(p["also_on"] for p in posts))
         self.assertTrue(any(p["salary_min"] is not None for p in posts))
+        self.assertEqual({p["fit"] for p in posts}, set(P.FITS))
         self.assertTrue(any(p["posted"] == "" for p in posts))
         self.assertEqual({p["workplace"] for p in posts} >= {"remote", "hybrid", "onsite"}, True)
         self.assertTrue(any(s["note"] for s in self.data["searches"]))

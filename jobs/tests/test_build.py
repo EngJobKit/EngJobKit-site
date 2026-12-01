@@ -164,6 +164,7 @@ class Skills(unittest.TestCase):
         counts = postings.add_searches(data, json.loads(block))
         self.assertEqual((counts["new"], counts["skipped"]), (1, 0))
         self.assertEqual(data["postings"][0]["salary_min"], 150000)
+        self.assertEqual(data["postings"][0]["fit"], "strong")
 
     def test_the_profile_step_opens_job_apply_and_closes_the_career_record(self):
         apply = self.skill_text("job-apply", "SKILL.md")

@@ -90,3 +90,17 @@ test("job-find: only what differs from the defaults goes in the request", () => 
     "Keywords: platform engineer\nLocations: Denver, CO; Remote\nPosted within: 7 days\nSites: Indeed only");
   assert.ok(s.fields.filter((f) => f.kind === "select").every((f) => f.options[0][0] && f.options.length > 1));
 });
+
+test("job-find: the max is optional, 15 when left empty", () => {
+  const s = skill("job-find");
+  for (const max of [undefined, "", " ", "15"]) {
+    assert.equal(s.missing({ max }), "");
+    assert.equal(s.request({ max }), "", "the default isn't repeated in the request");
+  }
+  assert.equal(s.request({ max: " 40 " }), "Max postings: 40");
+  for (const max of ["0", "-3", "2.5", "ten"]) {
+    assert.ok(s.missing({ max }), max);
+    assert.equal(compose(s, { max }, "Do it."), "", `nothing to copy with a max of ${max}`);
+  }
+  assert.match(instructions["job-find"], /\*\*Max postings:\*\* optional\..*15 unless the user gives another number/);
+});

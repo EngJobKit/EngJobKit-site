@@ -41,7 +41,7 @@ export const SKILLS = [
     id: "job-find",
     section: "Search",
     title: "Find open positions",
-    does: "Searches LinkedIn and Indeed in Chrome for recent postings that fit your profile, and saves them to a file. Read-only: it never applies or messages anyone.",
+    does: "Searches LinkedIn and Indeed in Chrome for recent postings that fit your profile, ranks them by fit to your resume, then newest, then pay, and saves the top ones to a file. Read-only: it never applies or messages anyone.",
     after: 'Then import the file it saves on <a href="#/finder">Job finder</a> to chart it.',
     browser: true,
     accounts: ["LinkedIn", "Indeed"],
@@ -50,8 +50,11 @@ export const SKILLS = [
       { id: "locations", label: "Locations, one per line (optional)", kind: "textarea", placeholder: "Default: where you'd work\nDenver, CO\nRemote" },
       { id: "days", label: "Posted within", kind: "select", options: [["1", "The last day"], ["3", "3 days"], ["7", "A week"], ["14", "2 weeks"]] },
       { id: "sources", label: "Sites", kind: "select", options: [["both", "LinkedIn and Indeed"], ["linkedin", "LinkedIn only"], ["indeed", "Indeed only"]] },
+      { id: "max", label: "Max postings (optional)", kind: "number", placeholder: "Default: 15" },
     ],
-    // Everything is optional: the skill falls back to the profile's roles and locations, the last day, both sites.
+    missing: (v) => (/^\s*(0*[1-9]\d*)?\s*$/.test(v.max ?? "") ? "" : "Max postings must be a whole number, 1 or more."),
+    // Everything is optional: the skill falls back to the profile's roles and locations, the last day, both sites,
+    // 15 postings.
     request: (v) => {
       const extra = [];
       if (v.keywords?.trim()) extra.push(`Keywords: ${v.keywords.trim()}`);
@@ -59,6 +62,8 @@ export const SKILLS = [
       if (locs.length) extra.push(`Locations: ${locs.join("; ")}`);
       if (v.days && v.days !== "1") extra.push(`Posted within: ${v.days} days`);
       if (v.sources === "linkedin" || v.sources === "indeed") extra.push(`Sites: ${v.sources === "linkedin" ? "LinkedIn" : "Indeed"} only`);
+      const max = Number(v.max);
+      if (max && max !== 15) extra.push(`Max postings: ${max}`);
       return extra.join("\n");
     },
   },
