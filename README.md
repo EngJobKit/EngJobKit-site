@@ -3,7 +3,11 @@
 Live site: https://engjobkit.com/
 
 Practice for software engineering interviews, and tools for the job search around them. Both run
-entirely in the browser: no account, no server, and what you do stays in your browser.
+in the browser, with no account and no server of their own, and what you save stays in your
+browser. The live site counts visits with Cloudflare Web Analytics
+([analytics.js](practice/engjobkit/static/analytics.js)), which sets no cookies and reports page
+addresses without anything after `?` or `#`; the
+[privacy page](https://engjobkit.com/privacy.html) says what is sent where.
 
 | Section | On the site | In the repo |
 | --- | --- | --- |
@@ -15,7 +19,7 @@ entirely in the browser: no account, no server, and what you do stays in your br
 ```
 serve.py      runs the site locally: sets up .venv, builds site/ and serves it
 build.py      builds the whole site into site/ (gitignored)
-home/         the landing page (site/index.html)
+home/         the landing page (site/index.html) and the privacy page (site/privacy.html)
 practice/     the interview practice app (site/practice/)
 jobs/         the job tracker page, its Python and the AI skills (site/jobs/)
 .github/      the workflow that tests and publishes site/ to GitHub Pages on every push to master

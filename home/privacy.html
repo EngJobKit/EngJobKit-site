@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · Eng Job Kit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f8cff'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5M18 8l-4 16' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="practice/styles.css">
+  <link rel="stylesheet" href="jobs/jobs.css">
+  <script type="module" src="practice/analytics.js"></script>
+</head>
+<body>
+  <header class="topnav">
+    <a class="brand" href="./"><span class="brand-mark">&lt;/&gt;</span>Eng Job Kit</a>
+    <nav>
+      <a href="practice/">Interview practice</a>
+      <a href="jobs/">Job search</a>
+    </nav>
+  </header>
+  <main class="page jobs">
+    <h1>Privacy</h1>
+    <p class="lead">What Eng Job Kit keeps, what leaves your browser, and how visits are counted. Last updated December 2, 2026.</p>
+
+    <section class="panel">
+      <h2>Counting your visits</h2>
+      <p data-analytics-status role="status">Turn on JavaScript to see or change this. Without it, your visits aren't counted.</p>
+      <div class="actions">
+        <button type="button" data-analytics="no">Don't count my visits</button>
+        <button type="button" data-analytics="yes">Count my visits</button>
+      </div>
+      <p class="dim small">Saved in this browser. A change applies from the next page you open.</p>
+    </section>
+
+    <section class="panel">
+      <h2>What stays in your browser</h2>
+      <p>There are no accounts, and we have no server that receives your work. These are saved on your device:</p>
+      <ul class="rules">
+        <li>Your practice history, code, whiteboards and settings.</li>
+        <li>Design interview recordings and their transcripts.</li>
+        <li>The job mail you import, your applications and your shortlist.</li>
+        <li>An AI service API key, if you add one: until you close the tab, or longer if you tick the box to remember it.</li>
+        <li>Your choice not to be counted, if you make it.</li>
+      </ul>
+      <p>To remove them, clear this site's data in your browser. You can also use <strong>Delete everything</strong> on the
+        <a href="jobs/#/gmail">Get your mail</a> page for imported mail and applications, delete a recording on its session's
+        review, or choose <strong>Remove key</strong> in the AI settings.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Analytics</h2>
+      <p>We count visits with Cloudflare Web Analytics, to see how many people use the site and which pages. It sets no
+        cookies and stores nothing in your browser. We see only totals.</p>
+      <ul class="rules">
+        <li><strong>Sent with each page view:</strong> the page's address without anything after <code>?</code> or
+          <code>#</code>, so <code>/jobs/</code> and never the company names, roles or job links some job search pages carry;
+          the address of the page you came from, shortened the same way; your browser, its version and your operating
+          system; how fast the page loaded, and your browser's memory use; and a random ID for that page view.</li>
+        <li><strong>Also seen by Cloudflare:</strong> your IP address and browser details, which come with any request. It
+          uses them to work out your country and device type, and says it doesn't use them to fingerprint visitors.</li>
+        <li><strong>Not sent:</strong> what you type, upload or save.</li>
+        <li><strong>Where and how long:</strong> Cloudflare processes the data for us, possibly outside your country,
+          including in the United States. It keeps the complete data for 7 days and a sample of about a tenth of it after
+          that; reports cover the last six months.</li>
+      </ul>
+      <p>See the <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare privacy
+        policy</a>. Ad blockers often block Cloudflare Web Analytics; the site works the same either way.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Other services your browser contacts</h2>
+      <ul class="rules">
+        <li><strong>GitHub Pages</strong> hosts this site, and GitHub logs visitors' IP addresses for security. See the
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privacy statement</a>.</li>
+        <li><strong>AI interviewer:</strong> if you add your own API key, your browser sends your requests straight to the
+          service you pick: Anthropic (Claude), Google (Gemini) or OpenAI (ChatGPT). A request holds the question and its
+          interviewer notes, your own question, the time used, your whiteboard as text, earlier hints and, if you recorded,
+          the transcript. That service's terms apply.</li>
+        <li><strong>Hugging Face:</strong> when you record with transcription, your browser downloads the speech model from
+          Hugging Face the first time, so Hugging Face sees your IP address. The audio is transcribed on your device.</li>
+        <li><strong>Gmail export:</strong> the script you copy runs in your own Google account and saves your mail to your
+          own Drive. The Jobs pages read the files you pick in your browser, without uploading them.</li>
+        <li><strong>AI skills:</strong> what you give your AI agent, including the text you copy from this site, goes to that
+          agent's provider under its terms.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Email and your rights</h2>
+      <p>If you email <a href="mailto:engjobkit@gmail.com">engjobkit@gmail.com</a>, we receive your address and your message,
+        and use them to reply or to post the position you asked about.</p>
+      <p>Write to the same address to ask what we hold about you, to have it corrected or deleted, or to object to its use.
+        We see analytics only as totals, so there is no record of your own visits that we could find. You can also complain to your data protection authority. If this page changes, the date above changes with it.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <span class="copyright">&copy; <span id="footer-year">2026</span> Eng Job Kit</span>
+    <div class="footer-links">
+      <a class="footer-text" href="privacy.html" aria-current="page">Privacy</a>
+      <a class="icon-link" href="mailto:engjobkit@gmail.com" title="Email engjobkit@gmail.com" aria-label="Email engjobkit@gmail.com"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2ZM1.5 12.251c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V5.809L8.38 9.397a.75.75 0 0 1-.76 0L1.5 5.809v6.442Zm13-8.181v-.32a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25v.32L8 7.88Z"/></svg></a>
+      <a class="icon-link" href="https://github.com/EngJobKit/EngJobKit-site" target="_blank" rel="noopener" title="Source on GitHub" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </div>
+  </footer>
+  <script>document.getElementById("footer-year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

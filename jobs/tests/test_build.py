@@ -48,6 +48,22 @@ class SiteBuild(unittest.TestCase):
                     "jobs/apps-script/appsscript.json"):
             self.assertTrue((self.out / rel).is_file(), rel)
 
+    def test_every_page_loads_analytics_and_links_the_privacy_page(self):
+        self.assertTrue((self.out / "practice" / "analytics.js").is_file())
+        for page, up, src in (("index.html", "", "practice/analytics.js"),
+                              ("privacy.html", "", "practice/analytics.js"),
+                              ("practice/index.html", "../", "analytics.js"),
+                              ("jobs/index.html", "../", "../practice/analytics.js")):
+            html = (self.out / page).read_text(encoding="utf-8")
+            self.assertIn(f'<script type="module" src="{src}"></script>', html, page)
+            self.assertIn(f'href="{up}privacy.html"', html, page)
+
+    def test_analytics_is_cloudflares_alone(self):
+        """The privacy page describes Cloudflare Web Analytics: no other analytics may be loaded."""
+        self.assertIn("static.cloudflareinsights.com", (self.out / "practice" / "analytics.js").read_text(encoding="utf-8"))
+        for page in ("index.html", "privacy.html", "practice/index.html", "jobs/index.html", "practice/analytics.js"):
+            self.assertNotRegex((self.out / page).read_text(encoding="utf-8"), r"googletagmanager|gtag|_ga\b", page)
+
     def test_landing_page_sends_old_links_to_practice(self):
         html = (self.out / "index.html").read_text(encoding="utf-8")
         self.assertIn('location.replace(`practice/${location.hash}`)', html)
@@ -57,7 +73,7 @@ class SiteBuild(unittest.TestCase):
 
     def test_urls_are_relative(self):
         """GitHub Pages serves the site under /<repo>/, so nothing may point at the domain's root."""
-        for page in ("index.html", "jobs/index.html"):
+        for page in ("index.html", "privacy.html", "jobs/index.html"):
             html = (self.out / page).read_text(encoding="utf-8")
             self.assertEqual(re.findall(r'(?:href|src)="/[^/]', html), [], page)
         worker = (self.out / "jobs" / "tracker-worker.js").read_text(encoding="utf-8")

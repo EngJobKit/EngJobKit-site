@@ -1,10 +1,12 @@
-"""Build the whole site into site/: the landing page, the interview practice app and the Jobs section.
+"""Build the whole site into site/: the landing and privacy pages, the interview practice app and
+the Jobs section.
 
     python build.py                        # writes site/
     python build.py --serve                # ...then serves it at http://127.0.0.1:8765/
     python build.py --serve --no-browser
 
     site/index.html     the landing page (home/index.html)
+    site/privacy.html   the privacy page (home/privacy.html)
     site/practice/      the practice app (practice/tools/build_static.py)
     site/jobs/          the job tracker and the AI skills (jobs/build.py)
 
@@ -40,7 +42,8 @@ def build(out: Path = SITE, runtimes: bool = True) -> None:
     out.mkdir(parents=True)
     practice.build(out / "practice", runtimes=runtimes)
     jobs.build(out / "jobs")
-    shutil.copy(ROOT / "home" / "index.html", out / "index.html")
+    for page in ("index.html", "privacy.html"):
+        shutil.copy(ROOT / "home" / page, out / page)
     (out / ".nojekyll").write_text("", encoding="utf-8")  # serve files as they are
 
 
