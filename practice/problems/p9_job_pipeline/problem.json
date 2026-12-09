@@ -1,0 +1,13 @@
+{
+  "id": "p9_job_pipeline",
+  "number": 9,
+  "title": "Job pipeline scheduler",
+  "summary": "Build a planner for a pipeline of job stages that works out when the jobs get done.",
+  "class_name": "JobPipeline",
+  "levels": [
+    {"level": 1, "title": "Stages in order", "methods": ["add_stage", "jobs_completed", "total_time"]},
+    {"level": 2, "title": "Parallel workers", "methods": ["set_workers", "slowest_stages"]},
+    {"level": 3, "title": "Uneven jobs", "methods": ["add_mixed_stage", "add_job"]},
+    {"level": 4, "title": "Stage dependencies", "methods": ["set_dependencies", "critical_path"]}
+  ]
+}

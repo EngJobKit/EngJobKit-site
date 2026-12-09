@@ -27,7 +27,7 @@ Practicing in a plain editor leaves out most of that pressure: the clock, levels
 ahead, and tests you can't see. This app recreates those conditions in your browser. Afterwards it
 shows where your time went against a pacing target for each level.
 
-It comes with seven problems. Each has four levels, shown and hidden tests, hints, a solution
+It comes with ten problems. Each has four levels, shown and hidden tests, hints, a solution
 analysis and a reference solution:
 
 - In-memory file store
@@ -37,6 +37,9 @@ analysis and a reference solution:
 - Worker time tracker
 - Transactional key-value store
 - Inventory and point of sale
+- Rule chain validator
+- Job pipeline scheduler
+- Rolling-window metrics
 
 To add your own, see [Developing](#developing).
 

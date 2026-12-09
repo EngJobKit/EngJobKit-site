@@ -1,0 +1,5 @@
+- Don't simulate identical jobs one at a time. With `w` workers a stage runs in waves of `w` jobs, so its duration and its progress are a division each.
+- For uneven jobs, keep a min-heap of the times at which the workers become free. Each job in list order goes to the smallest.
+- A stage's duration is the **largest** finish time, not the last job's, and progress counts every job that has finished, not a prefix of the list.
+- Give every kind of stage the same two questions: how long do you take, and how many jobs are done after `t` units? The pipeline then only decides when each stage starts.
+- With dependencies, a stage starts at the latest finish among those it waits for. Work that out recursively and remember each answer.

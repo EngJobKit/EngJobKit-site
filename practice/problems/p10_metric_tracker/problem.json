@@ -1,0 +1,13 @@
+{
+  "id": "p10_metric_tracker",
+  "number": 10,
+  "title": "Rolling-window metrics",
+  "summary": "Build a tracker that records values for named metrics and reports on the recent ones.",
+  "class_name": "MetricTracker",
+  "levels": [
+    {"level": 1, "title": "Recording and averages", "methods": ["record", "count", "average"]},
+    {"level": 2, "title": "Extremes and busiest metrics", "methods": ["minimum", "maximum", "top_metrics"]},
+    {"level": 3, "title": "Percentiles and late events", "methods": ["percentile", "record_at"]},
+    {"level": 4, "title": "Retention and duplicates", "methods": ["set_retention", "record_unique"]}
+  ]
+}

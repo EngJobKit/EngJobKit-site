@@ -1,0 +1,13 @@
+{
+  "id": "p8_rule_chain",
+  "number": 8,
+  "title": "Rule chain validator",
+  "summary": "Build an engine for named decision rules that pass, fail or follow another rule.",
+  "class_name": "RuleEngine",
+  "levels": [
+    {"level": 1, "title": "Rules and chains", "methods": ["add_rule", "set_result", "resolve"]},
+    {"level": 2, "title": "Checking the rule set", "methods": ["delete_rule", "is_valid", "is_eligible", "loop_rules"]},
+    {"level": 3, "title": "Combined rules", "methods": ["add_group"]},
+    {"level": 4, "title": "Impact and history", "methods": ["dependents", "resolve_at"]}
+  ]
+}

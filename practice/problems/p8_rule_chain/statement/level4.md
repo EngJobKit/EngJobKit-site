@@ -1,0 +1,2 @@
+- `dependents(timestamp, name) -> str` returns every other rule that depends on `name`: it refers to `name` itself, or to a rule that depends on it. Names are sorted ascending and joined with `", "`. Returns `""` if there are none. `name` doesn't have to be a rule, because rules can refer to a missing one.
+- `resolve_at(timestamp, name, at) -> str | None` returns what `resolve` would have returned for `name` at time `at`, using every rule as it was then, including a change made at `at` itself. Returns `None` if `name` wasn't a rule then. `at` is never later than `timestamp`.

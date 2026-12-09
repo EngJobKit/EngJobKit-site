@@ -1,0 +1,5 @@
+- Keep each metric's events as a list sorted by the time they happened. A binary search then finds where any window starts.
+- Don't drop events just because one query's window has passed them. The next query may ask for a longer window.
+- Late events arrive out of order, so insert them in place (`bisect.insort`) instead of appending.
+- Do the percentile rank in integers: `(p * k + 99) // 100`.
+- Send every read and write through one helper that first discards expired events. Changing a retention must apply the **old** one up to now before storing the new one.

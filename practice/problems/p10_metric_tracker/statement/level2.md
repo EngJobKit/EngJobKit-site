@@ -1,0 +1,3 @@
+- `minimum(timestamp, metric, window) -> int | None` returns the smallest value among the metric's events in the window, or `None` if there are none.
+- `maximum(timestamp, metric, window) -> int | None` returns the largest, or `None` if there are none.
+- `top_metrics(timestamp, n, window) -> str` returns up to `n` metrics that have at least one event in the window, as `"api(3), db(1)"`: most events in the window first, ties by name ascending. Returns `""` if there are none.

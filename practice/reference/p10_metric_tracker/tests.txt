@@ -1,0 +1,367 @@
+# Tests for p10_metric_tracker.
+
+# ---------------------------------------------------------------------------------------
+# Level 1: recording and averages
+# ---------------------------------------------------------------------------------------
+
+=== L1 shown: counting and averaging
+record(1, "api", 10)              -> 1
+record(2, "api", 20)              -> 2
+record(3, "db", 7)                -> 1
+count(4, "api", 10)               -> 2
+average(5, "api", 10)             -> 15
+count(6, "web", 10)               -> 0
+average(7, "web", 10)             -> None
+
+=== L1 shown: the window slides
+record(10, "api", 4)              -> 1
+record(15, "api", 6)              -> 2
+count(19, "api", 10)              -> 2
+count(20, "api", 10)              -> 1        # the event at 10 is exactly 10 old
+average(21, "api", 10)            -> 6
+count(30, "api", 10)              -> 0
+average(31, "api", 100)           -> 5
+
+=== L1 shown: averages round down
+record(1, "a", 1); record(2, "a", 2); record(3, "a", 2)
+average(4, "a", 10)               -> 1
+record(5, "a", 0)                 -> 4
+average(6, "a", 10)               -> 1
+average(7, "a", 3)                -> 0
+average(8, "a", 1)                -> None
+
+=== L1 hidden: the window edge
+record(5, "a", 3)                 -> 1
+count(6, "a", 2)                  -> 1
+count(7, "a", 2)                  -> 0
+count(8, "a", 4)                  -> 1
+count(9, "a", 4)                  -> 0
+count(10, "a", 6)                 -> 1
+
+=== L1 hidden: a short window removes nothing
+record(1, "a", 5)                 -> 1
+record(2, "a", 9)                 -> 2
+count(100, "a", 1)                -> 0
+average(101, "a", 1)              -> None
+count(102, "a", 1000)             -> 2
+average(103, "a", 1000)           -> 7
+record(104, "a", 1)               -> 3
+
+=== L1 hidden: record counts old events too
+record(1, "a", 5)                 -> 1
+record(1000, "a", 5)              -> 2
+record(100000, "a", 5)            -> 3
+count(100001, "a", 5)             -> 1
+
+=== L1 hidden: metrics are independent
+record(1, "a", 100)               -> 1
+record(2, "b", 2)                 -> 1
+record(3, "ab", 50)               -> 1
+average(4, "a", 10)               -> 100
+average(5, "b", 10)               -> 2
+count(6, "ab", 10)                -> 1
+count(7, "A", 10)                 -> 0
+
+=== L1 hidden: large values
+record(1, "a", 1000000000); record(2, "a", 1000000000); record(3, "a", 999999999)
+average(4, "a", 100)              -> 999999999
+record(5, "a", 1000000000)        -> 4
+average(6, "a", 100)              -> 999999999
+
+=== L1 hidden: zero is a value, not an absence
+record(1, "a", 0)                 -> 1
+average(2, "a", 10)               -> 0
+count(3, "a", 10)                 -> 1
+average(20, "a", 10)              -> None
+
+=== L1 hidden: an unknown metric
+count(1, "x", 1000)               -> 0
+average(2, "x", 1000)             -> None
+record(3, "x", 4)                 -> 1
+count(4, "x", 1000)               -> 1
+
+=== L1 hidden: random events @gen(seed=101, n=250)
+
+=== L1 hidden: random events, second seed @gen(seed=102, n=300)
+
+# ---------------------------------------------------------------------------------------
+# Level 2: extremes and busiest metrics
+# ---------------------------------------------------------------------------------------
+
+=== L2 shown: smallest and largest in the window
+record(1, "api", 30); record(2, "api", 10); record(3, "api", 20)
+minimum(4, "api", 10)             -> 10
+maximum(5, "api", 10)             -> 30
+maximum(11, "api", 10)            -> 20
+minimum(12, "api", 10)            -> 20
+minimum(13, "api", 10)            -> None
+
+=== L2 shown: the busiest metrics
+record(1, "db", 1); record(2, "api", 1); record(3, "api", 1); record(4, "web", 1)
+top_metrics(5, 2, 100)            -> "api(2), db(1)"
+top_metrics(6, 5, 100)            -> "api(2), db(1), web(1)"
+top_metrics(7, 5, 4)              -> "web(1)"
+
+=== L2 shown: nothing in the window
+top_metrics(1, 3, 10)             -> ""
+maximum(2, "a", 10)               -> None
+record(3, "a", 5)                 -> 1
+top_metrics(20, 3, 10)            -> ""
+maximum(21, "a", 100)             -> 5
+
+=== L2 hidden: busiest ties go by name
+record(1, "z", 1); record(2, "m", 1); record(3, "b", 1); record(4, "a10", 1); record(5, "a2", 1)
+top_metrics(6, 10, 100)           -> "a10(1), a2(1), b(1), m(1), z(1)"
+top_metrics(7, 2, 100)            -> "a10(1), a2(1)"
+record(8, "z", 1)                 -> 2
+top_metrics(9, 2, 100)            -> "z(2), a10(1)"
+
+=== L2 hidden: only events in the window are counted
+record(1, "a", 1); record(2, "a", 1); record(3, "a", 1); record(20, "b", 1); record(21, "b", 1); record(22, "a", 1)
+top_metrics(23, 5, 10)            -> "b(2), a(1)"
+top_metrics(24, 5, 100)           -> "a(4), b(2)"
+top_metrics(30, 5, 10)            -> "a(1), b(1)"
+top_metrics(31, 5, 10)            -> "a(1)"
+
+=== L2 hidden: zero can be the largest
+record(1, "a", 0)                 -> 1
+maximum(2, "a", 10)               -> 0
+minimum(3, "a", 10)               -> 0
+record(4, "a", 9)                 -> 2
+minimum(5, "a", 10)               -> 0
+
+=== L2 hidden: extremes move as events leave the window
+record(1, "a", 50); record(2, "a", 40); record(3, "a", 30); record(4, "a", 20); record(5, "a", 60)
+maximum(6, "a", 100)              -> 60
+minimum(7, "a", 100)              -> 20
+maximum(8, "a", 5)                -> 60
+minimum(9, "a", 5)                -> 60
+maximum(10, "a", 5)               -> None
+maximum(11, "a", 10)              -> 60
+minimum(12, "a", 10)              -> 20
+
+=== L2 hidden: queries remove nothing
+record(1, "a", 8); record(2, "b", 3)
+top_metrics(500, 5, 1)            -> ""
+minimum(501, "a", 1)              -> None
+top_metrics(502, 5, 1000)         -> "a(1), b(1)"
+minimum(503, "a", 1000)           -> 8
+
+=== L2 hidden: duplicate values
+record(1, "a", 7); record(2, "a", 7); record(3, "a", 7)
+minimum(4, "a", 10)               -> 7
+maximum(5, "a", 10)               -> 7
+count(6, "a", 10)                 -> 3
+top_metrics(7, 1, 10)             -> "a(3)"
+
+=== L2 hidden: unknown metrics
+minimum(1, "x", 10)               -> None
+maximum(2, "x", 10)               -> None
+top_metrics(3, 10, 10)            -> ""
+record(4, "y", 2)                 -> 1
+minimum(5, "x", 10)               -> None
+top_metrics(6, 10, 10)            -> "y(1)"
+
+=== L2 hidden: random extremes @gen(seed=201, n=300)
+
+=== L2 hidden: random extremes, second seed @gen(seed=202, n=300)
+
+# ---------------------------------------------------------------------------------------
+# Level 3: percentiles and late events
+# ---------------------------------------------------------------------------------------
+
+=== L3 shown: nearest rank
+record(1, "a", 10); record(2, "a", 40); record(3, "a", 20); record(4, "a", 30)
+percentile(5, "a", 100, 50)       -> 20
+percentile(6, "a", 100, 51)       -> 30
+percentile(7, "a", 100, 100)      -> 40
+percentile(8, "a", 100, 1)        -> 10
+percentile(9, "a", 100, 0)        -> None
+percentile(10, "a", 100, 101)     -> None
+
+=== L3 shown: late events go by when they happened
+record(10, "a", 5)                -> 1
+record_at(20, "a", 3, 100)        -> True
+count(21, "a", 100)               -> 2
+count(22, "a", 15)                -> 1        # only the event at 10
+maximum(23, "a", 15)              -> 5
+record_at(24, "a", 25, 1)         -> False
+count(25, "a", 100)               -> 2
+
+=== L3 shown: a late event for a new metric
+record_at(30, "b", 29, 7)         -> True
+count(31, "b", 5)                 -> 1
+count(34, "b", 5)                 -> 0
+record(35, "b", 9)                -> 2
+
+=== L3 hidden: a late event older than everything
+record(10, "a", 1); record(20, "a", 2)
+record_at(30, "a", 5, 99)         -> True
+count(31, "a", 25)                -> 2
+maximum(32, "a", 25)              -> 2
+count(33, "a", 30)                -> 3
+maximum(34, "a", 30)              -> 99
+record_at(35, "a", 15, 50)        -> True
+count(36, "a", 21)                -> 1
+count(37, "a", 23)                -> 2
+maximum(38, "a", 24)              -> 50
+
+=== L3 hidden: late events at the same time and at now
+record(5, "a", 1)                 -> 1
+record_at(6, "a", 5, 2)           -> True
+record_at(7, "a", 5, 3)           -> True
+record_at(8, "a", 8, 4)           -> True
+count(9, "a", 4)                  -> 1
+count(10, "a", 100)               -> 4
+average(11, "a", 100)             -> 2
+count(12, "a", 8)                 -> 4
+count(13, "a", 8)                 -> 1
+
+=== L3 hidden: rounding the rank up
+record(1, "a", 30); record(2, "a", 10); record(3, "a", 20)
+percentile(4, "a", 100, 33)       -> 10
+percentile(5, "a", 100, 34)       -> 20
+percentile(6, "a", 100, 66)       -> 20
+percentile(7, "a", 100, 67)       -> 30
+percentile(8, "a", 100, 99)       -> 30
+
+=== L3 hidden: one value and repeated values
+record(1, "a", 5)                 -> 1
+percentile(2, "a", 100, 1)        -> 5
+percentile(3, "a", 100, 100)      -> 5
+record(4, "a", 5); record(5, "a", 5); record(6, "a", 9)
+percentile(7, "a", 100, 75)       -> 5
+percentile(8, "a", 100, 76)       -> 9
+
+=== L3 hidden: percentiles only see the window
+record(1, "a", 1000); record(50, "a", 10); record(51, "a", 20)
+percentile(52, "a", 10, 100)      -> 20
+percentile(53, "a", 100, 100)     -> 1000
+percentile(54, "a", 2, 50)        -> None
+percentile(55, "x", 100, 50)      -> None
+percentile(56, "a", 100, -5)      -> None
+
+=== L3 hidden: a refused late event records nothing
+record_at(1, "a", 2, 7)           -> False
+count(2, "a", 100)                -> 0
+top_metrics(3, 5, 100)            -> ""
+record(4, "a", 7)                 -> 1
+record_at(5, "a", 1000, 7)        -> False
+record(6, "a", 7)                 -> 2
+
+=== L3 hidden: late events count toward the busiest
+record(100, "a", 1); record(101, "b", 1)
+record_at(102, "b", 90, 1); record_at(103, "c", 10, 1); record_at(104, "c", 11, 1); record_at(105, "c", 12, 1)
+top_metrics(106, 3, 20)           -> "b(2), a(1)"
+top_metrics(107, 3, 200)          -> "c(3), b(2), a(1)"
+
+=== L3 hidden: random late events @gen(seed=301, n=300)
+
+=== L3 hidden: random late events, longer @gen(seed=302, n=400)
+
+# ---------------------------------------------------------------------------------------
+# Level 4: retention and duplicates
+# ---------------------------------------------------------------------------------------
+
+=== L4 shown: retention discards old events for good
+record(1, "a", 5)                 -> 1
+record(8, "a", 6)                 -> 2
+set_retention(12, "a", 10)        -> True     # the event at 1 is 11 old
+count(13, "a", 100)               -> 1
+set_retention(14, "a", 1000)      -> True
+count(15, "a", 100)               -> 1        # it doesn't come back
+record(16, "a", 7)                -> 2
+
+=== L4 shown: a late event can be too old
+set_retention(1, "a", 5)          -> True
+record_at(20, "a", 15, 1)         -> False    # exactly 5 old
+record_at(21, "a", 17, 1)         -> True
+set_retention(22, "a", 0)         -> False
+count(23, "a", 100)               -> 0
+
+=== L4 shown: an event id is used only once
+record_unique(1, "e1", "a", 5)    -> True
+record_unique(2, "e1", "a", 5)    -> False
+record_unique(3, "e1", "b", 9)    -> False
+record_unique(4, "e2", "a", 7)    -> True
+count(5, "a", 10)                 -> 2
+count(6, "b", 10)                 -> 0
+
+=== L4 hidden: events expire while nothing happens
+set_retention(1, "a", 10)         -> True
+record(2, "a", 5)                 -> 1
+set_retention(30, "a", 100)       -> True
+count(31, "a", 100)               -> 0
+record(32, "a", 5)                -> 1
+
+=== L4 hidden: the retention edge
+record(1, "a", 3)                 -> 1
+set_retention(2, "a", 10)         -> True
+count(10, "a", 100)               -> 1
+count(11, "a", 100)               -> 0
+set_retention(12, "a", 500)       -> True
+count(13, "a", 100)               -> 0
+
+=== L4 hidden: retention applies at once
+record(1, "a", 3); record(2, "a", 4); record(9, "a", 5)
+set_retention(10, "a", 8)         -> True
+set_retention(11, "a", 100)       -> True
+count(12, "a", 100)               -> 1
+minimum(13, "a", 100)             -> 5
+
+=== L4 hidden: retention is per metric
+record(1, "a", 1); record(2, "b", 2)
+set_retention(3, "a", 5)          -> True
+count(50, "a", 100)               -> 0
+count(51, "b", 100)               -> 1
+top_metrics(52, 5, 100)           -> "b(1)"
+
+=== L4 hidden: a refused retention keeps the old one
+set_retention(1, "a", 5)          -> True
+record(2, "a", 1)                 -> 1
+set_retention(3, "a", 0)          -> False
+set_retention(4, "a", -2)         -> False
+count(6, "a", 100)                -> 1
+count(7, "a", 100)                -> 0
+
+=== L4 hidden: record counts only what is still held
+set_retention(1, "a", 10)         -> True
+record(2, "a", 1)                 -> 1
+record(3, "a", 1)                 -> 2
+record(12, "a", 1)                -> 2
+record(13, "a", 1)                -> 2
+record(40, "a", 1)                -> 1
+record_at(41, "a", 33, 9)         -> True
+record(42, "a", 1)                -> 3
+record(43, "a", 1)                -> 3
+
+=== L4 hidden: statistics skip discarded events
+record(1, "a", 100); record(2, "a", 1); record(20, "a", 50); record(21, "a", 60)
+set_retention(22, "a", 10)        -> True
+maximum(23, "a", 1000)            -> 60
+minimum(24, "a", 1000)            -> 50
+average(25, "a", 1000)            -> 55
+percentile(26, "a", 1000, 100)    -> 60
+count(27, "a", 1000)              -> 2
+
+=== L4 hidden: an id stays used after its event is gone
+set_retention(1, "a", 3)          -> True
+record_unique(2, "e1", "a", 5)    -> True
+count(10, "a", 100)               -> 0
+record_unique(11, "e1", "a", 5)   -> False
+record_unique(12, "e1", "b", 5)   -> False
+count(13, "b", 100)               -> 0
+record_unique(14, "e2", "a", 5)   -> True
+count(15, "a", 100)               -> 1
+
+=== L4 hidden: ids don't affect plain records
+record(1, "a", 5)                 -> 1
+record_unique(2, "a", "a", 5)     -> True
+record(3, "a", 5)                 -> 3
+record(4, "a", 5)                 -> 4
+record_unique(5, "a", "a", 5)     -> False
+count(6, "a", 100)                -> 4
+
+=== L4 hidden: random retention @gen(seed=401, n=400)
+
+=== L4 hidden: random retention, second seed @gen(seed=402, n=400)

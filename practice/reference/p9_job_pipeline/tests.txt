@@ -1,0 +1,412 @@
+# Tests for p9_job_pipeline.
+
+# ---------------------------------------------------------------------------------------
+# Level 1: stages in order
+# ---------------------------------------------------------------------------------------
+
+=== L1 shown: the second stage is only partly done
+add_stage(1, "build", 4, 3)       -> True
+add_stage(2, "test", 10, 1)       -> True
+jobs_completed(3, 14)             -> 6
+jobs_completed(4, 12)             -> 4
+jobs_completed(5, 11)             -> 3
+total_time(6)                     -> 22
+
+=== L1 shown: empty stages and invalid stages
+total_time(1)                     -> 0
+jobs_completed(2, 100)            -> 0
+add_stage(3, "a", 0, 5)           -> True
+add_stage(4, "a", 3, 5)           -> False
+add_stage(5, "b", -1, 5)          -> False
+add_stage(6, "c", 2, 0)           -> False
+add_stage(7, "d", 2, 4)           -> True
+total_time(8)                     -> 8
+jobs_completed(9, 8)              -> 2
+
+=== L1 shown: a job ending at the limit counts
+add_stage(1, "x", 3, 5)           -> True
+jobs_completed(2, 0)              -> 0
+jobs_completed(3, 4)              -> 0
+jobs_completed(4, 5)              -> 1
+jobs_completed(5, 14)             -> 2
+jobs_completed(6, 15)             -> 3
+jobs_completed(7, 1000)           -> 3
+
+=== L1 hidden: stages run in the order added, not by name
+add_stage(1, "z", 2, 10)          -> True
+add_stage(2, "a", 5, 1)           -> True
+jobs_completed(3, 10)             -> 1
+jobs_completed(4, 19)             -> 1
+jobs_completed(5, 20)             -> 2
+jobs_completed(6, 21)             -> 3
+total_time(7)                     -> 25
+
+=== L1 hidden: a stage with no jobs takes no time
+add_stage(1, "a", 2, 3)           -> True
+add_stage(2, "none", 0, 100)      -> True
+add_stage(3, "b", 2, 3)           -> True
+total_time(4)                     -> 12
+jobs_completed(5, 6)              -> 2
+jobs_completed(6, 9)              -> 3
+
+=== L1 hidden: a refused stage leaves nothing behind
+add_stage(1, "a", 1, -1)          -> False
+add_stage(2, "a", -3, 2)          -> False
+total_time(3)                     -> 0
+add_stage(4, "a", 2, 2)           -> True
+add_stage(5, "a", 9, 9)           -> False
+total_time(6)                     -> 4
+jobs_completed(7, 100)            -> 2
+
+=== L1 hidden: asking changes nothing
+add_stage(1, "a", 3, 4)           -> True
+jobs_completed(2, 8)              -> 2
+jobs_completed(3, 8)              -> 2
+jobs_completed(4, 4)              -> 1
+total_time(5)                     -> 12
+jobs_completed(6, 12)             -> 3
+
+=== L1 hidden: a billion jobs
+add_stage(1, "a", 1000000000, 1000000)      -> True
+total_time(2)                     -> 1000000000000000
+jobs_completed(3, 1000000000000000)         -> 1000000000
+jobs_completed(4, 999999999999999)          -> 999999999
+jobs_completed(5, 5000000)        -> 5
+
+=== L1 hidden: totals beyond 32 bits
+add_stage(1, "a", 1000000000, 3)  -> True
+add_stage(2, "b", 1000000000, 2)  -> True
+add_stage(3, "c", 1000000000, 1)  -> True
+total_time(4)                     -> 6000000000
+jobs_completed(5, 6000000000)     -> 3000000000
+jobs_completed(6, 3000000001)     -> 1000000000
+jobs_completed(7, 3000000002)     -> 1000000001
+
+=== L1 hidden: deadlines across three stages
+add_stage(1, "a", 2, 5); add_stage(2, "b", 3, 2); add_stage(3, "c", 1, 7)
+jobs_completed(4, 9)              -> 1
+jobs_completed(5, 10)             -> 2
+jobs_completed(6, 11)             -> 2
+jobs_completed(7, 12)             -> 3
+jobs_completed(8, 16)             -> 5
+jobs_completed(9, 22)             -> 5
+jobs_completed(10, 23)            -> 6
+total_time(11)                    -> 23
+
+=== L1 hidden: random pipelines @gen(seed=101, n=200)
+
+=== L1 hidden: random pipelines, second seed @gen(seed=102, n=200)
+
+# ---------------------------------------------------------------------------------------
+# Level 2: parallel workers
+# ---------------------------------------------------------------------------------------
+
+=== L2 shown: more workers finish a stage sooner
+add_stage(1, "build", 4, 3); add_stage(2, "test", 10, 1)
+set_workers(3, "build", 2)        -> True
+jobs_completed(4, 14)             -> 12
+total_time(5)                     -> 16
+
+=== L2 shown: a job can't be split between workers
+add_stage(1, "a", 5, 10)          -> True
+set_workers(2, "a", 2)            -> True
+total_time(3)                     -> 30
+jobs_completed(4, 10)             -> 2
+jobs_completed(5, 25)             -> 4
+jobs_completed(6, 30)             -> 5
+set_workers(7, "a", 100)          -> True
+total_time(8)                     -> 10
+set_workers(9, "a", 0)            -> False
+set_workers(10, "b", 2)           -> False
+total_time(11)                    -> 10
+
+=== L2 shown: the slowest stages
+add_stage(1, "lint", 2, 3); add_stage(2, "build", 1, 20); add_stage(3, "test", 8, 4)
+set_workers(4, "test", 4)         -> True
+slowest_stages(5, 2)              -> "build(20), test(8)"
+slowest_stages(6, 10)             -> "build(20), test(8), lint(6)"
+
+=== L2 hidden: slowest ties go by name and empty stages count
+slowest_stages(1, 3)              -> ""
+add_stage(2, "d", 2, 3); add_stage(3, "b", 1, 6); add_stage(4, "c", 0, 9); add_stage(5, "a", 6, 1)
+slowest_stages(6, 10)             -> "a(6), b(6), d(6), c(0)"
+slowest_stages(7, 2)              -> "a(6), b(6)"
+
+=== L2 hidden: only whole waves count
+add_stage(1, "a", 7, 4)           -> True
+set_workers(2, "a", 3)            -> True
+jobs_completed(3, 3)              -> 0
+jobs_completed(4, 4)              -> 3
+jobs_completed(5, 7)              -> 3
+jobs_completed(6, 8)              -> 6
+jobs_completed(7, 11)             -> 6
+jobs_completed(8, 12)             -> 7
+total_time(9)                     -> 12
+
+=== L2 hidden: the next stage waits for the last wave
+add_stage(1, "a", 5, 10); add_stage(2, "b", 3, 1)
+set_workers(3, "a", 4)            -> True
+jobs_completed(4, 19)             -> 4
+jobs_completed(5, 20)             -> 5
+jobs_completed(6, 21)             -> 6
+total_time(7)                     -> 23
+
+=== L2 hidden: far more workers than jobs
+add_stage(1, "a", 3, 7)           -> True
+set_workers(2, "a", 1000000000)   -> True
+total_time(3)                     -> 7
+jobs_completed(4, 6)              -> 0
+jobs_completed(5, 7)              -> 3
+
+=== L2 hidden: fewer workers again
+add_stage(1, "a", 6, 2)           -> True
+set_workers(2, "a", 3)            -> True
+total_time(3)                     -> 4
+set_workers(4, "a", 1)            -> True
+total_time(5)                     -> 12
+set_workers(6, "a", -1)           -> False
+total_time(7)                     -> 12
+
+=== L2 hidden: workers belong to one stage
+add_stage(1, "a", 4, 5); add_stage(2, "b", 4, 5)
+set_workers(3, "b", 4)            -> True
+total_time(4)                     -> 25
+jobs_completed(5, 20)             -> 4
+jobs_completed(6, 25)             -> 8
+slowest_stages(7, 2)              -> "a(20), b(5)"
+
+=== L2 hidden: a billion jobs with seven workers
+add_stage(1, "a", 1000000000, 1000003)      -> True
+set_workers(2, "a", 7)            -> True
+total_time(3)                     -> 142857571571429
+jobs_completed(4, 142857571571428)          -> 999999994
+jobs_completed(5, 1000003)        -> 7
+
+=== L2 hidden: random workers @gen(seed=201, n=300)
+
+=== L2 hidden: random workers, second seed @gen(seed=202, n=300)
+
+# ---------------------------------------------------------------------------------------
+# Level 3: uneven jobs
+# ---------------------------------------------------------------------------------------
+
+=== L3 shown: each job goes to the first free worker
+add_mixed_stage(1, "s", [5, 2, 10, 4, 8])   -> True
+set_workers(2, "s", 2)            -> True
+total_time(3)                     -> 17
+jobs_completed(4, 5)              -> 2
+jobs_completed(5, 11)             -> 3
+jobs_completed(6, 12)             -> 4
+jobs_completed(7, 17)             -> 5
+add_mixed_stage(8, "s", [1])      -> False
+
+=== L3 shown: a later job can finish first
+add_mixed_stage(1, "s", [10, 1, 1])         -> True
+set_workers(2, "s", 2)            -> True
+jobs_completed(3, 1)              -> 1
+jobs_completed(4, 2)              -> 2
+jobs_completed(5, 9)              -> 2
+jobs_completed(6, 10)             -> 3
+total_time(7)                     -> 10
+
+=== L3 shown: adding jobs
+add_mixed_stage(1, "s", [])       -> True
+total_time(2)                     -> 0
+add_job(3, "s", 4)                -> True
+add_job(4, "s", 6)                -> True
+total_time(5)                     -> 10
+add_stage(6, "t", 3, 2)           -> True
+add_job(7, "t", 5)                -> False
+add_job(8, "x", 5)                -> False
+add_job(9, "s", 0)                -> False
+total_time(10)                    -> 16
+jobs_completed(11, 12)            -> 3
+
+=== L3 hidden: the next stage waits for the longest job
+add_mixed_stage(1, "m", [10, 1])  -> True
+add_stage(2, "u", 2, 3)           -> True
+set_workers(3, "m", 2)            -> True
+jobs_completed(4, 9)              -> 1
+jobs_completed(5, 10)             -> 2
+jobs_completed(6, 13)             -> 3
+total_time(7)                     -> 16
+
+=== L3 hidden: first free is not round robin
+add_mixed_stage(1, "s", [10, 1, 1, 1])      -> True
+set_workers(2, "s", 2)            -> True
+total_time(3)                     -> 10
+jobs_completed(4, 3)              -> 3
+
+=== L3 hidden: refused mixed stages leave nothing behind
+add_mixed_stage(1, "s", [3, 0])   -> False
+add_mixed_stage(2, "s", [-1])     -> False
+add_job(3, "s", 2)                -> False
+total_time(4)                     -> 0
+add_mixed_stage(5, "s", [3])      -> True
+total_time(6)                     -> 3
+add_stage(7, "s", 1, 1)           -> False
+total_time(8)                     -> 3
+
+=== L3 hidden: a billion workers on uneven jobs
+add_mixed_stage(1, "s", [4, 7, 2])          -> True
+set_workers(2, "s", 1000000000)   -> True
+total_time(3)                     -> 7
+jobs_completed(4, 2)              -> 1
+jobs_completed(5, 4)              -> 2
+jobs_completed(6, 7)              -> 3
+add_job(7, "s", 9)                -> True
+total_time(8)                     -> 9
+
+=== L3 hidden: changing workers changes the schedule
+add_mixed_stage(1, "s", [3, 3, 3, 3])       -> True
+total_time(2)                     -> 12
+set_workers(3, "s", 2)            -> True
+total_time(4)                     -> 6
+set_workers(5, "s", 3)            -> True
+total_time(6)                     -> 6
+set_workers(7, "s", 4)            -> True
+total_time(8)                     -> 3
+add_job(9, "s", 3)                -> True
+total_time(10)                    -> 6
+
+=== L3 hidden: slowest stages mix both kinds
+add_stage(1, "u", 4, 3); add_mixed_stage(2, "m", [8, 5, 5]); add_mixed_stage(3, "e", [])
+set_workers(4, "u", 2); set_workers(5, "m", 2)
+slowest_stages(6, 5)              -> "m(10), u(6), e(0)"
+total_time(7)                     -> 16
+jobs_completed(8, 11)             -> 5
+jobs_completed(9, 14)             -> 6
+
+=== L3 hidden: equal finishing times
+add_mixed_stage(1, "s", [2, 2, 5, 1])       -> True
+set_workers(2, "s", 2)            -> True
+total_time(3)                     -> 7
+jobs_completed(4, 2)              -> 2
+jobs_completed(5, 3)              -> 3
+jobs_completed(6, 6)              -> 3
+jobs_completed(7, 7)              -> 4
+
+=== L3 hidden: random uneven jobs @gen(seed=301, n=300)
+
+=== L3 hidden: random uneven jobs, second seed @gen(seed=302, n=350)
+
+# ---------------------------------------------------------------------------------------
+# Level 4: stage dependencies
+# ---------------------------------------------------------------------------------------
+
+=== L4 shown: independent stages run side by side
+add_stage(1, "build", 1, 10); add_stage(2, "docs", 1, 4); add_stage(3, "deploy", 1, 5)
+total_time(4)                               -> 19
+set_dependencies(5, "docs", [])             -> True
+set_dependencies(6, "deploy", ["build", "docs"])  -> True
+total_time(7)                               -> 15
+jobs_completed(8, 4)                        -> 1
+jobs_completed(9, 10)                       -> 2
+critical_path(10)                           -> "build -> deploy"
+
+=== L4 shown: a stage can't wait for itself
+add_stage(1, "a", 1, 1); add_stage(2, "b", 1, 1); add_stage(3, "c", 1, 1)
+set_dependencies(4, "a", ["a"])             -> False
+set_dependencies(5, "a", ["c"])             -> False   # c waits for b, which waits for a
+set_dependencies(6, "a", ["x"])             -> False
+set_dependencies(7, "x", [])                -> False
+total_time(8)                               -> 3
+critical_path(9)                            -> "a -> b -> c"
+
+=== L4 shown: ties on the critical path go by name
+critical_path(1)                            -> ""
+add_stage(2, "b", 1, 5); add_stage(3, "a", 1, 5); add_stage(4, "z", 1, 2)
+set_dependencies(5, "a", [])                -> True
+set_dependencies(6, "z", ["b", "a"])        -> True
+critical_path(7)                            -> "a -> z"
+total_time(8)                               -> 7
+
+=== L4 hidden: a diamond
+add_stage(1, "root", 1, 2); add_stage(2, "left", 3, 2); add_stage(3, "right", 1, 10)
+add_stage(4, "join", 2, 1)
+set_dependencies(5, "right", ["root"])      -> True
+set_dependencies(6, "join", ["left", "right"])    -> True
+total_time(7)                               -> 14
+jobs_completed(8, 2)                        -> 1
+jobs_completed(9, 8)                        -> 4
+jobs_completed(10, 12)                      -> 5
+jobs_completed(11, 13)                      -> 6
+critical_path(12)                           -> "root -> right -> join"
+
+=== L4 hidden: a refused change keeps the old dependencies
+add_stage(1, "a", 1, 3); add_stage(2, "b", 1, 4); add_stage(3, "c", 1, 5)
+set_dependencies(4, "c", ["a"])             -> True
+set_dependencies(5, "c", ["b", "ghost"])    -> False
+set_dependencies(6, "a", ["b", "c"])        -> False
+total_time(7)                               -> 8
+critical_path(8)                            -> "a -> c"
+
+=== L4 hidden: turning the order around
+add_stage(1, "a", 2, 3); add_stage(2, "b", 1, 4); add_stage(3, "c", 1, 5)
+set_dependencies(4, "c", [])                -> True
+set_dependencies(5, "a", ["c"])             -> True
+total_time(6)                               -> 15
+jobs_completed(7, 5)                        -> 1
+jobs_completed(8, 8)                        -> 2
+jobs_completed(9, 15)                       -> 4
+critical_path(10)                           -> "c -> a -> b"
+set_dependencies(11, "c", ["b"])            -> False
+
+=== L4 hidden: a new stage waits for the one added before it
+add_stage(1, "a", 1, 10); add_stage(2, "b", 1, 2)
+set_dependencies(3, "b", [])                -> True
+add_stage(4, "c", 1, 1)                     -> True
+total_time(5)                               -> 10
+jobs_completed(6, 3)                        -> 2
+critical_path(7)                            -> "a"
+add_mixed_stage(8, "d", [20])               -> True
+total_time(9)                               -> 23
+critical_path(10)                           -> "b -> c -> d"
+
+=== L4 hidden: everything in parallel
+add_stage(1, "a", 3, 2); add_stage(2, "b", 2, 5); add_stage(3, "c", 4, 1)
+set_dependencies(4, "b", [])                -> True
+set_dependencies(5, "c", [])                -> True
+total_time(6)                               -> 10
+jobs_completed(7, 4)                        -> 6
+jobs_completed(8, 5)                        -> 7
+slowest_stages(9, 3)                        -> "b(10), a(6), c(4)"
+critical_path(10)                           -> "b"
+
+=== L4 hidden: workers move the critical path
+add_stage(1, "start", 1, 1); add_stage(2, "slow", 8, 2); add_mixed_stage(3, "other", [6, 6])
+set_dependencies(4, "other", ["start"])     -> True
+add_stage(5, "end", 1, 1)                   -> True
+set_dependencies(6, "end", ["slow", "other"])     -> True
+critical_path(7)                            -> "start -> slow -> end"
+total_time(8)                               -> 18
+set_workers(9, "slow", 4)                   -> True
+critical_path(10)                           -> "start -> other -> end"
+total_time(11)                              -> 14
+set_workers(12, "other", 2)                 -> True
+critical_path(13)                           -> "start -> other -> end"
+total_time(14)                              -> 8
+
+=== L4 hidden: a loop through a longer route
+add_stage(1, "a", 1, 1); add_stage(2, "b", 1, 1); add_stage(3, "c", 1, 1); add_stage(4, "d", 1, 1)
+set_dependencies(5, "c", ["a"])             -> True
+set_dependencies(6, "d", ["b", "c"])        -> True
+set_dependencies(7, "a", ["d"])             -> False
+set_dependencies(8, "b", ["d"])             -> False
+set_dependencies(9, "b", ["c"])             -> True
+total_time(10)                              -> 4
+critical_path(11)                           -> "a -> c -> b -> d"
+set_dependencies(12, "c", ["a", "a"])       -> True
+total_time(13)                              -> 4
+
+=== L4 hidden: an empty stage in the middle of a chain
+add_stage(1, "a", 1, 4); add_stage(2, "gap", 0, 5); add_stage(3, "c", 1, 4)
+total_time(4)                               -> 8
+critical_path(5)                            -> "a -> gap -> c"
+set_dependencies(6, "c", ["gap"])           -> True
+jobs_completed(7, 8)                        -> 2
+slowest_stages(8, 3)                        -> "a(4), c(4), gap(0)"
+
+=== L4 hidden: random dependencies @gen(seed=401, n=350)
+
+=== L4 hidden: random dependencies, second seed @gen(seed=402, n=400)

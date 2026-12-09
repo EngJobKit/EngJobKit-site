@@ -1,0 +1,5 @@
+- Store each rule as a mode plus the names it refers to. A rule that follows another is just a combined rule with one member, so one traversal serves every kind.
+- Detect loops with the names on the **current path**, not every name seen so far. Seeing a rule twice by two different routes is not a loop.
+- Remember the answer for each rule you finish. `is_eligible` then visits every rule once instead of once per chain.
+- "Part of a loop" and "leads into a loop" are different questions. A rule is part of one only if it can reach itself.
+- Never overwrite a rule without keeping the old version with its time. Make the traversal take a "look up a rule" function, and the past is just a different lookup.

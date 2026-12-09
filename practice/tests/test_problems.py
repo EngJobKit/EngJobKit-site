@@ -23,8 +23,8 @@ def _all_stubs(problem) -> str:
 
 
 class CatalogueTests(unittest.TestCase):
-    def test_all_seven_problems_are_built(self):
-        self.assertEqual([p.number for p in REAL], [1, 2, 3, 4, 5, 6, 7])
+    def test_all_ten_problems_are_built(self):
+        self.assertEqual([p.number for p in REAL], list(range(1, 11)))
 
     def test_starter_and_stubs_are_lint_clean(self):
         """The code handed to the user shouldn't open with lint noise."""

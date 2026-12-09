@@ -1,0 +1,460 @@
+# Tests for p8_rule_chain.
+
+# ---------------------------------------------------------------------------------------
+# Level 1: rules and chains
+# ---------------------------------------------------------------------------------------
+
+=== L1 shown: a chain resolves to its end
+add_rule(1, "rule_A", "pass")     -> True
+add_rule(2, "rule_B", "rule_C")   -> True
+resolve(3, "rule_B")              -> "missing"   # rule_C doesn't exist yet
+add_rule(4, "rule_C", "fail")     -> True
+resolve(5, "rule_B")              -> "fail"
+resolve(6, "rule_A")              -> "pass"
+resolve(7, "rule_X")              -> None
+
+=== L1 shown: changing a result changes every chain through it
+add_rule(1, "a", "b"); add_rule(2, "b", "c"); add_rule(3, "c", "fail")
+resolve(4, "a")                   -> "fail"
+set_result(5, "c", "pass")        -> True
+resolve(6, "a")                   -> "pass"
+set_result(7, "b", "fail")        -> True
+resolve(8, "a")                   -> "fail"
+set_result(9, "z", "pass")        -> False
+resolve(10, "z")                  -> None
+
+=== L1 shown: loops and names that can't be used
+add_rule(1, "pass", "fail")       -> False
+add_rule(2, "fail", "pass")       -> False
+add_rule(3, "a", "b")             -> True
+add_rule(4, "a", "pass")          -> False
+add_rule(5, "b", "a")             -> True
+resolve(6, "a")                   -> "cycle"
+resolve(7, "b")                   -> "cycle"
+set_result(8, "b", "pass")        -> True
+resolve(9, "a")                   -> "pass"
+
+=== L1 hidden: a rule that follows itself
+add_rule(1, "a", "a")             -> True
+resolve(2, "a")                   -> "cycle"
+set_result(3, "a", "fail")        -> True
+resolve(4, "a")                   -> "fail"
+
+=== L1 hidden: a tail leading into a loop
+add_rule(1, "a", "b"); add_rule(2, "b", "c"); add_rule(3, "c", "d"); add_rule(4, "d", "b")
+resolve(5, "a")                   -> "cycle"
+resolve(6, "d")                   -> "cycle"
+set_result(7, "d", "pass")        -> True
+resolve(8, "a")                   -> "pass"
+resolve(9, "b")                   -> "pass"
+
+=== L1 hidden: a duplicate add keeps the original result
+add_rule(1, "a", "pass")          -> True
+add_rule(2, "a", "fail")          -> False
+resolve(3, "a")                   -> "pass"
+add_rule(4, "a", "b")             -> False
+resolve(5, "a")                   -> "pass"
+
+=== L1 hidden: a refused name creates no rule
+add_rule(1, "pass", "fail")       -> False
+resolve(2, "pass")                -> None
+set_result(3, "pass", "fail")     -> False
+add_rule(4, "x", "pass")          -> True
+resolve(5, "x")                   -> "pass"      # "pass" still means pass
+add_rule(6, "y", "fail")          -> True
+resolve(7, "y")                   -> "fail"
+
+=== L1 hidden: a failed set_result creates nothing
+set_result(1, "a", "pass")        -> False
+resolve(2, "a")                   -> None
+add_rule(3, "b", "a")             -> True
+resolve(4, "b")                   -> "missing"
+set_result(5, "a", "pass")        -> False
+resolve(6, "b")                   -> "missing"
+
+=== L1 hidden: two chains share a tail
+add_rule(1, "left", "base"); add_rule(2, "right", "base"); add_rule(3, "base", "pass")
+resolve(4, "left")                -> "pass"
+resolve(5, "right")               -> "pass"
+set_result(6, "base", "fail")     -> True
+resolve(7, "left")                -> "fail"
+resolve(8, "right")               -> "fail"
+
+=== L1 hidden: a long chain
+add_rule(1, "r0", "r1"); add_rule(2, "r1", "r2"); add_rule(3, "r2", "r3"); add_rule(4, "r3", "r4")
+add_rule(5, "r4", "r5"); add_rule(6, "r5", "r6"); add_rule(7, "r6", "r7"); add_rule(8, "r7", "r8")
+add_rule(9, "r8", "r9"); add_rule(10, "r9", "r10"); add_rule(11, "r10", "r11"); add_rule(12, "r11", "r12")
+resolve(13, "r0")                 -> "missing"
+add_rule(14, "r12", "pass")       -> True
+resolve(15, "r0")                 -> "pass"
+set_result(16, "r12", "r6")       -> True
+resolve(17, "r0")                 -> "cycle"
+
+=== L1 hidden: random chains @gen(seed=101, n=250)
+
+=== L1 hidden: random chains, longer @gen(seed=102, n=300)
+
+# ---------------------------------------------------------------------------------------
+# Level 2: checking the rule set
+# ---------------------------------------------------------------------------------------
+
+=== L2 shown: valid but not eligible
+add_rule(1, "rule_A", "pass"); add_rule(2, "rule_B", "rule_C"); add_rule(3, "rule_C", "pass")
+is_valid(4)                       -> True
+is_eligible(5)                    -> True
+set_result(6, "rule_C", "fail")   -> True
+is_valid(7)                       -> True
+is_eligible(8)                    -> False
+
+=== L2 shown: deleting a rule leaves dangling references
+add_rule(1, "a", "b"); add_rule(2, "b", "pass")
+delete_rule(3, "b")               -> True
+delete_rule(4, "b")               -> False
+resolve(5, "a")                   -> "missing"
+is_valid(6)                       -> False
+is_eligible(7)                    -> False
+delete_rule(8, "a")               -> True
+is_valid(9)                       -> True
+is_eligible(10)                   -> True
+
+=== L2 shown: only the members of a loop are listed
+add_rule(1, "d", "a"); add_rule(2, "a", "b"); add_rule(3, "b", "c"); add_rule(4, "c", "a")
+add_rule(5, "e", "pass")
+loop_rules(6)                     -> "a, b, c"   # d only leads into the loop
+is_valid(7)                       -> True
+is_eligible(8)                    -> False
+set_result(9, "c", "e")           -> True
+loop_rules(10)                    -> ""
+is_eligible(11)                   -> True
+
+=== L2 hidden: an empty rule set
+is_valid(1)                       -> True
+is_eligible(2)                    -> True
+loop_rules(3)                     -> ""
+delete_rule(4, "a")               -> False
+
+=== L2 hidden: a self loop
+add_rule(1, "a", "a"); add_rule(2, "b", "a")
+loop_rules(3)                     -> "a"
+is_valid(4)                       -> True
+is_eligible(5)                    -> False
+
+=== L2 hidden: two separate loops are listed together in name order
+add_rule(1, "z", "y"); add_rule(2, "y", "z"); add_rule(3, "b", "a"); add_rule(4, "a", "b")
+add_rule(5, "c", "a")
+loop_rules(6)                     -> "a, b, y, z"
+set_result(7, "y", "pass")        -> True
+loop_rules(8)                     -> "a, b"
+
+=== L2 hidden: one bad group among healthy ones
+add_rule(1, "a", "pass"); add_rule(2, "b", "a"); add_rule(3, "m", "n"); add_rule(4, "n", "pass")
+is_eligible(5)                    -> True
+add_rule(6, "x", "y")             -> True
+is_valid(7)                       -> False
+is_eligible(8)                    -> False
+add_rule(9, "y", "x")             -> True
+is_valid(10)                      -> True
+is_eligible(11)                   -> False
+loop_rules(12)                    -> "x, y"
+
+=== L2 hidden: adding a deleted rule again repairs the chain
+add_rule(1, "a", "b"); add_rule(2, "b", "pass")
+delete_rule(3, "b")               -> True
+add_rule(4, "b", "fail")          -> True
+resolve(5, "a")                   -> "fail"
+is_valid(6)                       -> True
+is_eligible(7)                    -> False
+
+=== L2 hidden: deleting a loop member breaks the loop
+add_rule(1, "a", "b"); add_rule(2, "b", "c"); add_rule(3, "c", "a")
+delete_rule(4, "b")               -> True
+loop_rules(5)                     -> ""
+resolve(6, "a")                   -> "missing"
+resolve(7, "c")                   -> "missing"
+resolve(8, "b")                   -> None
+is_valid(9)                       -> False
+
+=== L2 hidden: loop names sort as strings
+add_rule(1, "r2", "r10"); add_rule(2, "r10", "r1"); add_rule(3, "r1", "r2"); add_rule(4, "R", "R")
+loop_rules(5)                     -> "R, r1, r10, r2"
+
+=== L2 hidden: failed calls don't affect the checks
+add_rule(1, "a", "pass")          -> True
+add_rule(2, "a", "missing_rule")  -> False
+set_result(3, "ghost", "ghost")   -> False
+add_rule(4, "pass", "pass")       -> False
+delete_rule(5, "ghost")           -> False
+is_valid(6)                       -> True
+is_eligible(7)                    -> True
+loop_rules(8)                     -> ""
+
+=== L2 hidden: one failing rule is enough
+add_rule(1, "a", "pass"); add_rule(2, "b", "pass"); add_rule(3, "c", "pass"); add_rule(4, "d", "fail")
+is_eligible(5)                    -> False
+delete_rule(6, "d")               -> True
+is_eligible(7)                    -> True
+
+=== L2 hidden: random rule sets @gen(seed=201, n=300)
+
+=== L2 hidden: random rule sets, second seed @gen(seed=202, n=300)
+
+# ---------------------------------------------------------------------------------------
+# Level 3: combined rules
+# ---------------------------------------------------------------------------------------
+
+=== L3 shown: all and any
+add_rule(1, "p", "pass"); add_rule(2, "f", "fail")
+add_group(3, "both", "all", ["p", "f"])     -> True
+add_group(4, "either", "any", ["p", "f"])   -> True
+resolve(5, "both")                          -> "fail"
+resolve(6, "either")                        -> "pass"
+set_result(7, "f", "pass")                  -> True
+resolve(8, "both")                          -> "pass"
+add_group(9, "bad", "one", ["p"])           -> False
+add_group(10, "empty", "all", [])           -> False
+
+=== L3 shown: a shared dependency is not a loop
+add_rule(1, "base", "root"); add_rule(2, "left", "base"); add_rule(3, "right", "base")
+add_rule(4, "root", "pass")
+add_group(5, "top", "all", ["left", "right"])  -> True
+resolve(6, "top")                           -> "pass"
+loop_rules(7)                               -> ""
+is_valid(8)                                 -> True
+is_eligible(9)                              -> True
+
+=== L3 shown: a broken member breaks the rule
+add_rule(1, "ok", "pass")                   -> True
+add_group(2, "g", "any", ["ok", "gone"])    -> True
+resolve(3, "g")                             -> "missing"
+is_valid(4)                                 -> False
+add_rule(5, "gone", "g")                    -> True
+resolve(6, "g")                             -> "cycle"
+loop_rules(7)                               -> "g, gone"
+set_result(8, "g", "ok")                    -> True
+resolve(9, "gone")                          -> "pass"
+
+=== L3 hidden: a diamond and a repeated member
+add_rule(1, "e", "pass")
+add_group(2, "d", "all", ["e"])
+add_group(3, "b", "all", ["d"]); add_group(4, "c", "any", ["d"])
+add_group(5, "a", "all", ["b", "c", "d"])
+add_group(6, "twice", "all", ["d", "d"])
+resolve(7, "a")                             -> "pass"
+resolve(8, "twice")                         -> "pass"
+loop_rules(9)                               -> ""
+is_eligible(10)                             -> True
+set_result(11, "e", "fail")                 -> True
+resolve(12, "a")                            -> "fail"
+resolve(13, "twice")                        -> "fail"
+
+=== L3 hidden: cycle outranks missing
+add_rule(1, "x", "x")
+add_group(2, "g", "all", ["gone", "x"])     -> True
+add_group(3, "h", "any", ["x", "gone"])     -> True
+resolve(4, "g")                             -> "cycle"
+resolve(5, "h")                             -> "cycle"
+set_result(6, "x", "pass")                  -> True
+resolve(7, "g")                             -> "missing"
+resolve(8, "h")                             -> "missing"
+
+=== L3 hidden: missing outranks pass and fail
+add_rule(1, "p", "pass"); add_rule(2, "f", "fail"); add_rule(3, "dangling", "gone")
+add_group(4, "g", "all", ["f", "gone"])     -> True
+add_group(5, "h", "any", ["p", "gone"])     -> True
+add_group(6, "i", "any", ["p", "dangling"]) -> True
+resolve(7, "g")                             -> "missing"
+resolve(8, "h")                             -> "missing"
+resolve(9, "i")                             -> "missing"
+
+=== L3 hidden: nested groups
+add_rule(1, "p", "pass"); add_rule(2, "f", "fail")
+add_group(3, "low", "any", ["f", "p"]); add_group(4, "mid", "all", ["low", "f"])
+add_group(5, "high", "any", ["mid", "low"])
+add_rule(6, "alias", "high")
+resolve(7, "mid")                           -> "fail"
+resolve(8, "alias")                         -> "pass"
+set_result(9, "p", "fail")                  -> True
+resolve(10, "alias")                        -> "fail"
+is_eligible(11)                             -> False
+
+=== L3 hidden: only the loop members are listed among groups
+add_rule(1, "p", "pass")
+add_group(2, "top", "all", ["g", "p"]); add_group(3, "g", "any", ["h", "p"])
+add_group(4, "h", "all", ["g"]); add_rule(5, "z", "top")
+loop_rules(6)                               -> "g, h"
+resolve(7, "z")                             -> "cycle"
+resolve(8, "top")                           -> "cycle"
+resolve(9, "g")                             -> "cycle"
+resolve(10, "p")                            -> "pass"
+is_valid(11)                                -> True
+
+=== L3 hidden: two loops through one group
+add_group(1, "hub", "all", ["a", "b"])
+add_rule(2, "a", "hub"); add_rule(3, "b", "hub"); add_rule(4, "out", "hub")
+loop_rules(5)                               -> "a, b, hub"
+delete_rule(6, "a")                         -> True
+loop_rules(7)                               -> "b, hub"
+resolve(8, "out")                           -> "cycle"
+
+=== L3 hidden: set_result turns a group into a plain rule
+add_rule(1, "p", "pass"); add_rule(2, "f", "fail")
+add_group(3, "g", "all", ["p", "f"])        -> True
+set_result(4, "g", "p")                     -> True
+resolve(5, "g")                             -> "pass"
+set_result(6, "f", "g")                     -> True
+resolve(7, "f")                             -> "pass"
+loop_rules(8)                               -> ""
+
+=== L3 hidden: a refused group changes nothing
+add_rule(1, "p", "pass")
+add_group(2, "p", "all", ["p"])             -> False
+add_group(3, "pass", "all", ["p"])          -> False
+add_group(4, "g", "most", ["p"])            -> False
+add_group(5, "g", "all", ["p", "fail"])     -> False
+add_group(6, "g", "any", [])                -> False
+resolve(7, "g")                             -> None
+resolve(8, "p")                             -> "pass"
+is_valid(9)                                 -> True
+add_group(10, "g", "any", ["p"])            -> True
+resolve(11, "g")                            -> "pass"
+
+=== L3 hidden: a passing group doesn't excuse its failing member
+add_rule(1, "p", "pass"); add_rule(2, "f", "fail")
+add_group(3, "g", "any", ["p", "f"])        -> True
+resolve(4, "g")                             -> "pass"
+is_eligible(5)                              -> False
+delete_rule(6, "f")                         -> True
+resolve(7, "g")                             -> "missing"
+is_eligible(8)                              -> False
+
+=== L3 hidden: a ladder of shared dependencies
+add_rule(1, "l0", "pass"); add_rule(2, "r0", "pass")
+add_group(3, "l1", "all", ["l0", "r0"]); add_group(4, "r1", "any", ["l0", "r0"])
+add_group(5, "l2", "all", ["l1", "r1"]); add_group(6, "r2", "any", ["l1", "r1"])
+add_group(7, "l3", "all", ["l2", "r2"]); add_group(8, "r3", "any", ["l2", "r2"])
+add_group(9, "l4", "all", ["l3", "r3"]); add_group(10, "r4", "any", ["l3", "r3"])
+resolve(11, "l4")                           -> "pass"
+loop_rules(12)                              -> ""
+set_result(13, "l0", "fail")                -> True
+resolve(14, "l4")                           -> "fail"
+resolve(15, "r4")                           -> "pass"      # r3 still passes
+set_result(16, "l0", "l4")                  -> True
+resolve(17, "r4")                           -> "cycle"
+loop_rules(18)                              -> "l0, l1, l2, l3, l4, r1, r2, r3"
+
+=== L3 hidden: random groups @gen(seed=301, n=300)
+
+=== L3 hidden: random groups, longer @gen(seed=302, n=400)
+
+# ---------------------------------------------------------------------------------------
+# Level 4: impact and history
+# ---------------------------------------------------------------------------------------
+
+=== L4 shown: which rules depend on a name
+add_rule(1, "base", "pass"); add_rule(2, "mid", "base")
+add_group(3, "top", "all", ["mid", "other"]); add_rule(4, "other", "pass")
+dependents(5, "base")                       -> "mid, top"
+dependents(6, "mid")                        -> "top"
+dependents(7, "top")                        -> ""
+dependents(8, "nothing")                    -> ""
+
+=== L4 shown: resolving in the past
+add_rule(1, "a", "b")                       -> True
+add_rule(5, "b", "pass")                    -> True
+set_result(10, "b", "fail")                 -> True
+resolve_at(11, "a", 1)                      -> "missing"
+resolve_at(12, "a", 5)                      -> "pass"
+resolve_at(13, "a", 9)                      -> "pass"
+resolve_at(14, "a", 10)                     -> "fail"
+resolve_at(15, "b", 4)                      -> None
+
+=== L4 shown: deletions are part of the past
+add_rule(1, "a", "pass"); delete_rule(3, "a"); add_rule(5, "a", "fail")
+resolve_at(6, "a", 2)                       -> "pass"
+resolve_at(7, "a", 3)                       -> None
+resolve_at(8, "a", 4)                       -> None
+resolve_at(9, "a", 5)                       -> "fail"
+
+=== L4 hidden: dependents of a missing name
+add_rule(1, "a", "ghost"); add_rule(2, "b", "a")
+dependents(3, "ghost")                      -> "a, b"
+add_rule(4, "ghost", "pass")                -> True
+dependents(5, "ghost")                      -> "a, b"
+delete_rule(6, "ghost")                     -> True
+dependents(7, "ghost")                      -> "a, b"
+
+=== L4 hidden: dependents in a loop leave out the name itself
+add_rule(1, "a", "b"); add_rule(2, "b", "c"); add_rule(3, "c", "a"); add_rule(4, "d", "d")
+dependents(5, "a")                          -> "b, c"
+dependents(6, "b")                          -> "a, c"
+dependents(7, "d")                          -> ""
+
+=== L4 hidden: dependents follow the current references
+add_rule(1, "x", "pass"); add_rule(2, "y", "pass"); add_rule(3, "a", "x"); add_rule(4, "b", "a")
+dependents(5, "x")                          -> "a, b"
+set_result(6, "a", "y")                     -> True
+dependents(7, "x")                          -> ""
+dependents(8, "y")                          -> "a, b"
+delete_rule(9, "a")                         -> True
+dependents(10, "y")                         -> ""
+dependents(11, "a")                         -> "b"
+
+=== L4 hidden: dependents through nested groups
+add_rule(1, "p", "pass")
+add_group(2, "g1", "any", ["p", "q"]); add_group(3, "g2", "all", ["g1"])
+add_group(4, "g3", "any", ["g2", "p"]); add_rule(5, "Z", "g3")
+dependents(6, "p")                          -> "Z, g1, g2, g3"
+dependents(7, "q")                          -> "Z, g1, g2, g3"
+dependents(8, "g2")                         -> "Z, g3"
+
+=== L4 hidden: the past uses the dependencies as they were
+add_rule(1, "leaf", "pass"); add_rule(2, "mid", "leaf"); add_rule(3, "top", "mid")
+set_result(4, "leaf", "fail")               -> True
+set_result(5, "mid", "pass")                -> True
+delete_rule(6, "leaf")                      -> True
+resolve_at(7, "top", 3)                     -> "pass"
+resolve_at(8, "top", 4)                     -> "fail"
+resolve_at(9, "top", 5)                     -> "pass"
+resolve_at(10, "top", 2)                    -> None
+resolve_at(11, "leaf", 5)                   -> "fail"
+resolve_at(12, "leaf", 6)                   -> None
+
+=== L4 hidden: a group in the past
+add_rule(1, "p", "pass"); add_rule(2, "f", "fail")
+add_group(3, "g", "any", ["p", "f"])        -> True
+set_result(4, "g", "f")                     -> True
+resolve_at(5, "g", 3)                       -> "pass"
+resolve_at(6, "g", 4)                       -> "fail"
+delete_rule(7, "p")                         -> True
+resolve_at(8, "g", 3)                       -> "pass"
+
+=== L4 hidden: a loop that was later broken
+add_rule(1, "a", "b"); add_rule(2, "b", "a")
+set_result(3, "b", "pass")                  -> True
+resolve_at(4, "a", 2)                       -> "cycle"
+resolve_at(5, "a", 1)                       -> "missing"
+resolve_at(6, "a", 3)                       -> "pass"
+resolve(7, "a")                             -> "pass"
+
+=== L4 hidden: before anything, and right now
+resolve_at(1, "a", 0)                       -> None
+resolve_at(2, "a", 2)                       -> None
+add_rule(3, "a", "fail")                    -> True
+resolve_at(4, "a", 0)                       -> None
+resolve_at(5, "a", 2)                       -> None
+resolve_at(6, "a", 3)                       -> "fail"
+resolve_at(7, "a", 7)                       -> "fail"
+
+=== L4 hidden: failed calls leave no trace in the past
+add_rule(1, "a", "pass")                    -> True
+add_rule(2, "a", "fail")                    -> False
+set_result(3, "b", "fail")                  -> False
+delete_rule(4, "b")                         -> False
+add_group(5, "a", "all", ["b"])             -> False
+resolve_at(6, "a", 2)                       -> "pass"
+resolve_at(7, "a", 5)                       -> "pass"
+resolve_at(8, "b", 3)                       -> None
+
+=== L4 hidden: random history @gen(seed=401, n=400)
+
+=== L4 hidden: random history, second seed @gen(seed=402, n=400)
