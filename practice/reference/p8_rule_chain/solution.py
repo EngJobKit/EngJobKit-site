@@ -42,9 +42,9 @@ def _outcome(name: str, lookup: Lookup, done: dict[str, str], path: set[str]) ->
     if not rule.refs:
         return rule.mode
     path.add(name)
-    # Evaluate every member (a list, not a lazy any/all): a broken one must not be skipped.
+    # Evaluate every member before combining: even an "any" is invalid if one branch is broken.
     results = [_outcome(ref, lookup, done, path) for ref in rule.refs]
-    path.remove(name)  # leaving: reaching this name by another route is not a loop
+    path.remove(name)  # Scope cycle detection to the active branch, not every visited rule.
     if "cycle" in results:
         outcome = "cycle"
     elif "missing" in results:
@@ -117,8 +117,8 @@ class RuleEngine:
 
     def is_eligible(self, timestamp: int) -> bool:
         """Return True if every rule resolves to "pass"."""
-        # One `done` shared by every starting rule: each rule is worked out once. Starting from
-        # every rule also covers groups of rules that aren't connected to each other.
+        # `done` is safe to share because the rules stay fixed during this check; starting from
+        # every rule also covers components that aren't connected to each other.
         done: dict[str, str] = {}
         return all(_outcome(name, self.rules.get, done, set()) == "pass" for name in self.rules)
 
@@ -148,7 +148,7 @@ class RuleEngine:
 
         def lookup(wanted: str) -> Rule | None:
             versions = self.history.get(wanted, [])
-            # bisect_right so that a change made exactly at `at` is included.
+            # Histories are timestamp ordered; include changes made exactly at `at`.
             index = bisect_right(versions, at, key=lambda version: version[0])
             return versions[index - 1][1] if index else None
 

@@ -28,13 +28,14 @@ class MetricTracker:
         events = self.events.get(metric, [])
         keep = self.retention.get(metric)
         if keep is not None:
-            # An event `keep` units old (or older) is gone: delete that prefix for good.
+            # Retention is exclusive at the cutoff: discard events at or before now - keep.
+            # Since the list is sorted, binary search finds the expired prefix in one step.
             del events[: bisect_right(events, now - keep, key=WHEN)]
         return events
 
     def _values(self, metric: str, now: int, window: int) -> list[int]:
         events = self._held(metric, now)
-        # bisect_right leaves out an event that is exactly `window` old.
+        # The query window is (now - window, now]; exclude an event exactly on its left edge.
         start = bisect_right(events, now - window, key=WHEN)
         return [value for _, value in events[start:]]
 
@@ -84,6 +85,7 @@ class MetricTracker:
     def record_at(self, timestamp: int, metric: str, event_time: int, value: int) -> bool:
         """Record an event that happened at event_time; return False if it can't be kept."""
         keep = self.retention.get(metric)
+        # Reject future events and events that would be expired immediately on the next read.
         if event_time > timestamp or (keep is not None and event_time <= timestamp - keep):
             return False
         self._insert(metric, event_time, value)
@@ -105,6 +107,7 @@ class MetricTracker:
         """Record an event unless event_id was already used; return whether it was recorded."""
         if event_id in self.seen_ids:
             return False
+        # Keep IDs independently of retained events: expiry must not make an ID reusable.
         self.seen_ids.add(event_id)
         self.record(timestamp, metric, value)
         return True

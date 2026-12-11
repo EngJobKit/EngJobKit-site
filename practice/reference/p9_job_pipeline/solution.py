@@ -39,7 +39,7 @@ class MixedWork:
         finishes = []
         for duration in self.durations:
             end = free[0] + duration
-            heapq.heapreplace(free, end)  # the earliest-free worker takes the job
+            heapq.heapreplace(free, end)  # the heap root is the earliest-free worker
             finishes.append(end)
         return finishes
 
@@ -48,6 +48,7 @@ class MixedWork:
         return max(self._finish_times(workers), default=0)
 
     def done_by(self, workers: int, elapsed: int) -> int:
+        # Jobs are assigned in input order, not finish order, so count each finish independently.
         return sum(end <= elapsed for end in self._finish_times(workers))
 
 
@@ -74,6 +75,8 @@ class JobPipeline:
         def visit(name: str) -> int:
             if name not in times:
                 stage = self.stages[name]
+                # Dependencies are acyclic (set_dependencies rejects loops), so this memoized
+                # walk can calculate each stage once, after calculating all its prerequisites.
                 start = max((visit(other) for other in stage.after), default=0)
                 times[name] = (start, start + stage.work.duration(stage.workers))
             return times[name][1]
@@ -168,4 +171,5 @@ class JobPipeline:
             latest = min(candidates, key=lambda name: (-times[name][1], name))
             path.append(latest)
             candidates = self.stages[latest].after
+        # Walking from the final stage toward prerequisites builds the path backward.
         return " -> ".join(reversed(path))

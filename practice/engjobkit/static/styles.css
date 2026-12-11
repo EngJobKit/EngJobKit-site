@@ -179,6 +179,9 @@ a.tab { text-decoration: none; }
   display: grid; grid-template-columns: var(--left-width, 38%) 6px 1fr;
   min-height: 0; position: relative;
 }
+@media (min-width: 1000px) {
+  .workspace { --left-width: 32%; }
+}
 .gutter { background: var(--border); cursor: col-resize; }
 .gutter:hover, .gutter.dragging { background: var(--accent); }
 .gutter.horizontal { cursor: row-resize; }
