@@ -1,10 +1,10 @@
 // JOB TRACKER MAIL EXPORT
 //
 // WHAT IT DOES
-//   Finds your job-related emails in Gmail and saves a copy of them to your Google Drive, in files
-//   named like job-tracker-mail-26-9-1-to-26-9-30-1.json: the days of the oldest and newest
-//   email inside (UTC), then the file's number in that run. You download those files and import them
-//   on the Jobs page's Tracker, which reads them in your browser.
+//   Finds your job-related emails in Gmail and saves a copy of them to your Google Drive, in one
+//   file named like job-tracker-mail-26-9-1-to-26-9-30.json: the days of the oldest and newest
+//   email inside (UTC). You download that file and import it on the Jobs page's Tracker, which
+//   reads it in your browser.
 //
 // WHAT IT CAN ACCESS
 //   The permissions come from appsscript.json, the project's settings file:
@@ -18,25 +18,28 @@
 // HOW TO USE IT
 //   Put your search in Search.gs. Then, with this file open, choose exportJobMail in the toolbar
 //   and press Run. The first time, Google asks you to approve the permissions above. If the log
-//   says some emails are still to go, run it again. Later runs save only new mail. Run startOver
-//   to make it forget that and export everything again.
+//   says some emails are still to go, run it again: it carries on where it stopped, adding to the
+//   same file. Once an export
+//   is done, the next run saves everything your search finds again, old mail and new. Run
+//   startOver to drop an unfinished export and begin again from the start.
 //
 // GOOD TO KNOW
-//   The files hold each email in full, attachments included, so delete them from Drive and from
+//   The file holds each email in full, attachments included, so delete it from Drive and from
 //   your computer once imported. Remove the script's access at any time at
 //   https://myaccount.google.com/connections
 
 // Limits that keep each run within what Google allows.
-const EMAILS_PER_MINUTE = 90; // Gmail allows about 100 a minute
+// Gmail allows each user 15,000 "quota units" a minute, and fetching one email costs 5: 3,000 a minute.
+const EMAILS_PER_MINUTE = 2500;
 const TIME_LIMIT_MS = 4.5 * 60 * 1000; // stop and save after 4.5 minutes (Apps Script stops a run at 6)
-const MAX_FILE_SIZE = 20 * 1000 * 1000; // start another file after about 20 MB of mail
 const RETRY_WAITS_MS = [15 * 1000, 30 * 1000, 60 * 1000]; // pauses before trying a failed fetch again
 
 // ---------------------------------------------------------------------------------------------
 // The two functions you run
 // ---------------------------------------------------------------------------------------------
 
-// Saves the job emails that haven't been saved yet, oldest first, then reports in the log.
+// Saves every email your search finds, oldest first, then reports in the log. A run that stops
+// before the end leaves the rest for the next run.
 function exportJobMail() {
   if (!QUERY) {
     // Stop here: to Gmail, an empty search means all your mail.
@@ -47,32 +50,44 @@ function exportJobMail() {
   const timeLeft = () => TIME_LIMIT_MS - (Date.now() - startTime);
 
   let progress = loadProgress_();
+  const resuming = progress.after > 0;
+  console.log(resuming
+    ? "Carrying on the unfinished export from where the last run stopped. (Run startOver to begin again instead.)"
+    : "Starting a new export of every email your search finds.");
+  console.log(`Searching Gmail for: ${QUERY}`);
   const ids = findEmailsToSave_(progress);
+  console.log(resuming ? `Found ${ids.length} emails still to save.` : `Found ${ids.length} emails.`);
   if (ids.length === 0) {
-    console.log("No new mail since the last export.");
+    clearProgress_();
+    console.log(resuming
+      ? "Done: nothing was left to save. Download the job-tracker-mail file from your Drive and import it."
+      : "Your search found no emails. To check it, paste the text between the quotes in Search.gs into Gmail's search box.");
     return;
   }
 
   const account = Gmail.Users.getProfile("me").emailAddress; // for the tracker's "Open in Gmail" links
-  let fileCount = 0;
-  let savedCount = 0;
+  console.log(`Exporting from the Gmail account ${account}. The file goes to that account's Drive, in My Drive.`);
+  console.log(`Downloading the emails, oldest first, up to ${EMAILS_PER_MINUTE} a minute (under Gmail's limit). ` +
+    `Each run stops after ${TIME_LIMIT_MS / 60000} minutes and saves what it has.`);
 
-  // Emails are collected here, then written to Drive together as one file.
-  let batch = [];
-  let batchSize = 0;
+  // This run's emails are collected here, then written to Drive at the end.
+  const batch = [];
+  let fileName = null;
 
+  // Writes this run's emails to the export's one file: a new file, or the one earlier runs of this
+  // export started, with these emails added at the end.
   function saveBatch() {
     if (batch.length === 0) return;
-    fileCount++;
-    const from = dayOf_(batch[0]); // the batch is oldest first
-    const to = dayOf_(batch[batch.length - 1]);
-    const fileName = `job-tracker-mail-${from}-to-${to}-${fileCount}.json`;
-    saveFile_(fileName, { kind: "engjobkit-gmail-export", account, messages: batch });
-    progress = saveProgress_(progress, batch); // only once the file exists
-    console.log(`Saved ${fileName} to your Drive (${batch.length} emails).`);
-    savedCount += batch.length;
-    batch = [];
-    batchSize = 0;
+    let messages = batch;
+    if (progress.fileId) {
+      console.log("Reading the file earlier runs of this export started, to add to it...");
+      messages = readExport_(progress.fileId).messages.concat(batch);
+    }
+    fileName = `job-tracker-mail-${dayOf_(messages[0])}-to-${dayOf_(messages[messages.length - 1])}.json`;
+    console.log(`Saving ${messages.length} emails to ${fileName}...`);
+    const fileId = saveFile_(progress.fileId, fileName, { kind: "engjobkit-gmail-export", account, messages });
+    progress = saveProgress_(progress, batch, fileId); // only once the file holds them
+    console.log(`Saved ${fileName} to your Drive (${batch.length} new in this run, ${messages.length} in all).`);
   }
 
   // Fetch the emails one by one, keeping to Gmail's per-minute limit and the time limit.
@@ -84,21 +99,30 @@ function exportJobMail() {
       if (fetchedThisMinute === EMAILS_PER_MINUTE) {
         // This minute's allowance is used up: wait for the next minute, unless time is too short.
         const wait = Math.max(0, minuteStart + 60 * 1000 - Date.now());
-        if (wait >= timeLeft()) break;
+        if (wait >= timeLeft()) {
+          console.log("Out of time for this run. Saving what it has.");
+          break;
+        }
+        console.log(`Downloaded ${checkedCount} of ${ids.length}. Pausing ${Math.ceil(wait / 1000)} seconds ` +
+          "to stay under Gmail's per-minute limit.");
         Utilities.sleep(wait);
         minuteStart = Date.now();
         fetchedThisMinute = 0;
       }
-      if (timeLeft() <= 0) break;
+      if (timeLeft() <= 0) {
+        console.log("Out of time for this run. Saving what it has.");
+        break;
+      }
 
       const email = fetchEmail_(id, timeLeft);
       fetchedThisMinute++;
       checkedCount++;
-      if (email === null) continue; // deleted since the search found it
-
-      if (batchSize + email.raw.length > MAX_FILE_SIZE) saveBatch();
+      if (checkedCount % 100 === 0) console.log(`Downloaded ${checkedCount} of ${ids.length}.`);
+      if (email === null) {
+        console.log(`Skipped email ${id}: it was deleted after the search found it.`);
+        continue;
+      }
       batch.push(email);
-      batchSize += email.raw.length;
     }
   } finally {
     saveBatch(); // also when something went wrong, so the next run carries on from here
@@ -106,17 +130,21 @@ function exportJobMail() {
 
   const leftCount = ids.length - checkedCount;
   if (leftCount > 0) {
-    console.log(`Saved ${savedCount} emails. ${leftCount} still to go: run exportJobMail again.`);
+    console.log(`Saved ${batch.length} emails. ${leftCount} still to go: run exportJobMail again, and it ` +
+      "will add them to the same file.");
   } else {
-    console.log(`Done: ${savedCount} emails saved. Download the job-tracker-mail files from your Drive and import them.`);
+    clearProgress_(); // so the next run exports everything again
+    console.log(fileName
+      ? `Done. Download ${fileName} from your Drive and import it.`
+      : "Done: nothing was left to save. Download the job-tracker-mail file from your Drive and import it.");
   }
 }
 
-// Forgets how far the export got, so the next run saves everything again.
+// Forgets how far an unfinished export got, so the next run starts from the beginning.
 // It deletes no email and no file.
 function startOver() {
-  PropertiesService.getScriptProperties().deleteProperty("state");
-  console.log("The next run of exportJobMail will export everything again.");
+  clearProgress_();
+  console.log("The next run of exportJobMail will start from the beginning.");
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -124,19 +152,25 @@ function startOver() {
 // no reason to run it by itself.
 // ---------------------------------------------------------------------------------------------
 
-// How far earlier runs got. It's kept in the script's own storage ("script properties"):
+// How far an unfinished export got. It's kept in the script's own storage ("script properties"),
+// and cleared when the export is done:
 //   query   the search it was for. If QUERY has changed since, the export starts from scratch.
 //   after   where the next search starts, as a time in seconds
 //   recent  [id, time] of each email already saved from that time on, so it isn't saved twice
+//   fileId  Drive's id for the export's file, which later runs add to
 function loadProgress_() {
   const stored = PropertiesService.getScriptProperties().getProperty("state");
   const progress = stored ? JSON.parse(stored) : null;
   if (progress && progress.query === QUERY) return progress;
-  return { query: QUERY, after: 0, recent: [] };
+  return { query: QUERY, after: 0, recent: [], fileId: null };
 }
 
-// Records that `emails` (oldest first) are saved, and returns the new progress.
-function saveProgress_(progress, emails) {
+function clearProgress_() {
+  PropertiesService.getScriptProperties().deleteProperty("state");
+}
+
+// Records that `emails` (oldest first) are saved in the file `fileId`, and returns the new progress.
+function saveProgress_(progress, emails, fileId) {
   const timeOf = (email) => Math.floor(Number(email.internalDate) / 1000);
   // Start the next search a second before the newest email saved, so mail that arrived in that
   // same second isn't missed. `recent` lists what's already saved from then on, to skip it.
@@ -145,7 +179,7 @@ function saveProgress_(progress, emails) {
     .concat(emails.map((email) => [email.id, timeOf(email)]))
     .filter(([, time]) => time >= after);
 
-  const updated = { query: QUERY, after, recent };
+  const updated = { query: QUERY, after, recent, fileId };
   PropertiesService.getScriptProperties().setProperty("state", JSON.stringify(updated));
   return updated;
 }
@@ -180,11 +214,27 @@ function dayOf_(email) {
   return `${year}-${date.getUTCMonth() + 1}-${date.getUTCDate()}`;
 }
 
-// Saves `contents` as a JSON file in your Drive (in My Drive).
-function saveFile_(fileName, contents) {
+// Saves `contents` as a JSON file in your Drive (in My Drive): over the file `fileId` (renaming it
+// to `fileName`), or as a new file when fileId is null. Returns the file's id.
+function saveFile_(fileId, fileName, contents) {
   const text = JSON.stringify(contents);
-  const file = Utilities.newBlob(text, "application/json", fileName);
-  Drive.Files.create({ name: fileName, mimeType: "application/json" }, file);
+  const blob = Utilities.newBlob(text, "application/json", fileName);
+  if (fileId) return Drive.Files.update({ name: fileName }, fileId, blob).id;
+  return Drive.Files.create({ name: fileName, mimeType: "application/json" }, blob).id;
+}
+
+// The contents of the export file `fileId`, which this script made.
+function readExport_(fileId) {
+  let content;
+  try {
+    content = Drive.Files.get(fileId, { alt: "media" });
+  } catch (err) {
+    throw new Error(`Couldn't read the file earlier runs of this export saved (${err.message}). If you ` +
+      "deleted or moved it, run startOver, then exportJobMail, to begin the export again.");
+  }
+  // Drive hands back the file's text, or its bytes
+  const text = typeof content === "string" ? content : Utilities.newBlob(content).getDataAsString();
+  return JSON.parse(text);
 }
 
 // One email, as it's saved in the file, or null if it has been deleted.
@@ -212,7 +262,11 @@ function getMessage_(id, timeLeft) {
     } catch (err) {
       if (/not found/i.test(err.message)) return null;
       const wait = RETRY_WAITS_MS[attempt];
-      if (wait === undefined || wait >= timeLeft()) throw err;
+      if (wait === undefined || wait >= timeLeft()) {
+        console.log(`Gave up on email ${id}: ${err.message}`);
+        throw err;
+      }
+      console.log(`Gmail refused email ${id} (${err.message}). Trying again in ${wait / 1000} seconds.`);
       Utilities.sleep(wait);
     }
   }

@@ -47,7 +47,8 @@ function account(messages = []) {
       Utilities: {
         sleep: (ms) => { g.slept.push(ms); g.clock += ms; },
         base64EncodeWebSafe: (bytes) => Buffer.from(Int8Array.from(bytes).buffer).toString("base64").replace(/\+/g, "-").replace(/\//g, "_"),
-        newBlob: (text) => ({ text }),
+        newBlob: (data) => ({ text: data,
+          getDataAsString: () => Buffer.from(Int8Array.from(data).buffer).toString("utf8") }),
       },
       Gmail: { Users: {
         getProfile: () => ({ emailAddress: "candidate@example.com" }),
@@ -74,11 +75,31 @@ function account(messages = []) {
           },
         },
       } },
-      Drive: { Files: { create: (meta, blob) => {
-        const err = g.failCreate();
-        if (err) throw new Error(err);
-        g.files.push({ name: meta.name, text: async () => blob.text });
-      } } },
+      // My Drive; a file read back comes as text, or as signed bytes when g.readAsBytes is set
+      Drive: { Files: {
+        create: (meta, blob) => {
+          const err = g.failCreate();
+          if (err) throw new Error(err);
+          const file = { id: `file${g.files.length + 1}`, name: meta.name, content: blob.text };
+          file.text = async () => file.content;
+          g.files.push(file);
+          return { id: file.id, name: file.name };
+        },
+        update: (meta, id, blob) => {
+          const err = g.failCreate();
+          if (err) throw new Error(err);
+          const file = g.files.find((f) => f.id === id);
+          if (!file) throw new Error(`File not found: ${id}`);
+          Object.assign(file, { name: meta.name ?? file.name, content: blob.text });
+          return { id, name: file.name };
+        },
+        get: (id, { alt }) => {
+          assert.equal(alt, "media");
+          const file = g.files.find((f) => f.id === id);
+          if (!file) throw new Error(`File not found: ${id}`);
+          return g.readAsBytes ? [...new Int8Array(Buffer.from(file.content))] : file.content;
+        },
+      } },
     });
     // the project's two script files; a null query is a fresh copy, with no search pasted yet
     vm.runInContext(code, context);
@@ -134,9 +155,9 @@ test("the script's files import as the tracker's emails", async () => {
   ]);
   g.run();
   assert.equal(g.files.length, 1);
-  assert.equal(g.files[0].name, "job-tracker-mail-26-10-1-to-26-10-1-1.json"); // the mail's days, not the run's
+  assert.equal(g.files[0].name, "job-tracker-mail-26-10-1-to-26-10-1.json"); // the mail's days, not the run's
   assert.deepEqual(await g.ids(), ["a1", "a2", "a3"]); // oldest first, across pages
-  assert.match(g.logs.at(-1), /^Done: 3 emails saved/);
+  assert.equal(g.logs.at(-1), "Done. Download job-tracker-mail-26-10-1-to-26-10-1.json from your Drive and import it.");
 
   const store = memoryStore();
   assert.deepEqual(await importFiles(g.files, { py, store }), { added: 3, unreadable: 0 });
@@ -154,48 +175,87 @@ test("the script's files import as the tracker's emails", async () => {
   assert.equal(store.messages.size, 3);
 });
 
-test("a later run saves only new mail, and nothing when there is none", async () => {
+test("each finished export saves all the mail again, old and new", async () => {
   const g = account(many(3));
   g.run();
-  g.run();
-  assert.equal(g.files.length, 1);
-  assert.equal(g.logs.at(-1), "No new mail since the last export.");
-  assert.match(g.searches.at(-1), /^after:\d+ \(application\)$/);
   g.messages.push(mail(4), mail(5));
   g.run();
-  assert.deepEqual(await g.ids(), ["a1", "a2", "a3", "a4", "a5"]);
+  assert.equal(g.searches.at(-1), "after:2026/09/30 (application)"); // the whole search, not from the last run
+  assert.equal(g.files.length, 2);
+  assert.deepEqual(await g.ids(), ["a1", "a2", "a3", "a1", "a2", "a3", "a4", "a5"]);
+  assert.ok(g.logs.includes("Saved job-tracker-mail-26-10-1-to-26-10-1.json to your Drive (5 new in this run, 5 in all)."));
 });
 
-test("mail from the same second as the last export is neither missed nor repeated", async () => {
+test("a search that finds nothing says so", () => {
+  const g = account([]);
+  g.run();
+  assert.match(g.logs.at(-1), /^Your search found no emails/);
+  assert.deepEqual(g.files, []);
+});
+
+test("mail from the same second as where a run stopped is neither missed nor repeated", async () => {
   const when = day(2026, 10, 2);
-  const g = account([mail(1, { when })]);
+  const g = account([mail(1, { when }), mail(2, { when: when + 500 })]);
+  g.failGet = (id) => (id === "a2" ? "Backend Error" : null);
+  assert.throws(() => g.run(), /Backend Error/);
+  g.failGet = () => null;
   g.run();
-  g.messages.push(mail(2, { when: when + 500 }));
-  g.run();
-  g.run();
+  assert.equal(g.files.length, 1);
   assert.deepEqual(await g.ids(), ["a1", "a2"]);
 });
 
-test("a changed search, or startOver, exports everything again", async () => {
-  const g = account(many(2));
+test("a changed search, or startOver, drops an unfinished export", async () => {
+  const g = account(many(4));
+  g.failGet = (id) => (id === "a3" ? "Backend Error" : null);
+  assert.throws(() => g.run(), /Backend Error/);
+  g.failGet = () => null;
+  g.run("exportJobMail", "after:2026/08/31 (application)");
+  assert.deepEqual(await g.ids(), ["a1", "a2", "a1", "a2", "a3", "a4"]);
+
+  g.failGet = (id) => (id === "a3" ? "Backend Error" : null);
+  assert.throws(() => g.run(), /Backend Error/);
+  g.failGet = () => null;
+  g.run("startOver");
   g.run();
-  g.run("exportJobMail", "after:2026/08/31 (application)");
-  assert.deepEqual(await g.ids(), ["a1", "a2", "a1", "a2"]);
-  g.run("startOver", "after:2026/08/31 (application)");
-  g.run("exportJobMail", "after:2026/08/31 (application)");
-  assert.equal((await g.ids()).length, 6);
+  assert.deepEqual((await g.ids()).slice(6), ["a1", "a2", "a1", "a2", "a3", "a4"]);
 });
 
-test("a long export stays under Gmail's rate, stops in time and carries on next run", async () => {
+test("a fast export stays under Gmail's per-minute limit", async () => {
+  const g = account(many(6000));
+  g.run();
+  assert.equal(g.gets.length, 6000);
+  assert.deepEqual(g.slept, [60_000, 60_000]); // 2,500 a minute
+  assert.equal(g.files.length, 1);
+  assert.equal((await g.ids()).length, 6000);
+});
+
+test("an export too long for one run carries on over several runs, into one file", async () => {
   const g = account(many(600));
+  g.perGet = 1000;
   const start = g.clock;
   g.run();
   assert.ok(g.clock - start < 6 * 60_000);
-  assert.equal(g.gets.length, 450); // 90 a minute for the five minutes it starts in
-  assert.deepEqual(g.slept, [60_000, 60_000, 60_000, 60_000]);
-  assert.match(g.logs.at(-1), /450 emails\. 150 still to go: run exportJobMail again/);
+  assert.equal(g.gets.length, 270); // one a second for four and a half minutes
+  assert.match(g.logs.at(-1), /270 emails\. 330 still to go: run exportJobMail again/);
+  g.readAsBytes = true; // however Drive hands the file back
   g.run();
+  g.run();
+  assert.equal(g.files.length, 1);
+  assert.equal(g.files[0].name, "job-tracker-mail-26-10-1-to-26-10-1.json");
   assert.deepEqual(await g.ids(), g.messages.map((m) => m.id));
+  assert.match(g.logs.at(-1), /^Done\. Download job-tracker-mail/);
+});
+
+test("if the export's file goes missing mid-export, the next run says how to start again", async () => {
+  const g = account(many(4));
+  g.failGet = (id) => (id === "a3" ? "Backend Error" : null);
+  assert.throws(() => g.run(), /Backend Error/);
+  g.failGet = () => null;
+  g.files.length = 0;
+  assert.throws(() => g.run(), /run startOver, then exportJobMail/);
+  g.run("startOver");
+  g.run();
+  assert.deepEqual(await g.ids(), ["a1", "a2", "a3", "a4"]);
 });
 
 test("slow downloads stop at the time limit", async () => {
@@ -206,12 +266,11 @@ test("slow downloads stop at the time limit", async () => {
   assert.match(g.logs.at(-1), /13 still to go/);
 });
 
-test("big exports are split into several files, each named for the days it covers", async () => {
+test("a big export is still one file, named for the days it covers", async () => {
   const body = "x".repeat(6_000_000);
   const g = account([1, 2, 3, 4].map((n) => mail(n, { body, when: day(2026, 9, n * 7) })));
   g.run();
-  assert.deepEqual(g.files.map((f) => f.name), ["job-tracker-mail-26-9-7-to-26-9-14-1.json",
-    "job-tracker-mail-26-9-21-to-26-9-28-2.json"]);
+  assert.deepEqual(g.files.map((f) => f.name), ["job-tracker-mail-26-9-7-to-26-9-28.json"]);
   assert.deepEqual(await g.ids(), ["a1", "a2", "a3", "a4"]);
 });
 
@@ -239,6 +298,7 @@ test("a run that fails keeps what it saved, and the next one carries on", async 
   assert.deepEqual(await g.ids(), ["a1", "a2"]);
   g.failGet = () => null;
   g.run();
+  assert.equal(g.files.length, 1);
   assert.deepEqual(await g.ids(), ["a1", "a2", "a3", "a4"]);
 });
 

@@ -103,12 +103,13 @@ export async function renderGmail(rescan) {
       <h2>4. Import</h2>
       <ol class="setup-steps">
         <li>In ${link("https://drive.google.com/drive/search?q=job-tracker-mail", "Google Drive")}, download the
-          <strong>job-tracker-mail</strong> files.</li>
-        <li>On the <a href="#/">Tracker</a>, choose <strong>Import mail</strong> and pick them all.</li>
+          <strong>job-tracker-mail</strong> file the log names.</li>
+        <li>On the <a href="#/">Tracker</a>, choose <strong>Import mail</strong> and pick it.</li>
       </ol>
-      <p class="dim small">For new mail later, repeat <strong>Run</strong> and import. The files hold your full emails,
-        so delete them from Drive and your computer once imported. If you lose one before importing it, run
-        <strong>startOver</strong>, then <strong>exportJobMail</strong>.
+      <p class="dim small">For new mail later, repeat <strong>Run</strong> and import. Each export saves all the mail
+        your search finds, old and new, in one file, and importing mail the Tracker already has doesn't repeat it.
+        The file holds your full emails, so delete it from Drive and your computer once imported. To drop an unfinished export and
+        begin again, run <strong>startOver</strong>, then <strong>exportJobMail</strong>.
         ${link("https://myaccount.google.com/connections", "Remove the script's access any time")}.</p>
     </section>
 

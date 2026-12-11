@@ -36,7 +36,7 @@ links to the same address).
 
 **Gmail.** Each visitor copies a short Google Apps Script into their own account and runs it there
 (the Get your mail page, `#/gmail`, walks through it: about five minutes, no Google Cloud project).
-It saves their job mail to their own Drive as JSON files, which they download and import into the
+It saves their job mail to their own Drive as a JSON file, which they download and import into the
 page. The page never signs in to Google, and nobody's mail passes through anyone else's app or
 server.
 
@@ -48,10 +48,14 @@ server.
   theirs).
 - A file holds each message as the Gmail API returns it (`format=raw`), so the page parses it with
   the tracker's own Python.
-- Gmail allows about 100 full messages a minute per user, and Apps Script stops a run after six
-  minutes, so the script paces itself and stops at four and a half: a few hundred emails per run.
-  It remembers how far it got, so running it again carries on, and later runs save only new mail.
-  A changed search starts over; so does running `startOver`.
+- An export is one file. Gmail allows each user 15,000 quota units a minute and a message costs 5,
+  so the script fetches up to 2,500 a minute; Apps Script stops a run after six minutes, so it stops
+  at four and a half and saves what it has. It remembers how far an unfinished export got and the
+  file's Drive id, so running it again carries on and adds to that file (read back with
+  `Drive.Files.get(id, {alt: "media"})`, rewritten with `Drive.Files.update`). Once an export is done
+  it forgets, so the next run saves all the mail the search finds again, old and new, to a new file.
+  A changed search starts over; so does running `startOver`. A file isn't split by size, so a very
+  large export with many attachments could run into Apps Script's memory limit.
 - Importing merges by message id, so importing a file twice changes nothing.
 
 **The template project.** It is made and updated by hand; nothing in the repo or the deploy touches
