@@ -144,6 +144,27 @@ the sections of the guide that explain it. Nothing is timed or graded.
   uv run pytest
   ```
 
+- **Machine learning for online mapping: classical and deep** (`tech/online-mapping/`): a
+  simulated truck with noisy odometry, GPS and LiDAR, and a pipeline that maps the lane lines,
+  markings, poles and signs around it and reports what has changed since an older map. The page
+  covers the classical half (fundamentals and evaluation, robust fitting, clustering, seven
+  classifiers, Kalman and particle filters, pose graphs, data association and map metrics),
+  each technique written out in NumPy and checked against scikit-learn and SciPy, and the deep
+  half in PyTorch: a vector-map transformer trained with a Hungarian set loss and fused with an
+  out-of-date prior map, diffusion and flow-matching models of the road ahead, and what
+  deploying them costs. You need Python 3.12 or newer and uv:
+
+  ```
+  cd tech\online-mapping
+  uv sync
+  uv run staticmap drive
+  uv run staticmap models
+  uv run pytest
+  uv sync --extra deep           # adds CPU PyTorch (about 200 MB)
+  uv run --extra deep staticmap vectormap   # about 5 minutes on a laptop CPU
+  uv run --extra deep staticmap generate    # about 2 minutes
+  ```
+
 ## Start
 
 Open https://engjobkit.com/practice/. There's nothing to install: the whole app runs in the
@@ -631,6 +652,14 @@ For the LLM project:
 ```
 cd tech\llm-triage
 uv run pytest && uv run ruff check
+```
+
+For the online mapping project (add `--extra deep` to include the PyTorch tests):
+
+```
+cd tech\online-mapping
+uv run pytest && uv run ruff check
+uv run --extra deep pytest
 ```
 
 These environment variables point the build at other directories: `ENGJOBKIT_PROBLEMS` (problem

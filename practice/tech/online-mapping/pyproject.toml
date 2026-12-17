@@ -1,0 +1,51 @@
+[project]
+name = "staticmap"
+version = "0.1.0"
+description = "A road map built from simulated LiDAR, first with classical machine learning written out in NumPy (robust fitting, clustering, trees, Kalman filters, pose graphs, data association), then with PyTorch (a vector-map transformer, diffusion and flow matching)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.3",  # all the math; every algorithm is written out on top of it
+]
+
+[project.optional-dependencies]
+# The deep learning half. CPU-only PyTorch, so it is a 200 MB download and not a 2 GB one.
+deep = ["torch>=2.8"]
+
+[project.scripts]
+staticmap = "staticmap.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9",
+    "ruff>=0.17",
+    "scikit-learn>=1.10", # what the hand-written models are checked against
+    "scipy>=1.16",        # and the assignment, filtering and regression code
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/staticmap"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4"]
