@@ -1,8 +1,10 @@
 // The app's backend, in the browser. There is no server: every api() call (common.js) lands in
 // handle() below, and the answers have the shapes the pages expect.
 //
-//   sessions, timers, scoring    kept in localStorage (one key, all three tracks)
-//   questions and study pages    data.json, built by tools/build_static.py
+//   sessions, timers, scoring    kept in localStorage (one key, every track), with your stories
+//                                and interview plans
+//   questions and study pages    data.json (the index) and data/ (each item), built by
+//                                tools/build_static.py
 //   each problem's tests         tests/coding/<id>.json and tests/algo/<id>.json
 //   Run, Submit, Run scratch     Python in a Web Worker (python.js); Java and C++ compiled and
 //                                run in Web Workers (compiled.js)
@@ -13,6 +15,7 @@
 import { cpp, java } from "./compiled.js";
 import * as python from "./python.js";
 import * as ruff from "./lint.js";
+import { slugOf } from "./routes.js";
 
 const STORAGE_KEY = "engjobkit-static-v1"; // "static" predates the in-browser runner
 const BACKUP_FORMAT = "engjobkit-history";
@@ -25,7 +28,7 @@ export class ApiError extends Error {
 }
 
 function browserDeps() {
-  const url = (path) => new URL(path, document.baseURI);
+  const url = (path) => new URL(path, import.meta.url); // pages sit in folders of their own
   return {
     fetchJson: async (path) => {
       const res = await fetch(url(path));
@@ -55,14 +58,44 @@ export function createBackend(deps) {
   const { fetchJson, fetchText, storage, clock, random } = deps;
 
   // ---------------------------------------------------------------- data
-  let bundle = null; // data.json
+  // data.json is the index: what the lists, the home page and the history show. Everything else
+  // about an item (its statement, starter code, hints, solutions, a study page's text) is in a
+  // file of its own, data/<track>/<id>.json, fetched the first time a request needs it.
+  let bundle = null; // data.json, with each item's details merged in once they're loaded
   let bundleLoad = null;
+  const details = new Map(); // "<track>/<id>" -> the load
   const testFiles = new Map(); // "coding/<id>" -> the problem's tests file
 
   async function loadBundle() {
     bundleLoad ??= fetchJson("data.json").then((data) => { bundle = data; });
     await bundleLoad;
   }
+
+  function ensure([track, id]) {
+    const key = `${track}/${id}`;
+    if (!details.has(key)) {
+      const load = fetchJson(`data/${key}.json`).then((more) => { Object.assign(holder(track, id), more); });
+      details.set(key, load);
+      load.catch(() => details.delete(key)); // offline, say: the next request tries again
+    }
+    return details.get(key);
+  }
+
+  // The index entry an item's details go into.
+  function holder(track, id) {
+    if (track === "coding") return problemData(id);
+    if (track === "algo") return algoData(id);
+    if (track === "design") return id === "framework" ? bundle.design : designData(id);
+    if (track === "behavioral") return bundle.behavioral;
+    const [, page, files] = id.match(/^(.*?)(\.files)?$/); // learn-<track>/<page>[.files]
+    const found = foundations(track.slice("learn-".length));
+    const kind = files ? "projects" : "pages";
+    found[kind] ??= {};
+    return (found[kind][page] ??= {});
+  }
+
+  // Ids can also be given as they are in the addresses: "coin-change" for "a05_coin_change".
+  const isItem = (id, wanted) => id === wanted || slugOf(id) === wanted;
 
   // Every test of a problem, shown and hidden: fetched the first time it runs.
   async function testsFile(track, id) {
@@ -79,7 +112,7 @@ export function createBackend(deps) {
   const helpers = async () => (helpersText ??= await fetchText("py/helpers.py"));
 
   function problemData(problemId) {
-    const found = bundle.problems.find((p) => p.problem.id === problemId);
+    const found = bundle.problems.find((p) => isItem(p.problem.id, problemId));
     if (!found) throw new ApiError(`Unknown problem '${problemId}'`, 404);
     return found;
   }
@@ -188,6 +221,65 @@ export function createBackend(deps) {
   }
 
   const pick = (pool) => pool[Math.floor(random() * pool.length)];
+  // A random item's id: one you haven't tried, if there is one and you prefer it.
+  function pickUnseen(pool, idOf, tried, preferUnseen) {
+    const seen = new Set(tried);
+    const unseen = preferUnseen ? pool.filter((x) => !seen.has(idOf(x))) : [];
+    return idOf(pick(unseen.length ? unseen : pool));
+  }
+
+  // ---------------------------------------------------------------- the AI interviewer (every track)
+  const PERSONAS = ["strict", "helpful", "probing"];
+  const HINT_SOURCES = ["api", "pasted", "built-in"];
+  const askedOf = (s) => s.asked ?? [];
+
+  // Log one answer from the interviewer, at the current time. Accepted while paused too, so a
+  // reply that arrives after a pause isn't lost; the page doesn't ask while paused.
+  function logHint(s, body) {
+    if (s.status !== "active") throw new ApiError("This session has ended.");
+    const profile = body?.profile;
+    const question = body?.question ?? "";
+    const answer = body?.answer;
+    const source = body?.source ?? "api";
+    if (!PERSONAS.includes(profile)) throw new ApiError(`profile must be one of: ${PERSONAS.join(", ")}.`, 400);
+    if (!HINT_SOURCES.includes(source)) throw new ApiError(`source must be one of: ${HINT_SOURCES.join(", ")}.`, 400);
+    if (typeof question !== "string" || question.length > 2000) throw new ApiError("question must be text, up to 2,000 characters.", 400);
+    if (typeof answer !== "string" || !answer.trim() || answer.length > 4000) {
+      throw new ApiError("answer must be text, 1 to 4,000 characters.", 400);
+    }
+    const hint = { at: elapsed(s), profile, question: question.trim(), answer: answer.trim(), source };
+    s.asked = [...askedOf(s), hint];
+    return { hint, asked: s.asked };
+  }
+
+  // The interviewer's written review of a finished session (interviewer.js reads it out of the
+  // AI's reply). One per session: a new one replaces it.
+  const clip = (text, max) => String(text ?? "").trim().slice(0, max);
+  function saveFeedback(s, body) {
+    if (s.status !== "finished") throw new ApiError("The interviewer's review opens when the session ends.");
+    const r = body?.review;
+    if (!r || typeof r !== "object" || !clip(r.summary, 10)) throw new ApiError("That reply has no review in it.", 400);
+    const texts = (list, n) => (Array.isArray(list) ? list : []).map((x) => clip(x, 1000)).filter(Boolean).slice(0, n);
+    s.feedback = {
+      at: clock(),
+      source: body.source === "pasted" ? "pasted" : "api",
+      model: clip(body.model, 100) || null,
+      review: {
+        verdict: clip(r.verdict, 60),
+        summary: clip(r.summary, 2000),
+        scores: (Array.isArray(r.scores) ? r.scores : []).slice(0, 8).map((x) => ({
+          name: clip(x?.name, 60), score: Math.min(4, Math.max(1, Math.round(Number(x?.score)) || 1)), why: clip(x?.why, 600),
+        })).filter((x) => x.name),
+        points: (Array.isArray(r.points) ? r.points : []).slice(0, 40).map((x) => ({
+          point: clip(x?.point, 400), covered: ["yes", "partly", "no"].includes(x?.covered) ? x.covered : "no", evidence: clip(x?.evidence, 600),
+        })).filter((x) => x.point),
+        strengths: texts(r.strengths, 5),
+        improve: texts(r.improve, 5),
+        follow_up: clip(r.follow_up, 600),
+      },
+    };
+    return { feedback: s.feedback };
+  }
 
   // ---------------------------------------------------------------- running code
   const lintSettings = (track) => bundle.ruff[track];
@@ -223,6 +315,9 @@ export function createBackend(deps) {
 
   // A problem's starter code, stubs and tests views in `language`: data.json's entry for Python.
   const inLanguage = (data, language) => (language === "python" ? data : data.langs[language]);
+
+  // The reference solution in each language that has one: {python, java, cpp}.
+  const references = (data) => ({ python: data.reference_code ?? null, ...data.references });
 
   // The names of the session's files: solution, scratch and (coding) the read-only tests.
   function fileNames(data, language) {
@@ -389,6 +484,7 @@ export function createBackend(deps) {
       timer: timerState(s),
       pacing: bundle.pacing,
       conventions_html: bundle.conventions_html,
+      asked: askedOf(s),
     };
   }
 
@@ -425,7 +521,7 @@ export function createBackend(deps) {
       }
       const data = problemData(problemId);
       const live = activeSession();
-      if (live && live.problem_id === problemId) {
+      if (live && live.problem_id === data.problem.id) {
         throw new ApiError("This problem is in a running session. End the session to open it.");
       }
       const out = { problem: data.problem, kind };
@@ -435,7 +531,8 @@ export function createBackend(deps) {
       } else if (kind === "hints") {
         out.hints_html = data.hints_html;
       } else {
-        out.reference_code = data.reference_code;
+        out.analysis_html = data.analysis_html;
+        out.references = references(data);
       }
       return out;
     },
@@ -454,22 +551,16 @@ export function createBackend(deps) {
       };
     },
 
-    start({ problem_id: problemId, mode, prefer_unseen: preferUnseen = true, language = "python" }) {
+    // A random problem's id, for a start that names none.
+    choose({ prefer_unseen: preferUnseen = true } = {}) {
       if (!bundle.problems.length) throw new ApiError("No problems are built. Run tools/build_problem.py --all.", 500);
+      return pickUnseen(bundle.problems, (p) => p.problem.id, state.sessions.map((s) => s.problem_id), preferUnseen);
+    },
+
+    start({ problem_id: problemId, mode, language = "python" }) {
       if (!["strict", "pausable"].includes(mode)) throw new ApiError("Mode must be 'strict' or 'pausable'.", 400);
       checkLanguage(language);
-      let data;
-      if (problemId == null) {
-        let pool = bundle.problems;
-        if (preferUnseen) {
-          const seen = new Set(state.sessions.map((s) => s.problem_id));
-          const unseen = pool.filter((p) => !seen.has(p.problem.id));
-          if (unseen.length) pool = unseen;
-        }
-        data = pick(pool);
-      } else {
-        data = problemData(problemId);
-      }
+      const data = problemData(problemId);
       if (activeSession()) throw new ApiError("Finish or end your active session before starting another.");
       const s = {
         id: state.nextId++,
@@ -587,6 +678,15 @@ export function createBackend(deps) {
       }
     },
 
+    hint: (id, body) => logHint(getSession(id), body),
+    feedback: (id, body) => saveFeedback(getSession(id), body),
+
+    // What the AI interviewer judges against (see design.interviewer).
+    interviewer(id) {
+      const { hints_md, reference_code } = problemData(getSession(id).problem_id);
+      return { hints_md, reference_code };
+    },
+
     end(id, body) {
       const s = getSession(id);
       if (body && s.paused_at === null && s.status === "active") saveCode(s, body);
@@ -612,11 +712,13 @@ export function createBackend(deps) {
         levels: levelSummaries(data),
         hints_html: data.hints_html,
         analysis_html: data.analysis_html,
-        reference_code: data.reference_code, // Python, whatever the session's language
+        references: references(data),
         language: languageOf(s),
         files: fileNames(data, languageOf(s)),
         code: s.code,
         conventions_html: bundle.conventions_html,
+        asked: askedOf(s),
+        feedback: s.feedback ?? null,
       };
     },
 
@@ -634,6 +736,8 @@ export function createBackend(deps) {
             status: s.status,
             started_at: s.started_at,
             elapsed: res.elapsed,
+            time_limit: res.time_limit,
+            levels: res.levels.map(({ level, completed_at, split, target }) => ({ level, completed_at, split, target })),
             timed_levels: res.timed.levels_completed,
             final_levels: res.final.levels_completed,
             pauses: res.pauses,
@@ -652,7 +756,7 @@ export function createBackend(deps) {
   }
 
   function designData(questionId) {
-    const found = bundle.design.questions.find((q) => q.question.id === questionId);
+    const found = bundle.design.questions.find((q) => isItem(q.question.id, questionId));
     if (!found) throw new ApiError(`Unknown question '${questionId}'`, 404);
     return found;
   }
@@ -704,14 +808,10 @@ export function createBackend(deps) {
   // Sessions from before the whiteboard kept per-step notes and a diagram; the diagram's model is
   // a subset of the board's, so it opens as the board.
   const boardOf = (s) => s.board ?? s.diagram ?? {};
-  const askedOf = (s) => s.asked ?? [];
   // Those notes, for the review: [{title, text}] in step order, empty ones left out.
   const notesOf = (s) => bundle.design.steps
     .map(({ step, title }) => ({ title: `${step}. ${title}`, text: (s.notes?.[step] ?? "").trim() }))
     .filter((n) => n.text);
-
-  const PERSONAS = ["strict", "helpful"];
-  const HINT_SOURCES = ["api", "pasted"];
 
   // The session payload carries no hints, key points or reference design: the interviewer's notes
   // come from their own route, for the AI request only.
@@ -756,7 +856,7 @@ export function createBackend(deps) {
       if (!["hints", "reference"].includes(kind)) throw new ApiError(`Unknown view '${kind}'`, 404);
       const data = designData(questionId);
       const live = activeDesign();
-      if (live && live.question_id === questionId) {
+      if (live && live.question_id === data.question.id) {
         throw new ApiError("This question is in a running session. End the session to open it.");
       }
       const out = { question: data.question, kind, hints: data.hints };
@@ -780,19 +880,12 @@ export function createBackend(deps) {
       };
     },
 
-    start({ question_id: questionId, mode, prefer_unseen: preferUnseen = true }) {
-      let data;
-      if (questionId == null) {
-        let pool = bundle.design.questions;
-        if (preferUnseen) {
-          const seen = new Set(designState().sessions.map((s) => s.question_id));
-          const unseen = pool.filter((q) => !seen.has(q.question.id));
-          if (unseen.length) pool = unseen;
-        }
-        data = pick(pool);
-      } else {
-        data = designData(questionId);
-      }
+    choose({ prefer_unseen: preferUnseen = true } = {}) {
+      return pickUnseen(bundle.design.questions, (q) => q.question.id, designState().sessions.map((s) => s.question_id), preferUnseen);
+    },
+
+    start({ question_id: questionId, mode }) {
+      const data = designData(questionId);
       if (!["strict", "pausable"].includes(mode)) throw new ApiError("Mode must be 'strict' or 'pausable'.", 400);
       if (activeDesign()) {
         throw new ApiError("Finish or end your system design session before starting another.");
@@ -844,25 +937,8 @@ export function createBackend(deps) {
       return timerState(s);
     },
 
-    // Log one answer from the AI interviewer, at the current time. Accepted while paused
-    // too, so a reply that arrives after a pause isn't lost; the page doesn't ask while paused.
-    hint(id, body) {
-      const s = getDesignSession(id);
-      if (s.status !== "active") throw new ApiError("This session has ended.");
-      const profile = body?.profile;
-      const question = body?.question ?? "";
-      const answer = body?.answer;
-      const source = body?.source ?? "api";
-      if (!PERSONAS.includes(profile)) throw new ApiError(`profile must be one of: ${PERSONAS.join(", ")}.`, 400);
-      if (!HINT_SOURCES.includes(source)) throw new ApiError(`source must be one of: ${HINT_SOURCES.join(", ")}.`, 400);
-      if (typeof question !== "string" || question.length > 2000) throw new ApiError("question must be text, up to 2,000 characters.", 400);
-      if (typeof answer !== "string" || !answer.trim() || answer.length > 4000) {
-        throw new ApiError("answer must be text, 1 to 4,000 characters.", 400);
-      }
-      const hint = { at: elapsed(s), profile, question: question.trim(), answer: answer.trim(), source };
-      s.asked = [...askedOf(s), hint];
-      return { hint, asked: s.asked };
-    },
+    hint: (id, body) => logHint(getDesignSession(id), body),
+    feedback: (id, body) => saveFeedback(getDesignSession(id), body),
 
     // What the AI interviewer judges against, for the API request. Never shown on the page; only
     // while the session runs (afterwards the review has all of it).
@@ -908,6 +984,8 @@ export function createBackend(deps) {
         assessment: s.assessment,
         score: designScore(s, designSizes(data)),
         reference_html: data.reference_html,
+        reference_md: data.reference_md ?? "", // for the interviewer's review
+        feedback: s.feedback ?? null,
       };
     },
 
@@ -960,7 +1038,7 @@ export function createBackend(deps) {
   }
 
   function algoData(problemId) {
-    const found = bundle.algo.problems.find((p) => p.problem.id === problemId);
+    const found = bundle.algo.problems.find((p) => isItem(p.problem.id, problemId));
     if (!found) throw new ApiError(`Unknown problem '${problemId}'`, 404);
     return found;
   }
@@ -997,6 +1075,7 @@ export function createBackend(deps) {
       scratch: s.scratch,
       solved_at: s.solved_at ?? null,
       timer: timerState(s),
+      asked: askedOf(s),
     };
   }
 
@@ -1088,14 +1167,14 @@ export function createBackend(deps) {
       if (!["question", "hints", "solution"].includes(kind)) throw new ApiError(`Unknown view '${kind}'`, 404);
       const data = algoData(problemId);
       const live = activeAlgo();
-      if (live && live.problem_id === problemId) {
+      if (live && live.problem_id === data.problem.id) {
         throw new ApiError("This problem is in a running session. End the session to open it.");
       }
       const out = { problem: data.problem, kind };
       if (kind === "question") return { ...out, ...algoQuestion(data) };
       out.foundations = data.foundations;
       out.hints_html = data.hints_html;
-      if (kind === "solution") out.explanation_html = data.explanation_html;
+      if (kind === "solution") Object.assign(out, { explanation_html: data.explanation_html, references: references(data) });
       return out;
     },
 
@@ -1113,23 +1192,17 @@ export function createBackend(deps) {
       };
     },
 
-    start({ problem_id: problemId, mode, prefer_unseen: preferUnseen = true, difficulty = null, pattern = null, language = "python" }) {
+    choose({ prefer_unseen: preferUnseen = true, difficulty = null, pattern = null } = {}) {
       if (!bundle.algo.problems.length) throw new ApiError("No algorithm problems are built. Run tools/build_algo.py.", 500);
+      const pool = bundle.algo.problems.filter(({ problem }) => (difficulty == null || problem.difficulty === difficulty)
+        && (pattern == null || problem.patterns.includes(pattern)));
+      if (!pool.length) throw new ApiError("No problem matches those filters.", 400);
+      return pickUnseen(pool, (p) => p.problem.id, algoState().sessions.map((s) => s.problem_id), preferUnseen);
+    },
+
+    start({ problem_id: problemId, mode, language = "python" }) {
       checkLanguage(language);
-      let data;
-      if (problemId == null) {
-        let pool = bundle.algo.problems.filter(({ problem }) => (difficulty == null || problem.difficulty === difficulty)
-          && (pattern == null || problem.patterns.includes(pattern)));
-        if (!pool.length) throw new ApiError("No problem matches those filters.", 400);
-        if (preferUnseen) {
-          const seen = new Set(algoState().sessions.map((s) => s.problem_id));
-          const unseen = pool.filter((p) => !seen.has(p.problem.id));
-          if (unseen.length) pool = unseen;
-        }
-        data = pick(pool);
-      } else {
-        data = algoData(problemId);
-      }
+      const data = algoData(problemId);
       if (!["strict", "pausable"].includes(mode)) throw new ApiError("Mode must be 'strict' or 'pausable'.", 400);
       if (activeAlgo()) throw new ApiError("Finish or end your algorithms session before starting another.");
       const store = algoState();
@@ -1238,6 +1311,14 @@ export function createBackend(deps) {
       return lintIn(languageOf(s), { code: body?.code ?? "", track: "algo", problemId: s.problem_id });
     },
 
+    hint: (id, body) => logHint(getAlgoSession(id), body),
+    feedback: (id, body) => saveFeedback(getAlgoSession(id), body),
+
+    interviewer(id) {
+      const { hints_md, reference_code, problem } = algoData(getAlgoSession(id).problem_id);
+      return { hints_md, reference_code, patterns: problem.patterns };
+    },
+
     end(id, body) {
       const s = getAlgoSession(id);
       if (body && s.paused_at === null && s.status === "active") saveCode(s, body);
@@ -1262,9 +1343,12 @@ export function createBackend(deps) {
         hints_html: data.hints_html,
         explanation_html: data.explanation_html,
         foundations: data.foundations,
+        references: references(data),
         language: languageOf(s),
         files: fileNames(data, languageOf(s)),
         code: s.code,
+        asked: askedOf(s),
+        feedback: s.feedback ?? null,
       };
     },
 
@@ -1294,16 +1378,285 @@ export function createBackend(deps) {
     },
   };
 
+  // ---------------------------------------------------------------- behavioral
+  // Kept in state.behavioral. A session is one question or a round of several, answered one after
+  // another on one clock; each answer is what you typed (recordings are in recorder.js's store).
+  function behavioralState() {
+    state.behavioral ??= { nextId: 1, sessions: [] };
+    return state.behavioral;
+  }
+
+  function behavioralQuestion(id) {
+    const found = bundle.behavioral?.questions.find((q) => isItem(q.id, id));
+    if (!found) throw new ApiError(`Unknown question '${id}'`, 404);
+    return found;
+  }
+
+  function getBehavioral(id) {
+    const s = behavioralState().sessions.find((x) => x.id === id);
+    if (!s) throw new ApiError("Session not found.", 404);
+    return s;
+  }
+
+  const activeBehavioral = () => [...behavioralState().sessions].reverse().find((s) => s.status === "active") ?? null;
+  const questionText = ({ id, number, title, prompt, theme }) => ({ id, number, title, prompt, theme });
+
+  // Ticked key points over all of a session's questions, or null before you've reviewed it.
+  function behavioralScore(s) {
+    if (!s.assessment) return null;
+    const known = s.question_ids.map((id) => bundle.behavioral.questions.find((q) => q.id === id)).filter(Boolean);
+    return {
+      done: known.reduce((sum, q) => sum + (s.assessment[q.id] ?? []).filter((i) => i < q.points).length, 0),
+      total: known.reduce((sum, q) => sum + q.points, 0),
+    };
+  }
+
+  function behavioralPayload(s) {
+    return {
+      id: s.id,
+      questions: s.question_ids.map((id) => questionText(behavioralQuestion(id))),
+      index: s.index,
+      answers: s.answers,
+      mode: s.mode,
+      status: s.status,
+      asked: askedOf(s),
+      timer: timerState(s),
+    };
+  }
+
+  const ROUND = 4; // questions in a random round
+  const behavioral = {
+    listQuestions() {
+      const attempts = {};
+      const best = {};
+      for (const s of behavioralState().sessions) {
+        for (const id of s.question_ids) {
+          attempts[id] = (attempts[id] ?? 0) + 1;
+          if (s.assessment?.[id]) best[id] = Math.max(best[id] ?? 0, s.assessment[id].length);
+        }
+      }
+      const { questions = [], themes = [], minutes = 0 } = bundle.behavioral ?? {};
+      return {
+        questions: questions.map((q) => ({ ...q, attempts: attempts[q.id] ?? 0, best: best[q.id] ?? null })),
+        themes, minutes, round: Math.min(ROUND, questions.length),
+      };
+    },
+
+    guide: () => bundle.behavioral.guide,
+
+    // Everything about one question. Refused while a session that asks it is running.
+    study(id) {
+      const q = behavioralQuestion(id);
+      if (activeBehavioral()?.question_ids.includes(q.id)) {
+        throw new ApiError("This question is in a running session. End the session to open it.");
+      }
+      return { question: questionText(q), ...bundle.behavioral.details[q.id] };
+    },
+
+    active() {
+      const s = activeBehavioral();
+      if (!s) return { session: null };
+      return { session: { id: s.id, questions: s.question_ids.map((id) => questionText(behavioralQuestion(id))), mode: s.mode, timer: timerState(s) } };
+    },
+
+    // question_id: practice that one; without it, a round of ROUND on different themes.
+    start({ question_id: questionId = null, mode, prefer_unseen: preferUnseen = true }) {
+      if (!["strict", "pausable"].includes(mode)) throw new ApiError("Mode must be 'strict' or 'pausable'.", 400);
+      if (activeBehavioral()) throw new ApiError("Finish or end your behavioral session before starting another.");
+      let ids = questionId == null ? [] : [behavioralQuestion(questionId).id];
+      if (!ids.length) {
+        const tried = behavioralState().sessions.flatMap((s) => s.question_ids);
+        const themes = new Set();
+        const rest = [...bundle.behavioral.questions];
+        while (ids.length < ROUND && rest.length) {
+          const fresh = rest.filter((q) => !themes.has(q.theme));
+          const id = pickUnseen(fresh.length ? fresh : rest, (q) => q.id, tried, preferUnseen);
+          const [q] = rest.splice(rest.findIndex((x) => x.id === id), 1);
+          themes.add(q.theme);
+          ids = [...ids, id];
+        }
+      }
+      const store = behavioralState();
+      const s = {
+        id: store.nextId++,
+        question_ids: ids,
+        index: 0,
+        answers: {}, // question id -> {text, at: when you moved on to it}
+        mode,
+        status: "active",
+        started_at: clock(),
+        time_limit: ids.length * bundle.behavioral.minutes * 60,
+        paused_at: null,
+        total_paused: 0,
+        asked: [], // {at, profile, question, answer, source, question_id}
+        assessment: null, // question id -> the key points you ticked
+        finished_at: null,
+        final_elapsed: null,
+        pauses: [],
+      };
+      s.answers[ids[0]] = { text: "", at: 0 };
+      store.sessions.push(s);
+      return behavioralPayload(s);
+    },
+
+    session(id) {
+      const s = getBehavioral(id);
+      if (s.status !== "active") throw new ApiError("This session has ended; open its review instead.", 410);
+      return behavioralPayload(s);
+    },
+
+    timer: (id) => timerState(getBehavioral(id)),
+
+    // {answers: {question id: text}, index: the question on screen}
+    save(id, body) {
+      const s = getBehavioral(id);
+      requireEditable(s);
+      for (const [q, text] of Object.entries(body?.answers ?? {})) {
+        if (!s.question_ids.includes(q) || typeof text !== "string") throw new ApiError("answers must be text, by question id.", 400);
+        s.answers[q] = { at: elapsed(s), ...s.answers[q], text: text.slice(0, 20000) };
+      }
+      if (body?.index != null) {
+        if (!Number.isInteger(body.index) || !s.question_ids[body.index]) throw new ApiError("index is out of range.", 400);
+        s.index = body.index;
+        s.answers[s.question_ids[s.index]] ??= { text: "", at: elapsed(s) };
+      }
+      return { ok: true, timer: timerState(s) };
+    },
+
+    pause(id) { const s = getBehavioral(id); pause(s); return timerState(s); },
+    resume(id) { const s = getBehavioral(id); resume(s); return timerState(s); },
+
+    hint(id, body) {
+      const s = getBehavioral(id);
+      const res = logHint(s, body);
+      res.hint.question_id = s.question_ids[s.index];
+      return res;
+    },
+    feedback: (id, body) => saveFeedback(getBehavioral(id), body),
+
+    // The question on screen, for the interviewer: what it judges, and follow-ups to ask.
+    interviewer(id) {
+      const s = getBehavioral(id);
+      const { looks_for, key_points, pitfalls, follow_ups, senior } = bundle.behavioral.details[s.question_ids[s.index]];
+      return { looks_for, key_points, pitfalls, follow_ups, senior };
+    },
+
+    end(id, body) {
+      const s = getBehavioral(id);
+      if (body && s.paused_at === null && s.status === "active") behavioral.save(id, body);
+      finish(s);
+      return { ok: true, id };
+    },
+
+    review(id) {
+      const s = getBehavioral(id);
+      if (s.status !== "finished") throw new ApiError("The review opens when the session ends.");
+      return {
+        id: s.id,
+        mode: s.mode,
+        started_at: s.started_at,
+        questions: s.question_ids.map((q) => ({
+          question: questionText(behavioralQuestion(q)),
+          answer: s.answers[q] ?? null, // null: you didn't get to it
+          ...bundle.behavioral.details[q],
+        })),
+        results: designResults(s),
+        assessment: s.assessment ?? {},
+        score: behavioralScore(s),
+        asked: askedOf(s),
+        feedback: s.feedback ?? null,
+      };
+    },
+
+    // {question id: [key point indices]}
+    assess(id, body) {
+      const s = getBehavioral(id);
+      if (s.status !== "finished") throw new ApiError("Self-review opens when the session ends.");
+      const picked = {};
+      for (const [q, items] of Object.entries(body ?? {})) {
+        const { points } = behavioralQuestion(q);
+        if (!s.question_ids.includes(q) || !Array.isArray(items) || items.some((i) => !Number.isInteger(i) || i < 0 || i >= points)) {
+          throw new ApiError(`${q}: item index out of range.`, 400);
+        }
+        picked[q] = [...new Set(items)].sort((a, b) => a - b);
+      }
+      s.assessment = { ...s.assessment, ...picked };
+      return { assessment: s.assessment, score: behavioralScore(s) };
+    },
+
+    history() {
+      return {
+        sessions: [...behavioralState().sessions].reverse().map((s) => {
+          const res = designResults(s);
+          const titles = s.question_ids.map((id) => bundle.behavioral.questions.find((q) => q.id === id)?.title ?? id);
+          return {
+            id: s.id, question_ids: s.question_ids, question_titles: titles, mode: s.mode, status: s.status,
+            started_at: s.started_at, elapsed: res.elapsed, time_limit: res.time_limit, pauses: res.pauses,
+            asked: askedOf(s).length, score: behavioralScore(s),
+          };
+        }),
+      };
+    },
+  };
+
+  // ---------------------------------------------------------------- stories and interview plans
+  // Small lists you edit: {nextId, items}, newest change first. The fields are cleaned on the way
+  // in, so an imported file can't put anything else in them.
+  const listOf = (name) => (state[name] ??= { nextId: 1, items: [] });
+  const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? "");
+  const ROUNDS = ["coding", "algo", "design", "behavioral", "tech"];
+  const CLEAN = {
+    stories(body) {
+      const title = clip(body?.title, 200);
+      if (!title) throw new ApiError("Give the story a title.", 400);
+      const themes = (Array.isArray(body.themes) ? body.themes : []).filter((t) => bundle.behavioral?.themes.includes(t));
+      const parts = Object.fromEntries(["situation", "task", "action", "result"].map((k) => [k, clip(body[k], 5000)]));
+      return { title, themes: [...new Set(themes)], ...parts };
+    },
+    plans(body) {
+      const company = clip(body?.company, 200);
+      if (!company) throw new ApiError("Say which company or interview the plan is for.", 400);
+      if (body.date && !isDay(body.date)) throw new ApiError("The date must be a day, YYYY-MM-DD.", 400);
+      const rounds = ROUNDS.filter((r) => (body.rounds ?? []).includes(r));
+      if (!rounds.length) throw new ApiError("Pick at least one kind of round to practice for.", 400);
+      return {
+        company, role: clip(body.role, 200), date: body.date || null, rounds,
+        minutes: Math.min(480, Math.max(15, Math.round(Number(body.minutes)) || 60)),
+        app: clip(body.app, 300) || null, // the tracker's key for the application, if it came from there
+      };
+    },
+  };
+  const lists = {
+    all: (name) => ({ items: [...listOf(name).items].sort((a, b) => b.updated_at - a.updated_at) }),
+    add(name, body) {
+      const store = listOf(name);
+      const item = { id: store.nextId++, ...CLEAN[name](body), created_at: clock(), updated_at: clock() };
+      store.items.push(item);
+      return item;
+    },
+    change(name, id, body) {
+      const item = listOf(name).items.find((x) => x.id === Number(id));
+      if (!item) throw new ApiError("That one isn't here any more.", 404);
+      return Object.assign(item, CLEAN[name](body), { updated_at: clock() });
+    },
+    remove(name, id) {
+      const store = listOf(name);
+      store.items = store.items.filter((x) => x.id !== Number(id));
+      return { ok: true };
+    },
+  };
+
   // ---------------------------------------------------------------- foundations and tech
-  // Every page is pre-rendered into data.json; the track is the first captured group.
+  // Every page is rendered by the build into a file of its own; the track is the first captured
+  // group.
   function foundations(track) {
-    return bundle.foundations?.[track] ?? { cards: [], pages: {} };
+    return bundle.foundations?.[track] ?? { cards: [] };
   }
 
   const learn = {
     list: (track) => ({ pages: foundations(track).cards }),
     page(track, slug) {
-      const page = foundations(track).pages[slug];
+      const page = foundations(track).pages?.[slug];
       if (!page) throw new ApiError(`Unknown page '${slug}'`, 404);
       return page;
     },
@@ -1319,15 +1672,18 @@ export function createBackend(deps) {
   // History lives in this browser only, so it can be saved to a file and loaded elsewhere (another
   // browser, or the site at another address). tools/export_history.py writes the same format.
   const TRACKS = {
-    coding: { list: () => state, key: "problem_id" },
-    algo: { list: algoState, key: "problem_id" },
-    design: { list: designState, key: "question_id" },
+    coding: { list: () => state, key: "problem_id", isId: (x) => typeof x === "string" },
+    algo: { list: algoState, key: "problem_id", isId: (x) => typeof x === "string" },
+    design: { list: designState, key: "question_id", isId: (x) => typeof x === "string" },
+    behavioral: { list: behavioralState, key: "question_ids", isId: (x) => Array.isArray(x) && x.length > 0 && x.every((id) => typeof id === "string") },
   };
+  const LISTS = { stories: "title", plans: "company" }; // the lists you edit, and what names an item
 
   const backup = {
     export() {
       const out = { format: BACKUP_FORMAT, version: 1, exported_at: clock() };
       for (const [track, { list }] of Object.entries(TRACKS)) out[track] = { sessions: list().sessions };
+      for (const name of Object.keys(LISTS)) out[name] = { items: listOf(name).items };
       return out;
     },
 
@@ -1339,14 +1695,14 @@ export function createBackend(deps) {
       }
       if (body.version > 1) throw new ApiError("That export is from a newer version of the app.", 400);
       const added = {};
-      for (const [track, { list, key }] of Object.entries(TRACKS)) {
+      for (const [track, { list, key, isId }] of Object.entries(TRACKS)) {
         const store = list();
         const incoming = body[track]?.sessions ?? [];
         if (!Array.isArray(incoming)) throw new ApiError(`${track}: sessions must be a list.`, 400);
         const have = new Set(store.sessions.map((s) => `${s[key]}@${s.started_at}`));
         let count = 0;
         for (const raw of incoming) {
-          if (!raw || typeof raw[key] !== "string" || typeof raw.started_at !== "number") {
+          if (!raw || !isId(raw[key]) || typeof raw.started_at !== "number") {
             throw new ApiError(`${track}: a session is missing its ${key} or started_at.`, 400);
           }
           if (have.has(`${raw[key]}@${raw.started_at}`)) continue;
@@ -1367,6 +1723,16 @@ export function createBackend(deps) {
         store.sessions.sort((a, b) => a.started_at - b.started_at);
         added[track] = count;
       }
+      for (const [name, label] of Object.entries(LISTS)) {
+        const store = listOf(name);
+        added[name] = 0;
+        for (const raw of Array.isArray(body[name]?.items) ? body[name].items : []) {
+          if (store.items.some((x) => x[label] === raw?.[label] && x.created_at === raw?.created_at)) continue;
+          const times = { created_at: Number(raw?.created_at) || clock(), updated_at: Number(raw?.updated_at) || clock() };
+          store.items.push({ id: store.nextId++, ...CLEAN[name](raw), ...times });
+          added[name] += 1;
+        }
+      }
       return { ok: true, added };
     },
   };
@@ -1376,6 +1742,7 @@ export function createBackend(deps) {
   const E = endpoints;
   const D = design;
   const A = algo;
+  const B = behavioral;
   const ROUTES = [
     ["GET", /^\/api\/problems$/, E.listProblems],
     ["GET", /^\/api\/problems\/([\w-]+)\/([\w-]+)$/, E.study],
@@ -1392,6 +1759,9 @@ export function createBackend(deps) {
     ["POST", /^\/api\/sessions\/(\d+)\/lint$/, E.lint],
     ["POST", /^\/api\/format$/, E.format],
     ["POST", /^\/api\/sessions\/(\d+)\/end$/, E.end],
+    ["POST", /^\/api\/sessions\/(\d+)\/hints$/, E.hint],
+    ["GET", /^\/api\/sessions\/(\d+)\/interviewer$/, E.interviewer],
+    ["PUT", /^\/api\/sessions\/(\d+)\/feedback$/, E.feedback],
     ["GET", /^\/api\/sessions\/(\d+)\/review$/, E.review],
     ["GET", /^\/api\/history$/, E.history],
     ["GET", /^\/api\/backup$/, backup.export],
@@ -1411,6 +1781,7 @@ export function createBackend(deps) {
     ["POST", /^\/api\/design\/sessions\/(\d+)\/end$/, D.end],
     ["GET", /^\/api\/design\/sessions\/(\d+)\/review$/, D.review],
     ["PUT", /^\/api\/design\/sessions\/(\d+)\/assessment$/, D.assess],
+    ["PUT", /^\/api\/design\/sessions\/(\d+)\/feedback$/, D.feedback],
     ["GET", /^\/api\/design\/history$/, D.history],
     ["GET", /^\/api\/algo\/problems$/, A.listProblems],
     ["GET", /^\/api\/algo\/problems\/([\w-]+)\/([\w-]+)$/, A.study],
@@ -1427,19 +1798,72 @@ export function createBackend(deps) {
     ["POST", /^\/api\/algo\/sessions\/(\d+)\/lint$/, A.lint],
     ["POST", /^\/api\/algo\/sessions\/(\d+)\/end$/, A.end],
     ["GET", /^\/api\/algo\/sessions\/(\d+)\/review$/, A.review],
+    ["POST", /^\/api\/algo\/sessions\/(\d+)\/hints$/, A.hint],
+    ["GET", /^\/api\/algo\/sessions\/(\d+)\/interviewer$/, A.interviewer],
+    ["PUT", /^\/api\/algo\/sessions\/(\d+)\/feedback$/, A.feedback],
     ["GET", /^\/api\/algo\/history$/, A.history],
+    ["GET", /^\/api\/behavioral\/questions$/, B.listQuestions],
+    ["GET", /^\/api\/behavioral\/questions\/([\w-]+)$/, B.study],
+    ["GET", /^\/api\/behavioral\/guide$/, B.guide],
+    ["GET", /^\/api\/behavioral\/active$/, B.active],
+    ["POST", /^\/api\/behavioral\/sessions$/, B.start],
+    ["GET", /^\/api\/behavioral\/sessions\/(\d+)$/, B.session],
+    ["GET", /^\/api\/behavioral\/sessions\/(\d+)\/timer$/, B.timer],
+    ["PUT", /^\/api\/behavioral\/sessions\/(\d+)\/answers$/, B.save],
+    ["POST", /^\/api\/behavioral\/sessions\/(\d+)\/hints$/, B.hint],
+    ["GET", /^\/api\/behavioral\/sessions\/(\d+)\/interviewer$/, B.interviewer],
+    ["POST", /^\/api\/behavioral\/sessions\/(\d+)\/pause$/, B.pause],
+    ["POST", /^\/api\/behavioral\/sessions\/(\d+)\/resume$/, B.resume],
+    ["POST", /^\/api\/behavioral\/sessions\/(\d+)\/end$/, B.end],
+    ["GET", /^\/api\/behavioral\/sessions\/(\d+)\/review$/, B.review],
+    ["PUT", /^\/api\/behavioral\/sessions\/(\d+)\/assessment$/, B.assess],
+    ["PUT", /^\/api\/behavioral\/sessions\/(\d+)\/feedback$/, B.feedback],
+    ["GET", /^\/api\/behavioral\/history$/, B.history],
+    ["GET", /^\/api\/(stories|plans)$/, lists.all],
+    ["POST", /^\/api\/(stories|plans)$/, lists.add],
+    ["PUT", /^\/api\/(stories|plans)\/(\d+)$/, lists.change],
+    ["DELETE", /^\/api\/(stories|plans)\/(\d+)$/, lists.remove],
     ["GET", /^\/api\/(design|algo)\/foundations$/, learn.list],
     ["GET", /^\/api\/(design|algo)\/foundations\/([\w-]+)$/, learn.page],
     ["GET", /^\/api\/(tech)\/pages$/, learn.list],
     ["GET", /^\/api\/(tech)\/pages\/([\w-]+)$/, learn.page],
     ["GET", /^\/api\/(tech)\/pages\/([\w-]+)\/files$/, learn.files],
   ];
-  // Routes whose first captured group is a session id.
-  const ID_ROUTES = new Set([
-    E.session, E.timer, E.save, E.pause, E.resume, E.run, E.submit, E.scratch, E.lint, E.end, E.review,
-    D.session, D.timer, D.save, D.pause, D.resume, D.hint, D.interviewer, D.end, D.review, D.assess,
-    A.session, A.timer, A.save, A.pause, A.resume, A.run, A.submit, A.scratch, A.lint, A.end, A.review,
-  ]);
+  // Routes whose first captured group is a session id, by track.
+  const SESSION_ROUTES = [
+    [E, "coding", getSession, (s) => s.problem_id],
+    [A, "algo", getAlgoSession, (s) => s.problem_id],
+    [D, "design", getDesignSession, (s) => s.question_id],
+    [B, "behavioral", getBehavioral, () => "all"],
+  ];
+  const SESSION_CALLS = ["session", "timer", "save", "pause", "resume", "run", "submit", "scratch", "lint", "hint", "feedback", "interviewer", "assess", "end", "review"];
+  const sessionRoute = new Map(SESSION_ROUTES.flatMap((r) => SESSION_CALLS.filter((c) => r[0][c]).map((c) => [r[0][c], r])));
+
+  // The item whose details a request needs, as [track, id], or null. Starts that name no item
+  // get their random one here, so its details can load first.
+  function needs(fn, args, body) {
+    const own = sessionRoute.get(fn);
+    if (own) {
+      const [, track, get, itemOf] = own;
+      return [track, itemOf(get(args[0]))];
+    }
+    if (fn === E.study) return ["coding", problemData(args[0]).problem.id];
+    if (fn === A.study) return ["algo", algoData(args[0]).problem.id];
+    if (fn === D.study) return ["design", designData(args[0]).question.id];
+    if (fn === D.framework) return ["design", "framework"];
+    if ([B.study, B.guide, B.start].includes(fn)) return ["behavioral", "all"];
+    if (fn === E.start) return ["coding", problemData(body.problem_id ??= E.choose(body)).problem.id];
+    if (fn === A.start) return ["algo", algoData(body.problem_id ??= A.choose(body)).problem.id];
+    if (fn === D.start) return ["design", designData(body.question_id ??= D.choose(body)).question.id];
+    if (fn === learn.page || fn === learn.files) {
+      const [track, slug] = args;
+      const card = foundations(track).cards.find((c) => c.slug === slug);
+      if (!card) throw new ApiError(`Unknown page '${slug}'`, 404);
+      if (fn === learn.files && !card.project) throw new ApiError(`Page '${slug}' has no project folder`, 404);
+      return [`learn-${track}`, fn === learn.files ? `${slug}.files` : slug];
+    }
+    return null;
+  }
 
   async function handle(method, path, body) {
     await loadBundle();
@@ -1448,8 +1872,14 @@ export function createBackend(deps) {
       if (!match) continue;
       readState();
       const args = match.slice(1);
-      if (ID_ROUTES.has(fn)) args[0] = Number(args[0]);
-      const out = fn(...args, body);
+      if (sessionRoute.has(fn)) args[0] = Number(args[0]);
+      const request = body && { ...body }; // needs() fills in a random start's pick
+      const item = needs(fn, args, request);
+      if (item) {
+        await ensure(item);
+        readState(); // another tab may have saved while the details loaded
+      }
+      const out = fn(...args, request);
       // Handlers that run code are async and store their own changes, before and after the run.
       if (out instanceof Promise) return structuredClone(await out);
       if (method !== "GET") persist();

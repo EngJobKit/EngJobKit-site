@@ -1,4 +1,4 @@
-"""The tech investigations, for the site build (tools/build_static.py publishes bundle()).
+"""The tech investigations, for the site build (tools/build_static.py).
 
 An investigation is one study page, tech/NN_slug.md (read by pages.py, like the foundations
 pages), about a small project in the folder next to it named after the page's slug
@@ -140,13 +140,3 @@ def card(page: pages.Page) -> dict:
 def page_payload(slug: str) -> dict:
     page = pages.get(pages_dir(), slug)
     return {**pages.payload(pages_dir(), slug), "project": card(page)["project"]}
-
-
-def bundle() -> dict:
-    """What tools/build_static.py publishes: the cards, each page, and each page's project."""
-    found = pages.list_pages(pages_dir())
-    return {
-        "cards": [card(p) for p in found],
-        "pages": {p.slug: page_payload(p.slug) for p in found},
-        "projects": {p.slug: info for p in found if (info := project(p)) is not None},
-    }

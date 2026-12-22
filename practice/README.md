@@ -7,11 +7,13 @@ skills, is in [../jobs/](../jobs/README.md); [the root README](../README.md) cov
 build. Commands below run from this folder (`cd practice`), with the virtual environment at the
 repo root (`..\.venv`).
 
-Practice for three kinds of software engineering interview: 90-minute, four-level coding
-assessments, classic algorithm problems against a 20 to 40-minute clock, and 45-minute system
-design rounds. You write code in Python, Java or C++. The home page lets you pick one. The algorithms and system design sections
-also have foundations pages to study from, with diagrams. A fourth section, tech investigations,
-studies one technology at a time through a small project you can run.
+Practice for four kinds of software engineering interview: 90-minute, four-level coding
+assessments, classic algorithm problems against a 20 to 40-minute clock, 45-minute system design
+rounds, and behavioral rounds you answer out loud. You write code in Python, Java or C++. An AI
+interviewer can sit in on any of them. History says what to practice next, and an interview plan
+lays the work out day by day. The algorithms and system design sections also have foundations
+pages to study from, with diagrams, and tech investigations study one technology at a time through
+a small project you can run.
 
 ## Overview
 
@@ -28,7 +30,7 @@ ahead, and tests you can't see. This app recreates those conditions in your brow
 shows where your time went against a pacing target for each level.
 
 It comes with ten problems. Each has four levels, shown and hidden tests, hints, a solution
-analysis and a reference solution:
+analysis and a reference solution in Python, Java and C++:
 
 - In-memory file store
 - Banking ledger
@@ -46,15 +48,16 @@ To add your own, see [Developing](#developing).
 ### Algorithms
 
 The algorithms section practices the classic data structures and algorithms round. You get one
-problem and write a `Solution` class in Python, Java or C++. The clock is 20 minutes for Easy, 30 for Medium and
-40 for Hard. **Run** checks your code against the examples. **Submit** adds hidden tests, from edge
-cases to inputs big enough that only an efficient algorithm finishes in time. So a correct brute
-force still fails. Afterwards the review shows hints and an explanation with diagrams, which
-includes the commented reference solution.
+problem and write a `Solution` class in Python, Java or C++. The clock is 20 minutes for Easy, 30
+for Medium and 40 for Hard. **Run** checks your code against the examples. **Submit** adds hidden
+tests, from edge cases to inputs big enough that only an efficient algorithm finishes in time. So
+a correct brute force still fails. Afterwards the review shows hints and an explanation with
+diagrams, which includes the commented reference solution in each language.
 
-It comes with 45 problems (10 Easy, 31 Medium, 4 Hard) on hashing, two pointers, sliding windows,
-binary search, intervals, linked lists, stacks, heaps, trees, graphs, greedy choices and dynamic
-programming. Filter them by difficulty, pattern or status, or start a random one.
+It comes with 55 problems (11 Easy, 38 Medium, 6 Hard) on hashing, two pointers, sliding windows,
+binary search, intervals, linked lists, stacks and monotonic stacks, heaps, trees, tries, graphs,
+union-find, backtracking, bit manipulation, greedy choices and dynamic programming. Filter them by
+difficulty, pattern or status, or start a random one.
 
 ### Foundations
 
@@ -80,11 +83,10 @@ to edit them.
 The system design section practices the 45-minute design round. You get one deliberately vague
 prompt and design it on one whiteboard of text, shapes, lines and arrows. The framework guide
 teaches seven steps to work through, READDDD: requirements, estimates, API, data model, diagram
-(high level), deep dives and done (wrap-up). An AI interviewer (Claude, Gemini or ChatGPT with
-your own key, or any AI agent by copy and paste), strict or helpful, gives hints when you ask, and
-you can record yourself talking it through (sound only). Nothing is auto-graded. Afterwards you
-compare your board with a reference design and tick a self-review checklist, and that is your
-score.
+(high level), deep dives and done (wrap-up). An [AI interviewer](#the-ai-interviewer) answers
+questions or asks its own, and you can record yourself talking it through (sound only).
+Afterwards you compare your board with a reference design and tick a self-review checklist: that is
+your score. The interviewer can also write feedback on the board and what you said.
 
 It comes with ten questions. Each has hints, key points to check yourself against and a reference
 design:
@@ -102,6 +104,18 @@ design:
 
 A framework guide (System design > Read the framework guide) explains what each step should
 produce, what interviewers grade and the common mistakes, with a worked example.
+
+### Behavioral
+
+The behavioral section has 20 questions on eight themes (conflict, leadership, failure, ambiguity,
+impact, growth, collaboration and motivation). Answer one, or a round of several on different
+themes, out loud or in writing, about seven minutes each. The review shows what interviewers
+listen for, what a senior answer adds, the usual mistakes and an example answer. A guide covers
+how to build and tell a story.
+
+The **story bank** holds your own stories by theme, so each question shows the ones that fit it.
+Write them in the app, or import the `behavioral-stories.md` that the Job search section's
+career-record skill writes.
 
 ### Tech investigations
 
@@ -182,19 +196,18 @@ headers with the same clang the browser runs. From the repo root:
 python serve.py    # makes .venv if needed, builds site/, opens http://127.0.0.1:8765/
 ```
 
-That builds the whole site: the landing page, this section in `site/practice/` and the Jobs
-section in `site/jobs/`. `--no-build` serves the last build again, and `--port 9000` and
-`--no-browser` change how it serves. To only build `site/` (gitignored), run
-`.venv\Scripts\python build.py`. `tools\build_static.py --serve`, run in this folder with that
-Python, builds and serves this section alone, in `practice/site/` (its "Job search" link has
-nothing to go to there). The first build downloads the runtimes your code runs with in the browser, Pyodide
-(Python), ruff, javac with TeaVM (Java) and clang (C++), plus Transformers.js and ONNX Runtime
-Web, which transcribe design recordings. They come from the npm registry at pinned versions;
-the build checks them against their published hashes and keeps them in `practice/.cache/` for
-later builds, with the precompiled headers (about half a minute to make). The local server only hands the
-files to the browser and listens on 127.0.0.1. Any static file server would do, but opening
-`site/index.html` as a file won't work: browsers don't run its modules and workers from a
-`file://` page.
+That builds the whole site: the landing page, this section in `site/practice/` and the Jobs section
+in `site/jobs/`. `--no-build` serves the last build again, and `--port 9000` and `--no-browser`
+change how it serves. To only build `site/` (gitignored), run `.venv\Scripts\python build.py`.
+`tools\build_static.py --serve`, run in this folder with that Python, builds and serves this
+section alone, in `practice/site/` (its "Job search" link has nothing to go to there). The first
+build downloads the runtimes your code runs with in the browser, Pyodide (Python), ruff, javac with
+TeaVM (Java) and clang (C++), plus Transformers.js and ONNX Runtime Web, which transcribe recorded
+answers. They come from the npm registry at pinned versions; the build checks them against their
+published hashes and keeps them in `practice/.cache/` for later builds, with the precompiled
+headers (about half a minute to make). The local server only hands the files to the browser and
+listens on 127.0.0.1. Any static file server would do, but opening `site/index.html` as a file
+won't work: browsers don't run its modules and workers from a `file://` page.
 
 A local copy keeps its own history, separate from the live site's (see
 [Your history](#your-history)).
@@ -205,13 +218,21 @@ A local copy keeps its own history, separate from the live site's (see
 `master`: it builds it with the root `build.py`, runs this section's and the Jobs section's test
 suites and deploys `site/`. One-time setup, in Settings > Pages: set Source to GitHub Actions, set
 Custom domain to `engjobkit.com` (with its DNS pointed at GitHub Pages; no `CNAME` file is needed)
-and turn on Enforce HTTPS. A practice route on the landing page (such as
-`https://engjobkit.com/#/algo`) is sent on to `practice/`.
+and turn on Enforce HTTPS.
+
+**Addresses.** Every problem, study page and list has its own address, such as
+`https://engjobkit.com/practice/algorithms/coin-change/`. The build writes an HTML file there with
+the page's text, title, description and link preview (`engjobkit/sitepages.py`), so search engines
+and shared links work, and the app takes over once it loads. Hints and solutions have pages too,
+which ask search engines not to index them. Inside the app and in the content, pages go by routes
+such as `#/algo/problem/a05_coin_change`; `routes.js` and `urls.py` map one to the other. Old links
+with those routes still work, also on the landing page (`https://engjobkit.com/#/algo`). Sessions
+and reviews have only a route, since they exist only in your browser.
 
 Everything the browser runs is in the site, so it gives the answers away to anyone who looks: every
 problem's tests, hidden ones included, are in `tests/`, and the reference solutions, explanations
-and reference designs are in `data.json`. The app itself shows hidden tests only as pass counts,
-and asks before opening a spoiler.
+and reference designs are in `data/`. The app itself shows hidden tests only as pass counts, and
+asks before opening a spoiler.
 
 ## Screenshots
 
@@ -219,7 +240,7 @@ The session screenshots use demo questions that aren't in the practice set ("Par
 coding, "Daily Temperatures" for algorithms, "Pastebin" for system design), so they don't spoil the
 real ones.
 
-**Home:** choose coding, algorithms, system design or the tech investigations.
+**Home:** what to do next, then the kinds of practice.
 
 ![Home page with a card for each kind of practice](docs/screenshots/home.png)
 
@@ -243,7 +264,8 @@ then the analysis, hints, reference solution, your code and a timeline.
 
 ![Review page for a finished session](docs/screenshots/review.png)
 
-**History:** every attempt, newest first.
+**History:** what to do next, what's due for another try, your strengths by pattern, and every
+attempt.
 
 ![History page](docs/screenshots/history.png)
 
@@ -295,8 +317,8 @@ link to the section of the guide that explains it.
   - **Pausable:** pausing blurs the problem and your code and makes the editor read-only.
     Every pause is recorded in your history.
 - **Pick a language:** Python, Java or C++ (the page remembers it). Each gets its own starter
-  code, stubs, tests view and scratch file. The hints, the solution analysis and the reference
-  solution stay in Python.
+  code, stubs, tests view, scratch file and reference solution. The hints and the solution
+  analysis stay in Python.
 - **Levels are revealed one at a time.** Level N+1 unlocks when *every* shown and hidden test for
   levels 1..N passes, so a regression in an earlier level blocks the unlock.
 - **Run** (`Ctrl+Enter`) runs the shown tests with full detail: each call, the expected value,
@@ -378,8 +400,8 @@ Whatever ends a test, the next one starts in a fresh copy of the program.
 - **Lint and format** work as for coding, except that camelCase method names are allowed, because
   the problems use them. The rules are in `engjobkit/user_ruff_algo.toml`.
 - **In Java and C++** the statement shows the method's signature in that language, and lists,
-  trees and graphs are the usual `ListNode`, `TreeNode` and `Node` classes. The explanation and
-  its solution are in Python.
+  trees and graphs are the usual `ListNode`, `TreeNode` and `Node` classes. The explanation's code
+  is in Python, with the solution in all three.
 - **End session** opens the review: the timed result and the result including overtime, then
   tabs for the explanation (with the commented solution), hints, your code, the problem and a timeline of
   runs and submits. Links at the top lead to the foundations sections the problem builds on.
@@ -406,36 +428,6 @@ they stay locked while a session on that problem is running.
   two-way or plain, dashed, and labeled. Anything placed entirely inside a shape moves with it,
   and double-clicking inside a big box away from its label adds text there. Undo, copy and paste,
   zoom and Fit work as usual. The board saves every few seconds.
-- **AI interviewer:** below the question, with two profiles. **Strict** answers yes or no and little
-  else; **Helpful** answers in about three sentences of background or a follow-up nudge. Ask a
-  question, or leave it blank for a hint on where you are. Each request carries the question, the
-  time used, the board as text, the hints so far and, if you record, a transcript of what you
-  said (see Record).
-  - With your own API key for **Claude**, **Gemini** or **ChatGPT** (AI settings), the page asks
-    that service's API directly: the Claude API, the Gemini API or the OpenAI API. Each service
-    has its own key and model; pick a suggested model or type any model ID. Keys stay in this
-    browser: for the tab only, or remembered if you tick the box. These requests also carry the
-    question's interviewer notes (key points and the reference design) so verdicts are grounded;
-    the interviewer is told never to reveal them. Opening AI settings pauses a pausable session,
-    which stays paused until you press Resume; a strict session's clock keeps running.
-  - With no key, **Copy prompt** puts the request on the clipboard, without the notes, for any AI
-    agent. Paste its reply back to log it.
-
-  Every hint is logged with its time, shown on the review and counted in history.
-- **Record:** captures sound only, for listening back to how you explained things. It pauses with
-  the session and stops when the session ends. Recordings stay in this browser (IndexedDB), are
-  not part of the history export, and can be played, downloaded or deleted on the review.
-  - Record first asks which speech model to use: **Small and fast** (Whisper tiny.en, 39M
-    parameters, 44 MB, about twice as fast, mishears more words) or **Large and accurate**
-    (Whisper base.en, 74M parameters, 80 MB, better with technical terms). Your last choice is
-    preselected, and a model already in this browser says so. The model starts loading as soon
-    as you pick it, with its progress beside Record. It downloads from Hugging Face the first
-    time only: the browser keeps it (Cache Storage), so after that it loads with no network,
-    offline too. While it records, the page transcribes it in the background with that Whisper
-    model (Transformers.js), in this browser: the audio is never uploaded. The transcript, with
-    session times, is saved with the recording, and every interviewer request carries it, so it
-    goes to the AI service you use. A request waits a few seconds while the last stretch is
-    transcribed; **Skip** sends it without the transcript.
 - **No spoilers while you work.** The hints, key points and reference design stay hidden until
   the session ends.
 - **At 0:00** you can keep going; the extra time shows as overtime.
@@ -449,13 +441,88 @@ Each question card also has **Hints** and **Reference design** buttons. As with 
 you to confirm first on a question you haven't attempted, and they stay locked while a session on
 that question is running.
 
+## How a behavioral session works
+
+- **Pick a question**, or a round of four on different themes, then the timer mode. The clock is
+  seven minutes a question for the whole round; **Next question** moves on when you're done.
+- **Answer out loud or in writing.** Record keeps the sound and transcribes it as you speak. The
+  answer box counts words and says how long they take to say. **Your stories** opens your story
+  bank, the ones that fit the question's theme first.
+- **The interviewer follows up** when you ask: **Probing** asks what a real one would ask next
+  about the answer you gave.
+- **End & review** shows what each question looks for, the key points to tick (your score), the
+  usual mistakes and an example answer, next to what you wrote.
+
+## The AI interviewer
+
+Every kind of session has one, with three profiles:
+
+- **Strict** answers yes or no and little else.
+- **Helpful** answers in about three sentences of background or a follow-up nudge.
+- **Probing** asks the follow-ups a real interviewer would and pushes back on your answers. With
+  your own key it can also interrupt every few minutes, if you tick the box.
+
+Ask a question, or leave it blank for a hint on where you are (for Probing, its next question).
+Each request carries the question, the time used, your work (the board as text, your code or your
+written answer), the conversation so far and, if you record, a transcript of what you said. Every
+exchange is logged with its time, shown on the review and counted in history.
+
+There are two ways to run it:
+
+- **With your own API key** for **Claude**, **Gemini** or **ChatGPT** (AI settings), the page asks
+  that service's API directly: the Claude API, the Gemini API or the OpenAI API. Each service has
+  its own key and model; pick a suggested model or type any model ID. Keys stay in this browser:
+  for the tab only, or remembered if you tick the box. These requests also carry the interviewer's
+  notes (key points and the reference design or solution) so its answers are grounded; it's told
+  never to reveal them. Opening AI settings pauses a pausable session, which stays paused until
+  you press Resume; a strict session's clock keeps running.
+- **With no key**, **Copy prompt** puts the request on the clipboard, without the notes, for any
+  AI agent. Paste its reply back to log it.
+
+**Feedback.** On the review, the interviewer reads your work, the transcript and the conversation
+against the reference and writes a verdict with scores, what you covered and what to work on. It's
+saved with the session. It works both ways, with a key or by copy and paste.
+
+**Record**, in every session, captures sound only, for listening back to how you explained things.
+It pauses with the session and stops when the session ends. Recordings stay in this browser
+(IndexedDB), are not part of the history export, and can be played, downloaded or deleted on the
+review.
+
+- Record first asks which speech model to use: **Small and fast** (Whisper tiny.en, 39M
+  parameters, 44 MB, about twice as fast, mishears more words) or **Large and accurate**
+  (Whisper base.en, 74M parameters, 80 MB, better with technical terms). Your last choice is
+  preselected, and a model already in this browser says so. The model starts loading as soon
+  as you pick it, with its progress beside Record. It downloads from Hugging Face the first
+  time only: the browser keeps it (Cache Storage), so after that it loads with no network,
+  offline too. While it records, the page transcribes it in the background with that Whisper
+  model (Transformers.js), in this browser: the audio is never uploaded. The transcript, with
+  session times, is saved with the recording, and every interviewer request carries it, so it
+  goes to the AI service you use. A request waits a few seconds while the last stretch is
+  transcribed; **Skip** sends it without the transcript.
+
+## What to practice next
+
+**History** is more than a list of attempts:
+
+- **Do this next** picks one thing, and says why. The front page shows it too.
+- **Due for another try** brings problems back: solve one in time and it returns after 7 days, then
+  21, 60 and 120; miss it and it's back within the week.
+- **Algorithms by pattern** shows how strong you are in each, weakest first. Recent attempts count
+  for more.
+- Practice by week, and where the clock beats you in the coding assessment.
+
+**An interview plan** (Plan in the top bar) takes the interview's date, its rounds and how long you
+have each day, and lays out what to do on each day until then, from the same reasoning. If you use
+the [job tracker](../jobs/README.md) in the same browser, it offers the applications waiting on an
+assessment or an interview. All of it is worked out in the browser (`coach.js`), without AI.
+
 ## Your history
 
 Your attempts are saved in the browser's localStorage, separately for each browser and each site
-address: the live site and a local copy keep separate histories. **Export history** on the coding
-History page saves every track's attempts to a JSON file, and **Import history** adds a file's
-attempts to the browser's (ones it already has are skipped). That's how to keep a backup or move
-to another browser. Clearing the site's data in the browser resets it.
+address: the live site and a local copy keep separate histories. **Export history** on the
+History page saves every track's attempts, your stories and your interview plans to a JSON file,
+and **Import history** adds a file's to the browser's (ones it already has are skipped). That's how
+to keep a backup or move to another browser. Clearing the site's data in the browser resets it.
 
 Before the app moved into the browser, a local server kept history in `data/prac.db` (SQLite).
 `tools/export_history.py` writes that to a file Import history accepts:
@@ -473,8 +540,11 @@ the sessions, the clock, the scoring, your code and ruff.
 
 - **There is no server.** The pages call `api()` (`common.js`), which lands in `backend.js`: it
   answers with the JSON the pages expect, and keeps the sessions, the clock, the level gating,
-  the scoring and your history in localStorage. Questions, study pages and reviews come from
-  `data.json`, and a problem's tests from `tests/<track>/<id>.json` the first time you run it.
+  the scoring and your history in localStorage. `data.json` is a small index of what the lists
+  show; a problem's or a study page's text comes from `data/<track>/<id>.json` when you open it,
+  and a problem's tests from `tests/<track>/<id>.json` the first time you run it.
+- **Every public page is also a file.** `sitepages.py` writes an HTML page for each address, with
+  the page's text and its title, description and link preview. `app.js` then takes over in place.
 - **Code runs in a Web Worker.** `python.js` hands each Run, Submit or Run scratch to a fresh
   worker (`py-worker.js`, with Pyodide and `runner.py` loaded) and starts the next one ahead of
   time. The page enforces the limits by ending the worker: the whole run at 10 s, and a call with
@@ -506,16 +576,16 @@ the sessions, the clock, the scoring, your code and ruff.
   levels.
 - **The timer is wall clock minus recorded pauses**, saved with the session, so refreshing or
   closing the tab changes nothing.
-- **System design and algorithms reuse the same clock.** `backend.js` keeps each track's
-  sessions apart and runs the same timer, pause and finish code for all three. Questions and the
-  framework are plain files in `designs/`, read by `designs.py`. `algorithms.py` reads
-  `algorithms/<id>/`. Tests are stored as plain lists, and the runner gets each problem's
-  options: adapters that build linked lists, trees and graphs before the call, an answer
-  comparison that ignores order or calls the problem's own validator, and a per-test time limit
-  that stops a submit at the first test that's too slow.
+- **Every track reuses the same clock.** `backend.js` keeps each track's sessions apart and runs
+  the same timer, pause and finish code for all four. System design questions and the framework are
+  plain files in `designs/`, read by `designs.py`; behavioral ones are in `behavioral/`, read by
+  `behavioral.py`. `algorithms.py` reads `algorithms/<id>/`. Tests are stored as plain lists, and
+  the runner gets each problem's options: adapters that build linked lists, trees and graphs before
+  the call, an answer comparison that ignores order or calls the problem's own validator, and a
+  per-test time limit that stops a submit at the first test that's too slow.
 - **Study pages are markdown, rendered at build time.** Python-Markdown renders the foundations
   pages and the tech investigations (`pages.py`, which also builds their tables of contents and
-  section links), the statements, explanations and reference designs into `data.json`. A tech
+  section links), the statements, explanations and reference designs into `data/`. A tech
   page's ```` ```include ```` blocks are replaced with the project files they name, and `tech.py`
   adds the whole project for the file browser. The browser colours Python, TypeScript, CSS, JSON,
   HTML and Markdown with Monaco's tokenizers, without loading an editor. `diagrams.py` draws the
@@ -541,15 +611,19 @@ engjobkit/           runner.py (runs the tests, in the browser and for the build
                      (the Java and C++ versions of each problem), and the Python that renders the
                      content into the site
 problems/<pid>/      what the app reads: statements, review pages, built tests.json and stubs.json
-reference/<pid>/     SPOILERS: reference solution, test source, random generator, mutants
+reference/<pid>/     SPOILERS: reference solution (Python, Java, C++), test source, random
+                     generator, mutants
 algorithms/<id>/     algorithm problems: problem.json, statement.md, test inputs (cases.py) and
-                     the built tests.json; SPOILERS: hints.md, explanation.md, solution.py
+                     the built tests.json; SPOILERS: hints.md, explanation.md, solution.py,
+                     solution.java, solution.cpp
 algorithms/foundations/  the algorithms foundations pages (markdown)
 designs/<qid>/       system design questions: design.json (prompt, hints, key points) and
                      reference.md (SPOILER: the reference design)
 designs/foundations/ the system design foundations pages (markdown)
 designs/framework.*  the framework guide (the seven steps) and the self-review checklist; the
                      JSON's step titles only label old sessions' per-step notes
+behavioral/          questions.json (the questions, with what a good answer covers and an example)
+                     and guide.md
 tech/NN_slug.md      a tech investigation's page (markdown, with ```include blocks)
 tech/<slug>/         the project it walks through, named after the page's slug, e.g.
                      tech/react-swapi/ for 01_react_swapi.md (a Vite + React app; npm install
@@ -557,7 +631,9 @@ tech/<slug>/         the project it walks through, named after the page's slug, 
 tools/               build_static.py (build the site; --serve serves it), build_problem.py
                      (compile and verify problems), dsl.py (test format parser), build_algo.py
                      (build and verify algorithm problems), check_content.py (check the study
-                     pages' diagrams and links), export_history.py (old history to an import file),
+                     content's diagrams, links and missing parts), check_solutions.mjs (run Java or
+                     C++ solutions on the built site), export_history.py (old history to an import
+                     file),
                      build_cpp_pch.mjs (precompiles the C++ headers for build_static.py)
 tests/               the Python tests (unittest); tests/js/ the browser side, run in Node
 docs/                README screenshots, architecture diagrams (SVG, edit them directly) and
@@ -565,8 +641,8 @@ docs/                README screenshots, architecture diagrams (SVG, edit them d
 ```
 
 The hidden tests are in `problems/<pid>/tests.json` and `algorithms/<id>/tests.json`, the
-reference solutions are in `reference/` and `algorithms/<id>/solution.py` (and some in Java and
-C++ in `tests/js/solutions/`), and the reference designs are in `designs/<qid>/reference.md`.
+reference solutions are in `reference/<pid>/` and `algorithms/<id>/` (`solution.py`,
+`solution.java` and `solution.cpp`), and the reference designs are in `designs/<qid>/reference.md`.
 Don't open them before you've practiced.
 
 ## Developing
@@ -578,7 +654,7 @@ cd practice
 node --test "tests/js/*.test.mjs"                       # backend, every problem in Pyodide, ruff, Java, C++
 ..\.venv\Scripts\python tools\build_problem.py --all    # rebuild and verify all problems
 ..\.venv\Scripts\python tools\build_algo.py --check     # verify every algorithm problem (no writes)
-..\.venv\Scripts\python tools\check_content.py          # diagrams and links in the study pages
+..\.venv\Scripts\python tools\check_content.py          # diagrams, links and missing parts in the content
 ..\.venv\Scripts\python -m ruff check . && ..\.venv\Scripts\python -m ruff format --check engjobkit tools tests algorithms designs
 ```
 
@@ -591,24 +667,25 @@ so build it first; they test what ships. They run
 `backend.js` against the real `data.json` with fakes for Python and ruff, every reference solution
 against every test in Pyodide within the time limits the page enforces, `python.js` through its
 real worker script (a stand-in gives Node the browser's `Worker`), and ruff's WebAssembly build
-against native ruff. `java.test.mjs` and `cpp.test.mjs` compile with the site's own javac and
-clang: that solutions pass and fail as they should, that a crash fails only its test, the time
-limits, and that every problem's starter code builds without a warning and runs, at every level.
-They take a couple of minutes.
+against native ruff. `coach.test.mjs` checks what History and the plan suggest, and
+`routes.test.mjs` that every address in the site leads to a page.
 
-`languages.test.mjs` is the quicker basic check of both languages, about a minute:
+Java and C++ are tested with the site's own javac and clang:
 
-- Correct solutions to 15 problems (`tests/js/solutions/<language>/<id>.java` or `.cpp`) must pass
-  every test, hidden ones included, at the page's time limits. Together they use every argument
-  and return type, adapter and answer comparison the problems have, and a test fails when a new
-  problem brings one they don't: then add a solution to it.
-- `tests/js/apis/Scratch.java` and `scratch.cpp` run the standard library and language features
-  interview code uses (collections, streams, records, ranges, `std::format` and more) as scratch
-  files that check themselves.
-- `StringJoiner` and `throw` still don't compile, so the notes above stay true.
+- `sweep-java.test.mjs` and `sweep-cpp.test.mjs` take every problem. The reference solution must
+  pass every test, hidden ones included, at the page's time limits, and the starter code must
+  build without a warning and run at every level. That's over 200 builds a language, shared out
+  over worker threads (half the machine's cores).
+- `java.test.mjs` and `cpp.test.mjs` check that solutions fail as they should: a crash fails only
+  its test, compile errors mark their line, and slow code is too slow.
+- `languages.test.mjs` runs the standard library and language features interview code uses
+  (collections, streams, records, ranges, `std::format` and more, in `tests/js/apis/`), and checks
+  that `StringJoiner` and `throw` still don't compile, so the notes above stay true.
+
+While you write a solution, run just that one:
 
 ```
-node --test tests/js/languages.test.mjs
+node tools/check_solutions.mjs java a05_coin_change      # or cpp; no names for all of them
 ```
 
 `build_problem.py` compiles `reference/<pid>/tests.txt` into `tests.json`. The build fails if any of these checks fail:
@@ -629,14 +706,17 @@ one: `id` must match the folder name, `number` sets the order and `foundations` 
 sections to review) and a `reference.md` with the reference design. `tests/test_designs.py`
 checks that every question is complete.
 
+To add a behavioral question, add it to `behavioral/questions.json` (copy an existing one; ids and
+numbers go in order). `tools/check_content.py behavioral` reports missing parts.
+
 To write or edit a foundations page, an explanation or a reference design, see
 [docs/writing-content.md](docs/writing-content.md): the markdown, section links, Mermaid and the
 data-structure diagram blocks. Then run `tools/check_content.py`.
 
 To add a tech investigation, write the page as `tech/NN_slug.md` (`NN` sets the order, `slug`
-becomes the route `#/tech/<slug>`) and put the project, with its own tests and README, in
-`tech/<slug>/`: a folder with the page's slug is what gives the page its file browser. Show the
-project's files with ```` ```include ```` blocks (see
+becomes the route `#/tech/<slug>` and the address `/practice/tech/<slug>/`) and put the project,
+with its own tests and README, in `tech/<slug>/`: a folder with the page's slug is what gives the
+page its file browser. Show the project's files with ```` ```include ```` blocks (see
 [docs/writing-content.md](docs/writing-content.md#tech-investigations)), then run
 `tools/check_content.py tech`, which reports includes and links that don't resolve. The file
 browser lists every file except what the project's `.gitignore` ignores, `node_modules/`, build
@@ -663,7 +743,8 @@ uv run --extra deep pytest
 ```
 
 These environment variables point the build at other directories: `ENGJOBKIT_PROBLEMS` (problem
-set), `ENGJOBKIT_REFERENCE` (reference solutions shown on the review page), `ENGJOBKIT_ALGO` (algorithm problems and their foundations pages), `ENGJOBKIT_DESIGNS`
-(system design questions, foundations pages and framework) and `ENGJOBKIT_TECH` (tech
-investigations). The README screenshots were taken
+set), `ENGJOBKIT_REFERENCE` (reference solutions shown on the review page), `ENGJOBKIT_ALGO`
+(algorithm problems and their foundations pages), `ENGJOBKIT_DESIGNS` (system design questions,
+foundations pages and framework), `ENGJOBKIT_BEHAVIORAL` (behavioral questions and guide) and
+`ENGJOBKIT_TECH` (tech investigations). The README screenshots were taken
 with them set to throwaway demo sets.

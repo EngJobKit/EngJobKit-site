@@ -58,6 +58,11 @@ class MermaidLabelTests(unittest.TestCase):
             with self.subTest(body=body):
                 self.assertEqual(mermaid_errors(body), [])
 
+    def test_an_at_sign_in_a_label_is_flagged(self):
+        errors = mermaid_errors('flowchart LR\n  A["p99 @ 2 s"] --> B["a#64;b"]')
+        self.assertEqual(len(errors), 1)
+        self.assertIn("has an @; write it as #64;", errors[0])
+
 
 class CaptionTests(unittest.TestCase):
     def test_long_captions_are_flagged(self):
@@ -78,7 +83,50 @@ class FixtureContentTests(EnvCase):
         code, out = run_main()
         self.assertEqual(code, 0, out)
         self.assertIn("1 algorithm foundations pages, 2 algorithm problems", out)
-        self.assertIn("1 tech pages", out)
+        self.assertIn("1 coding problems, 2 behavioral questions, 1 tech pages", out)
+
+    def test_an_unknown_track_is_an_error_not_a_pass(self):
+        code, out = run_main("algorithm")
+        self.assertEqual(code, 2)
+        self.assertIn("Unknown: algorithm.", out)
+
+    def test_every_problem_needs_java_and_cpp_solutions(self):
+        (config.ALGO_DIR / "x01_pair_sum" / "solution.java").unlink()
+        (config.REFERENCE_DIR / "p0_counter" / "solution.cpp").unlink()
+        code, out = run_main("algorithms")
+        self.assertEqual(code, 1)
+        self.assertIn("algorithms/x01_pair_sum: no solution.java", out)
+        self.assertIn("reference/p0_counter: no solution.cpp", out)
+        self.assertEqual(out.count("ERROR"), 2, out)
+
+    def edit_question(self, **changes) -> str:
+        """The output of checking the behavioral track with the first question changed."""
+        path = config.BEHAVIORAL_DIR / "questions.json"
+        first, *rest = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps([{**first, **changes}, *rest]), encoding="utf-8")
+        code, out = run_main("behavioral")
+        self.assertEqual(code, 1, out)
+        return out
+
+    def test_behavioral_questions_need_every_part(self):
+        out = self.edit_question(pitfalls=[], senior="", outline={"situation": "s"})
+        self.assertIn("behavioral/b01_disagreement: pitfalls is missing or empty", out)
+        self.assertIn("behavioral/b01_disagreement: senior is missing or empty", out)
+        self.assertIn("outline needs action, result, situation, task", out)
+
+    def test_behavioral_ids_say_their_number_and_have_their_own_address(self):
+        self.assertIn("is number 1 in the list", self.edit_question(number=3))
+        out = self.edit_question(number=1, id="b01_guide")
+        self.assertIn("two pages would have the address /behavioral/guide/", out)
+
+    def test_links_to_behavioral_pages_are_checked(self):
+        out = self.edit_question(
+            example_md="[ok](#/behavioral/question/b02_outage) [bad](#/behavioral/question/b99_x)"
+            " [bad](#/behavioral/guide/nope)"
+        )
+        self.assertIn("link to unknown question #/behavioral/question/b99_x", out)
+        self.assertIn("link to unknown guide #/behavioral/guide/nope", out)
+        self.assertEqual(out.count("ERROR"), 2, out)
 
     def test_broken_tech_includes_and_links_are_reported(self):
         page = config.TECH_DIR / "01_demo.md"

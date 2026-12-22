@@ -1,0 +1,13 @@
+{
+  "id": "a55_counting_bits",
+  "number": 55,
+  "title": "Counting Bits",
+  "difficulty": "Easy",
+  "patterns": ["Bit manipulation", "Dynamic programming"],
+  "signature": "def countBits(self, n: int) -> list[int]:",
+  "foundations": [
+    "data-structures/bit-manipulation",
+    "dynamic-programming/when-to-use-dp",
+    "dynamic-programming/one-dimensional-dp"
+  ]
+}

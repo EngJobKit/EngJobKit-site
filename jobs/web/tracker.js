@@ -27,6 +27,7 @@ export const STATUS = {
 const ATS = { "greenhouse.io": "Greenhouse", "greenhouse-mail.io": "Greenhouse", "lever.co": "Lever", "ashbyhq.com": "Ashby",
   "myworkday.com": "Workday", "myworkdayjobs.com": "Workday", "icims.com": "iCIMS", "smartrecruiters.com": "SmartRecruiters",
   "jobvite.com": "Jobvite", "workablemail.com": "Workable", "linkedin.com": "LinkedIn", "indeedemail.com": "Indeed" };
+const TO_PREPARE = new Set(["assessment", "scheduling", "interviewing"]); // practice/…/plan.js plans for the same ones
 const ACTION = new Set(["assessment", "scheduling", "paperwork", "pending"]);
 const SORTS = {
   attention: { label: "Needs attention first", fwd: "Default order", rev: "Reversed" },
@@ -369,6 +370,8 @@ function trail(a, state, guide) {
     <div class="edit"><label for="${sid}">Status</label><select id="${sid}" data-act="override">${opts}</select>
       <button data-act="hide">${a.hidden ? "Restore to list" : "Not a job application"}</button></div>
     <p class="dim small">A status you set holds until a newer email arrives.</p>
+    ${TO_PREPARE.has(a.status) ? `<div class="handoff"><span class="lbl">Practice</span>
+      <a class="button-like primary" href="../practice/#/plan?${esc(new URLSearchParams({ app: a.key }))}">Plan your practice</a></div>` : ""}
     <div class="handoff"><span class="lbl">AI skills</span>
       <a class="button-like" href="${esc(params("interview-prep"))}">Interview prep</a>
       <a class="button-like" href="${esc(params("job-contacts"))}">Find contacts</a></div>

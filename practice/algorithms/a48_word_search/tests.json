@@ -1,0 +1,25 @@
+{
+"_generated": "by tools/build_algo.py from cases.py and solution.py; do not edit",
+"shown": [
+{"id":"s1","name":"Example 1","args":[[["C","A","R","T"],["O","N","E","S"],["D","E","B","U"]],"CANES"],"expect":true},
+{"id":"s2","name":"Example 2","args":[[["C","A","R","T"],["O","N","E","S"],["D","E","B","U"]],"ERE"],"expect":false},
+{"id":"s3","name":"Example 3","args":[[["C","A","R","T"],["O","N","E","S"],["D","E","B","U"]],"TEA"],"expect":false}
+],
+"hidden": [
+{"id":"h1","name":"one cell, the right letter","args":[[["Q"]],"Q"],"expect":true},
+{"id":"h2","name":"one cell, the wrong letter","args":[[["Q"]],"R"],"expect":false},
+{"id":"h3","name":"one cell, a longer word","args":[[["Q"]],"QQ"],"expect":false},
+{"id":"h4","name":"right to left in one row","args":[[["T","R","A","I","N"]],"NIART"],"expect":true},
+{"id":"h5","name":"upwards in one column","args":[[["P"],["O"],["T"],["S"]],"STOP"],"expect":true},
+{"id":"h6","name":"the edges don't wrap round","args":[[["A","X","B"],["X","X","X"],["C","X","X"]],"AB"],"expect":false},
+{"id":"h7","name":"rows don't run on","args":[[["X","X","A"],["B","X","X"]],"AB"],"expect":false},
+{"id":"h8","name":"a cell from a failed walk","args":[[["B","E"],["E","E"],["F","X"]],"BEEEF"],"expect":true},
+{"id":"h9","name":"the last letter is missing","args":[[["C","A","R","T"],["O","N","E","S"],["D","E","B","U"]],"CODEBUSY"],"expect":false},
+{"id":"h10","name":"round the edge of the board","args":[[["C","A","R","T"],["O","N","E","S"],["D","E","B","U"]],"CODEBUSTRA"],"expect":true},
+{"id":"h11","name":"every cell used","args":[[["A","B","C","D"],["H","G","F","E"],["I","J","K","L"],["P","O","N","M"]],"PONMLKJIHGFEDCBA"],"expect":true},
+{"id":"h12","name":"one letter too many","args":[[["A","A"],["A","A"]],"AAAAA"],"expect":false},
+{"id":"h13","name":"many false starts","args":[[["A","A","A","A","B"],["A","A","A","A","A"],["A","A","A","A","A"],["B","A","A","A","A"]],"AAAAAABB"],"expect":false},
+{"id":"h14","name":"8 x 8, all but the last letter","args":[[["R","K","E","R","W","R","J","Q"],["G","W","Y","N","F","E","V","D"],["P","U","H","G","Y","Q","R","Q"],["E","P","G","A","C","N","C","E"],["P","V","F","E","B","W","R","J"],["K","W","K","D","H","I","I","U"],["A","S","J","U","E","L","U","N"],["F","G","M","T","I","A","L","D"]],"ACNQYGNRWFEZ"],"expect":false,"limit_ms":500},
+{"id":"h15","name":"8 x 8, starts in the corner","args":[[["C","L","N","D","K","Y","R","Q"],["B","V","B","Y","X","I","E","O"],["X","B","U","R","Q","H","T","J"],["S","L","M","A","H","X","E","D"],["N","X","M","K","Y","L","I","U"],["M","T","T","B","V","N","W","R"],["T","G","U","Y","C","S","I","R"],["T","R","K","E","P","H","K","Z"]],"ZKHPEKUGRTTM"],"expect":true,"limit_ms":500}
+]
+}

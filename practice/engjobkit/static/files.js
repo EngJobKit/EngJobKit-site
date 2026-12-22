@@ -126,16 +126,6 @@ export async function renderFiles(slug, rawPath) {
     tree.querySelector("a.active")?.scrollIntoView({ block: "nearest" });
   };
 
-  // Opening a file swaps the view in place, so the tree keeps its folders and scroll position;
-  // back and forward come through the router as usual.
-  tree.addEventListener("click", (e) => {
-    const a = e.target.closest("a[data-path]");
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
-    history.pushState(null, "", a.getAttribute("href"));
-    show(a.dataset.path);
-    if (view.getBoundingClientRect().top < 0) view.scrollIntoView({ block: "start" });
-  });
   view.addEventListener("click", async (e) => {
     if (!e.target.closest("[data-copy]") || current?.text == null) return;
     try {
@@ -147,6 +137,15 @@ export async function renderFiles(slug, rawPath) {
   });
 
   show(decodePath(rawPath));
-  window.scrollTo(0, 0);
-  return undefined;
+  const leave = () => {};
+  // Another file of this project: swap the view in place, so the tree keeps its folders and its
+  // scroll position.
+  leave.stay = (route) => {
+    const base = `#/tech/${slug}/files`;
+    if (route !== base && !route.startsWith(`${base}/`)) return false;
+    show(decodePath(route.slice(base.length + 1)));
+    if (view.getBoundingClientRect().top < 0) view.scrollIntoView({ block: "start" });
+    return true;
+  };
+  return leave;
 }

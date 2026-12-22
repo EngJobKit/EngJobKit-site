@@ -26,14 +26,14 @@ export function toast(message, kind = "") {
   setTimeout(() => el.remove(), 4000);
 }
 
+// Open jobs (#/open) joins these once there's a position to show. Until then the landing page links to it.
 export function topnav(active) {
   const link = (key, href, label) => `<a href="${href}" class="${active === key ? "active" : ""}">${label}</a>`;
   return `<header class="topnav">
-    <a class="brand" href="../"><span class="brand-mark">&lt;/&gt;</span>Eng Job Kit</a>
+    <a class="brand" href="../"><span class="brand-mark">&lt;/&gt;</span><span class="brand-name">Eng Job Kit</span></a>
     <nav>
       ${link("skills", "#/skills", "AI skills")}
       ${link("tracker", "#/", "Tracker")}
-      ${link("open", "#/open", "Open jobs")}
     </nav>
     <span class="nav-spacer"></span>
     <a class="nav-out" href="../practice/">Interview practice →</a>

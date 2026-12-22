@@ -3,7 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Eng Job Kit</title>
+  <title>Eng Job Kit: interview practice and job search tools for engineers</title>
+  <meta name="description" content="Practice timed coding, algorithm, system design and behavioral interviews in your browser, with hidden tests and an AI interviewer, and track your job applications. Free, with no account.">
+  <link rel="canonical" href="https://engjobkit.com/">
+  <meta property="og:site_name" content="Eng Job Kit">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Eng Job Kit: interview practice and job search tools for engineers">
+  <meta property="og:description" content="Practice timed coding, algorithm, system design and behavioral interviews in your browser, with hidden tests and an AI interviewer, and track your job applications. Free, with no account.">
+  <meta property="og:url" content="https://engjobkit.com/">
+  <meta property="og:image" content="https://engjobkit.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <script>
     // Links from before the practice app moved to practice/ (such as #/problem/...) still work.
     const toPractice = () => { if (location.hash.startsWith("#/")) location.replace(`practice/${location.hash}`); };
@@ -12,41 +23,86 @@
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f8cff'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5M18 8l-4 16' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="practice/styles.css">
-  <link rel="stylesheet" href="jobs/jobs.css">
+  <link rel="stylesheet" href="home.css">
   <script type="module" src="practice/analytics.js"></script>
 </head>
 <body>
   <header class="topnav">
-    <a class="brand" href="./"><span class="brand-mark">&lt;/&gt;</span>Eng Job Kit</a>
+    <a class="brand" href="./" aria-current="page"><span class="brand-mark">&lt;/&gt;</span><span class="brand-name">Eng Job Kit</span></a>
     <nav>
       <a href="practice/">Interview practice</a>
       <a href="jobs/">Job search</a>
     </nav>
   </header>
-  <main class="page jobs">
-    <h1>Eng Job Kit</h1>
-    <p class="lead">Interview practice and job-search tools. Everything runs in your browser: no account, and your work is
-      saved on your device. Visits are counted with Cloudflare Web Analytics, without cookies (<a href="privacy.html">privacy</a>).</p>
-    <div class="home-grid">
-      <a class="home-card" href="practice/">
-        <h2>Interview practice</h2>
+  <main class="home">
+    <section class="hero">
+      <h1>Practice the whole engineering interview</h1>
+      <p class="hero-lead">Timed coding, algorithm, system design and behavioral rounds, with hidden tests, an AI
+        interviewer who asks follow-ups, and a full review at the end.</p>
+      <p class="hero-actions">
+        <a class="button primary" href="practice/algorithms/two-sum/">Try a problem</a>
+        <a class="button" href="practice/">See all practice</a>
+      </p>
+      <p class="hero-note">Free, with no account. Your work is saved in your browser.</p>
+      <img class="shot" src="images/session.webp" width="1280" height="800"
+        alt="A timed session: the interviewer's questions on the left, a Python solution in the editor, and the test results below it.">
+    </section>
+
+    <section>
+      <h2>Four kinds of round</h2>
+      <div class="rounds">
+        <a class="round" href="practice/coding/">
+          <h3>Coding assessment</h3>
+          <p>One problem in four levels, 90 minutes. Pass the hidden tests to unlock the next level.</p>
+          <span class="round-count">{{coding}} problems</span>
+        </a>
+        <a class="round" href="practice/algorithms/">
+          <h3>Algorithms</h3>
+          <p>Classic problems in Python, Java or C++, run and checked in your browser. Every one has an explained solution.</p>
+          <span class="round-count">{{algorithms}} problems</span>
+        </a>
+        <a class="round" href="practice/system-design/">
+          <h3>System design</h3>
+          <p>An open-ended question and a whiteboard. Compare your design with a full reference afterwards.</p>
+          <span class="round-count">{{designs}} questions</span>
+        </a>
+        <a class="round" href="practice/behavioral/">
+          <h3>Behavioral</h3>
+          <p>Answer out loud, take the follow-ups, and keep a bank of your own stories to answer from.</p>
+          <span class="round-count">{{behavioral}} questions</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="feature">
+      <div>
+        <h2>An interviewer who pushes back</h2>
+        <p>It reads your code or whiteboard and the transcript if you record yourself, then asks what a real interviewer
+          would. At the end it scores the round and names what to work on.</p>
+        <p>Use your own Claude, Gemini or ChatGPT key. Without one, copy the prompt into any AI agent and paste the reply back.</p>
+        <p><a href="practice/history/">Your history</a> then shows your weaker patterns, what's due for another try and what to
+          do next.</p>
+      </div>
+      <img class="shot" src="images/feedback.webp" width="830" height="599" loading="lazy"
+        alt="Example feedback after a session: a verdict, scores with reasons, and what to work on next.">
+    </section>
+
+    <section class="feature flip">
+      <div>
+        <h2>Then the job search</h2>
         <ul>
-          <li>Multi-level problems with hidden tests</li>
-          <li>Algorithms, system design and tech walkthroughs</li>
-          <li>Study pages and your attempt history</li>
+          <li><a href="jobs/">Application tracker</a>: finds your applications in the job mail you export from Gmail, and
+            shows where each one stands.</li>
+          <li><a href="jobs/#/skills">AI skills</a> for your own AI agent: find open positions, review your resume, fill in
+            an application and draft its answers. You check it and press Submit yourself.</li>
+          <li><a href="practice/plan/">Interview plan</a>: give the date and the rounds, and get a list for each day until then.</li>
         </ul>
-        <span class="go">Start practicing →</span>
-      </a>
-      <a class="home-card" href="jobs/">
-        <h2>Job search</h2>
-        <ul>
-          <li>Automatically track applications and visualize your progress</li>
-          <li>AI skills to auto apply, built individually for you and your career</li>
-          <li>AI skills to find open positions</li>
-        </ul>
-        <span class="go">Start searching →</span>
-      </a>
-    </div>
+      </div>
+      <img class="shot" src="images/tracker.webp" width="1037" height="425" loading="lazy"
+        alt="The application tracker with example companies: each application's status and latest email.">
+    </section>
+
+    <p class="hiring">Hiring software engineers? <a href="jobs/#/open">Post a position</a>.</p>
   </main>
   <footer class="site-footer">
     <span class="copyright">&copy; <span id="footer-year">2026</span> Eng Job Kit</span>

@@ -16,6 +16,8 @@ problems/<pid>/
   stubs.json              GENERATED (method stubs per level, from the reference signatures)
 reference/<pid>/
   solution.py             reference solution
+  solution.java           the same solution in Java and in C++, checked on the built site
+  solution.cpp
   tests.txt               test source (shown + hidden), see format below
   gen.py                  random sequence generator used by `@gen` tests
   mutants/*.py            deliberately buggy copies of solution.py
@@ -70,6 +72,10 @@ itself, so do not repeat those. Rules:
   from that method's own level statement**. It is copied into the user's starter stubs.
 - Helpers are private (`_name`). Code should be clean, idiomatic and readable: it is shown to the
   user as a model answer after the session. `ruff check` must pass.
+- `solution.java` and `solution.cpp` are the same design in each language's own style, with the
+  class and method names of its starter code (`addFile`, not `add_file`). `check_content.py` fails
+  without them. After building the site, `node tools/check_solutions.mjs java <pid>` (or `cpp`)
+  runs one against every test.
 
 ## Test source (`reference/<pid>/tests.txt`)
 

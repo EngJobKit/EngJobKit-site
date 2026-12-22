@@ -56,7 +56,6 @@ class FileStore {
   },
   crash: /NullPointerException/,
   thrown: /IllegalArgumentException/,
-  starterError: /UnsupportedOperationException/,
 });
 
 // compiled.js end to end: the compile worker (lang-compile.js) and a fresh run worker per job

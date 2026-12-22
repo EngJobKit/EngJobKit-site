@@ -21,14 +21,6 @@
   <script>document.getElementById("footer-year").textContent = new Date().getFullYear();</script>
   <div id="modal-root"></div>
   <div id="toast-root"></div>
-  <script src="vendor/monaco/vs/loader.js"></script>
-  <script>
-    window.monacoReady = new Promise((resolve) => {
-      // Absolute, because Monaco derives its web-worker URLs from this path.
-      require.config({ paths: { vs: new URL("vendor/monaco/vs", document.baseURI).href } });
-      require(["vs/editor/editor.main"], () => resolve(window.monaco));
-    });
-  </script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

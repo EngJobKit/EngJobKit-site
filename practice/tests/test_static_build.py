@@ -1,5 +1,6 @@
-"""The site build: relative URLs, a complete bundle, the test files the browser runs, the lint
-settings, and the pinned WebAssembly runtimes."""
+"""The site build: relative URLs, the index and each item's data file, the test files the browser
+runs, the lint settings, and the pinned WebAssembly runtimes. The pages themselves are in
+test_sitepages.py."""
 
 from __future__ import annotations
 
@@ -30,6 +31,9 @@ class StaticBuildTests(EnvCase):
     def data(self) -> dict:
         return json.loads((self.out / "data.json").read_text(encoding="utf-8"))
 
+    def details(self, path: str) -> dict:
+        return json.loads((self.out / "data" / f"{path}.json").read_text(encoding="utf-8"))
+
     def test_index_uses_relative_urls_and_loads_the_app_as_a_module(self):
         html = (self.out / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("/static/", html)  # a Pages site lives under /<repo>/, not at the root
@@ -49,28 +53,54 @@ class StaticBuildTests(EnvCase):
             self.assertTrue((self.out / name).exists(), name)
         self.assertFalse((self.out / "static-api.js").exists())
 
-    def test_bundle_has_every_view_the_ui_needs(self):
+    def test_a_coding_problems_data_has_every_view_the_ui_needs(self):
         data = self.data()
         self.assertEqual(data["levels"], [1, 2, 3, 4])
         self.assertTrue(data["conventions_html"])
-        (item,) = data["problems"]
+        self.assertEqual([p["problem"]["id"] for p in data["problems"]], ["p0_counter"])
+        item = self.details("coding/p0_counter")
         self.assertEqual(sorted(item["tests_source"]), ["1", "2", "3", "4"])
         self.assertEqual([lv["level"] for lv in item["levels"]], [1, 2, 3, 4])
-        for key in ("starter_code", "scratch_starter", "hints_html", "analysis_html"):
+        for key in ("starter_code", "scratch_starter", "hints_md", "hints_html", "analysis_html"):
             self.assertTrue(item[key], key)
 
-    def test_bundle_has_the_system_design_section(self):
+    def test_the_index_is_only_what_the_lists_show(self):
+        """data.json loads on every page, so an item's text stays in its own file."""
+        data = self.data()
+        self.assertEqual([list(p) for p in data["problems"]], [["problem"]])
+        self.assertEqual({tuple(p) for p in data["algo"]["problems"]}, {("problem",)})
+        for q in data["design"]["questions"]:
+            self.assertEqual(sorted(q), ["key_points", "question"])
+        for q in data["behavioral"]["questions"]:
+            self.assertNotIn("key_points", q)
+        for track in data["foundations"].values():
+            self.assertEqual(list(track), ["cards"])
+
+    def test_the_behavioral_questions_and_their_review_material(self):
+        section = self.data()["behavioral"]
+        self.assertEqual(section["themes"], ["Conflict", "Failure"])
+        self.assertEqual(section["minutes"], 7)
+        self.assertEqual([q["points"] for q in section["questions"]], [2, 3])
+        more = self.details("behavioral/all")
+        self.assertEqual(sorted(more["details"]), ["b01_disagreement", "b02_outage"])
+        self.assertIn("<strong>they were right</strong>",
+                      more["details"]["b01_disagreement"]["example_html"])  # fmt: skip
+        self.assertEqual([s["id"] for s in more["guide"]["toc"]],
+                         ["choosing-stories", "telling-them"])  # fmt: skip
+
+    def test_the_system_design_section(self):
         design = self.data()["design"]
         # Step titles only label old sessions' per-step notes.
         titles = [s["title"] for s in design["steps"]]
         self.assertEqual(titles, ["Requirements", "Diagram", "Done"])
         self.assertEqual(len(design["checklist"]), 3)
         self.assertEqual(design["time_limit"], 45 * 60)
-        self.assertIn("test fixture", design["guide_html"])
-        (item,) = design["questions"]
-        self.assertEqual(item["question"]["id"], "d00_pastebin")
+        self.assertIn("test fixture", self.details("design/framework")["guide_html"])
+        (listed,) = design["questions"]
+        self.assertEqual(listed["question"]["id"], "d00_pastebin")
+        self.assertEqual(len(listed["key_points"]), 2)
+        item = self.details("design/d00_pastebin")
         self.assertEqual(item["hints"]["hard_part"], "Read-heavy traffic")
-        self.assertEqual(len(item["key_points"]), 2)
         self.assertIn("Cache hot pastes", item["reference_html"])
         self.assertIn("Cache hot pastes", item["reference_md"])  # the AI interviewer's notes
         self.assertNotIn("<p>", item["reference_md"])  # markdown, not HTML
@@ -97,14 +127,14 @@ class StaticBuildTests(EnvCase):
             package = json.load(tar.extractfile("package/package.json"))
         self.assertEqual(package["dependencies"]["onnxruntime-web"], ort["version"])
 
-    def test_bundle_has_the_algorithms_track(self):
+    def test_the_algorithms_track(self):
         algo = self.data()["algo"]
         self.assertEqual(
             [p["problem"]["id"] for p in algo["problems"]], ["x01_pair_sum", "x02_reverse_list"]
         )
         self.assertEqual(algo["minutes"], {"Easy": 20, "Medium": 30, "Hard": 40})
         self.assertEqual(algo["patterns"], ["Hashing", "Linked lists", "Two pointers"])
-        item = algo["problems"][0]
+        item = self.details("algo/x01_pair_sum")
         self.assertEqual([e["name"] for e in item["examples"]], ["Example 1", "Example 2"])
         self.assertEqual(item["params"], ["nums", "target"])
         for key in (
@@ -119,24 +149,25 @@ class StaticBuildTests(EnvCase):
         for name in ("algo.js", "learn.js", "common.js"):
             self.assertTrue((self.out / name).exists(), name)
 
-    def test_bundle_has_the_foundations_pages(self):
+    def test_the_foundations_pages(self):
         found = self.data()["foundations"]
-        self.assertEqual(found["design"], {"cards": [], "pages": {}})  # the fixture has none
+        self.assertEqual(found["design"], {"cards": []})  # the fixture has none
         self.assertEqual([c["slug"] for c in found["algo"]["cards"]], ["basics"])
-        page = found["algo"]["pages"]["basics"]
+        page = self.details("learn-algo/basics")
         self.assertEqual((page["title"], page["prev"], page["next"]), ("Basics", None, None))
         self.assertIn('id="hashing"', page["html"])
         self.assertEqual([s["id"] for s in page["toc"]], ["hashing", "two-pointers"])
 
-    def test_bundle_has_the_tech_pages_with_their_code(self):
+    def test_the_tech_pages_with_their_code(self):
         tech = self.data()["foundations"]["tech"]
         self.assertEqual([c["slug"] for c in tech["cards"]], ["demo"])
-        html = tech["pages"]["demo"]["html"]
+        page = self.details("learn-tech/demo")
+        html = page["html"]
         self.assertIn('<div class="code-file">demo/hello.ts</div>', html)
         self.assertIn("&lt;world&gt;", html)
-        self.assertEqual(tech["pages"]["demo"]["project"], {"folder": "demo", "files": 1})
+        self.assertEqual(page["project"], {"folder": "demo", "files": 1})
         # The file browser's copy of the project.
-        (file,) = tech["projects"]["demo"]["files"]
+        (file,) = self.details("learn-tech/demo.files")["files"]
         self.assertEqual((file["path"], file["lang"]), ("hello.ts", "ts"))
         self.assertIn("<world>", file["text"])
         backend = (self.out / "backend.js").read_text(encoding="utf-8")
@@ -166,9 +197,12 @@ class StaticBuildTests(EnvCase):
                 names = {t["name"] for t in algo["tests"]}
                 self.assertTrue({c["name"] for c in hidden} <= names)
 
-    def test_hidden_tests_stay_out_of_the_page_bundle(self):
-        """data.json loads on every page; the hidden tests load only when you run code."""
-        exported = (self.out / "data.json").read_text(encoding="utf-8")
+    def test_hidden_tests_stay_out_of_the_data_and_the_pages(self):
+        """They load only when you run code, and the app shows only counts."""
+        files = [self.out / "data.json", *self.out.glob("data/**/*.json"),
+                 *self.out.rglob("index.html")]  # fmt: skip
+        self.assertGreater(len(files), 20)
+        exported = "\n".join(p.read_text(encoding="utf-8") for p in files)
         tests = json.loads(
             (self.tmp_path / "problems" / "p0_counter" / "tests.json").read_text(encoding="utf-8")
         )["tests"]
@@ -199,20 +233,20 @@ class StaticBuildTests(EnvCase):
         self.assertNotIn("N802", coding["lint"]["ignore"])
         self.assertEqual(algo["line-length"], coding["line-length"])
 
-    def test_the_bundle_has_each_problem_in_java_and_cpp(self):
-        data = self.data()
-        (item,) = data["problems"]
+    def test_each_problem_is_there_in_java_and_cpp(self):
+        item = self.details("coding/p0_counter")
         self.assertEqual(sorted(item["langs"]), ["cpp", "java"])
         java = item["langs"]["java"]
         self.assertEqual(java["file"], "Counter.java")
         self.assertEqual(sorted(java["stubs"]), ["1", "2", "3", "4"])
         self.assertEqual(sorted(java["tests_source"]), ["1", "2", "3", "4"])
-        for algo in data["algo"]["problems"]:
-            with self.subTest(problem=algo["problem"]["id"]):
+        for problem in ("x01_pair_sum", "x02_reverse_list"):
+            with self.subTest(problem=problem):
+                algo = self.details(f"algo/{problem}")
                 self.assertEqual(sorted(algo["langs"]), ["cpp", "java"])
                 self.assertTrue(algo["langs"]["cpp"]["signature"])
-        # The harnesses load with the tests, not with every page.
-        self.assertNotIn("SweMain", json.dumps(data))
+                # The harnesses load with the tests, not with the question.
+                self.assertNotIn("SweMain", json.dumps(algo))
 
     def test_each_tests_file_has_the_harness_for_java_and_cpp(self):
         coding = json.loads((self.out / "tests/coding/p0_counter.json").read_text("utf-8"))

@@ -7,19 +7,20 @@
 The repo root's build.py calls build() for site/practice/, next to the Jobs section, which
 loads Pyodide from this section's vendor/.
 
-The output is static files: the frontend (engjobkit/static/), data.json (every question, study
-page and review text, pre-rendered), each problem's tests, the test runner, and the WebAssembly
-runtimes the browser runs your code with: Pyodide (CPython) and ruff for Python, javac and TeaVM
-for Java, clang for C++. Transformers.js and ONNX Runtime Web transcribe design recordings. GitHub
-Pages publishes it as it is; locally, --serve hands the files to the browser (it runs nothing
-itself).
+The output is static files: the frontend (engjobkit/static/), an HTML page for every public
+address with its text in it (engjobkit/sitepages.py), data.json (the index: what the lists show)
+and data/ (each problem's and study page's text, pre-rendered, loaded when it's opened), each
+problem's tests, the test runner, and the WebAssembly runtimes the browser runs your code with:
+Pyodide (CPython) and ruff for Python, javac and TeaVM for Java, clang for C++. Transformers.js
+and ONNX Runtime Web transcribe recorded design and behavioral answers. GitHub Pages publishes it
+as it is; locally, --serve hands the files to the browser (it runs nothing itself).
 
 The runtimes come from npm at the versions pinned below, checked against their published
 SHA-512 and kept in .cache/ so later builds work offline. The C++ standard headers are
 precompiled with that clang, in Node (tools/build_cpp_pch.mjs), and cached the same way.
 
 Everything the browser can run is in the output, so the hidden tests are too (tests/), as are
-the reference solutions and designs (data.json). The app shows hidden tests as counts only, but
+the reference solutions and designs (data/). The app shows hidden tests as counts only, but
 anyone who opens those files can read them.
 """
 
@@ -49,8 +50,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from engjobkit import algorithms, config, designs, langs, pages, problems, tech  # noqa: E402
+from engjobkit import (  # noqa: E402
+    algorithms,
+    behavioral,
+    config,
+    designs,
+    langs,
+    pages,
+    problems,
+    sitepages,
+    tech,
+)
 
+# Where the practice section is published: for canonical addresses and link previews.
+SITE_URL = "https://engjobkit.com/practice/"
 CACHE_DIR = ROOT / ".cache" / "vendor"
 
 # npm packages unpacked into site/vendor/<name>/: only the files the browser loads.
@@ -265,119 +278,141 @@ def ruff_settings(path: Path) -> dict:
 
 
 # -- data --------------------------------------------------------------------------------
-def design_bundle() -> dict:
-    """The system design section: questions with their review material, and the framework."""
+# data.json is the index the app loads on every page: each item's title and the few fields the
+# lists, the history and the scores need. The rest of an item is in data/<track>/<id>.json, which
+# backend.js fetches when a request needs it and merges into the item's index entry.
+def index() -> dict:
+    algos = algorithms.list_problems()
     framework = designs.framework() if (config.DESIGNS_DIR / "framework.json").exists() else {}
     return {
-        "questions": [
-            {
-                "question": q.public(),
-                "hints": q.hints(),
-                "key_points": list(q.key_points),
-                "reference_html": designs.reference_html(q),
-                # The AI interviewer's notes (never shown during a session; see interviewer.js).
-                "reference_md": designs.reference_markdown(q),
-            }
-            for q in designs.list_questions()
-        ],
-        # Step titles, for the per-step notes of sessions from before the whiteboard.
-        "steps": framework.get("steps", []),
-        "checklist": framework.get("checklist", []),
-        "time_limit": config.DESIGN_TIME_LIMIT_SECONDS,
-        "guide_html": designs.guide_html("framework"),
-        "walkthrough_html": designs.guide_html("walkthrough"),
-    }
-
-
-def algo_bundle() -> dict:
-    """The algorithms track: each problem's question (shown examples only) and study material.
-    The tests are in tests/algo/<id>.json."""
-    found = algorithms.list_problems()
-    return {
-        "problems": [
-            {
-                "problem": p.public(),
-                "statement_html": algorithms.statement_html(p),
-                "params": algorithms.param_names(p),
-                "examples": algorithms.shown_cases(p),
-                "starter_code": algorithms.starter_code(p),
-                "scratch_starter": algorithms.scratch_starter(p),
-                "hints_html": algorithms.hints_html(p),
-                "explanation_html": algorithms.explanation_html(p),
-                "foundations": algorithms.foundation_links(p),
-                # Java and C++: the starter, scratch file and signature (the references stay Python)
-                "langs": langs.algo_bundle(langs.for_algo(p)),
-            }
-            for p in found
-        ],
-        "minutes": config.ALGO_MINUTES,
-        "patterns": sorted({pattern for p in found for pattern in p.patterns}),
-    }
-
-
-def foundations_bundle() -> dict:
-    """The study pages of each track (the foundations pages, and the tech investigations): the
-    cards for its index and every page's payload, plus each tech project's files."""
-    out = {}
-    for track, folder in (
-        ("design", designs.foundations_dir()),
-        ("algo", algorithms.foundations_dir()),
-    ):
-        found = pages.list_pages(folder)
-        out[track] = {
-            "cards": [p.card() for p in found],
-            "pages": {p.slug: pages.payload(folder, p.slug) for p in found},
-        }
-    out["tech"] = tech.bundle()
-    return out
-
-
-def bundle() -> dict:
-    """data.json: everything the pages show, keyed by problem id. Tests are separate files."""
-    out = []
-    for problem in problems.list_problems():
-        out.append(
-            {
-                "problem": problem.public(),
-                "levels": [
-                    {
-                        "level": lv,
-                        "title": problem.level_title(lv),
-                        "statement_html": problems.statement_html(problem, lv),
-                        "stubs": problems.level_stubs(problem, lv),
-                    }
-                    for lv in config.LEVELS
-                ],
-                # tests.py as the editor shows it once level N is unlocked (shown tests only).
-                "tests_source": {
-                    str(lv): problems.shown_tests_source(problem, lv) for lv in config.LEVELS
-                },
-                "starter_code": problems.starter_code(problem),
-                "scratch_starter": problems.scratch_starter(problem),
-                "hints_html": problems.review_html(problem, "hints"),
-                "analysis_html": problems.review_html(problem, "analysis"),
-                "reference_code": problems.reference_code(problem),
-                # Java and C++: the starter, scratch file, and each level's stubs and tests view
-                "langs": langs.coding_bundle(
-                    langs.for_coding(problem),
-                    {lv: problems.tests(problem, lv, include_hidden=False) for lv in config.LEVELS},
-                ),
-            }
-        )
-    return {
-        "problems": out,
+        "problems": [{"problem": p.public()} for p in problems.list_problems()],
         "conventions_html": problems.conventions_html(),
         "time_limit": config.TIME_LIMIT_SECONDS,
         "pacing": config.PACING_SECONDS,
         "levels": list(config.LEVELS),
-        "design": design_bundle(),
-        "algo": algo_bundle(),
-        "foundations": foundations_bundle(),
+        "design": {
+            "questions": [
+                {"question": q.public(), "key_points": list(q.key_points)}
+                for q in designs.list_questions()
+            ],
+            # Step titles, for the per-step notes of sessions from before the whiteboard.
+            "steps": framework.get("steps", []),
+            "checklist": framework.get("checklist", []),
+            "time_limit": config.DESIGN_TIME_LIMIT_SECONDS,
+        },
+        "algo": {
+            "problems": [{"problem": p.public()} for p in algos],
+            "minutes": config.ALGO_MINUTES,
+            "patterns": sorted({pattern for p in algos for pattern in p.patterns}),
+        },
+        "behavioral": {
+            "questions": [q.public() for q in behavioral.list_questions()],
+            "themes": behavioral.themes(),
+            "minutes": config.BEHAVIORAL_MINUTES,
+        },
+        "foundations": {
+            "design": {"cards": [p.card() for p in pages.list_pages(designs.foundations_dir())]},
+            "algo": {"cards": [p.card() for p in pages.list_pages(algorithms.foundations_dir())]},
+            "tech": {"cards": [tech.card(p) for p in pages.list_pages(tech.pages_dir())]},
+        },
         "ruff": {
             "coding": ruff_settings(config.USER_RUFF_CONFIG),
             "algo": ruff_settings(config.ALGO_RUFF_CONFIG),
         },
     }
+
+
+def _other_references(references: dict[str, str]) -> dict[str, str]:
+    """The reference solutions besides the Python one (its own field, reference_code)."""
+    return {lang: code for lang, code in references.items() if lang != "python"}
+
+
+def coding_details(problem: problems.Problem) -> dict:
+    shown = {lv: problems.tests(problem, lv, include_hidden=False) for lv in config.LEVELS}
+    return {
+        "levels": [
+            {
+                "level": lv,
+                "title": problem.level_title(lv),
+                "statement_html": problems.statement_html(problem, lv),
+                "stubs": problems.level_stubs(problem, lv),
+            }
+            for lv in config.LEVELS
+        ],
+        # tests.py as the editor shows it once level N is unlocked (shown tests only).
+        "tests_source": {str(lv): problems.shown_tests_source(problem, lv) for lv in config.LEVELS},
+        "starter_code": problems.starter_code(problem),
+        "scratch_starter": problems.scratch_starter(problem),
+        "hints_md": (problem.path / "review" / "hints.md").read_text(encoding="utf-8"),
+        "hints_html": problems.review_html(problem, "hints"),
+        "analysis_html": problems.review_html(problem, "analysis"),
+        "reference_code": problems.reference_code(problem),
+        "references": _other_references(
+            algorithms.read_references(config.REFERENCE_DIR / problem.id)
+        ),
+        # Java and C++: the starter, scratch file, and each level's stubs and tests view
+        "langs": langs.coding_bundle(langs.for_coding(problem), shown),
+    }
+
+
+def algo_details(problem: algorithms.Problem) -> dict:
+    """An algorithm problem's question (shown examples only) and study material. Its tests are
+    in tests/algo/<id>.json."""
+    return {
+        "statement_html": algorithms.statement_html(problem),
+        "params": algorithms.param_names(problem),
+        "examples": algorithms.shown_cases(problem),
+        "starter_code": algorithms.starter_code(problem),
+        "scratch_starter": algorithms.scratch_starter(problem),
+        "hints_md": (problem.path / "hints.md").read_text(encoding="utf-8"),
+        "hints_html": algorithms.hints_html(problem),
+        "explanation_html": algorithms.explanation_html(problem),
+        "reference_code": algorithms.solution_code(problem),
+        "references": _other_references(algorithms.references(problem)),
+        "foundations": algorithms.foundation_links(problem),
+        # Java and C++: the starter, scratch file and signature
+        "langs": langs.algo_bundle(langs.for_algo(problem)),
+    }
+
+
+def design_details(question: designs.Question) -> dict:
+    return {
+        "hints": question.hints(),
+        "reference_html": designs.reference_html(question),
+        # The AI interviewer's notes (never shown during a session; see interviewer.js).
+        "reference_md": designs.reference_markdown(question),
+    }
+
+
+def data_files() -> dict[str, dict]:
+    """Each item's details: {path: content}."""
+    out = {}
+    for problem in problems.list_problems():
+        out[f"data/coding/{problem.id}.json"] = coding_details(problem)
+    for problem in algorithms.list_problems():
+        out[f"data/algo/{problem.id}.json"] = algo_details(problem)
+    for question in designs.list_questions():
+        out[f"data/design/{question.id}.json"] = design_details(question)
+    out["data/design/framework.json"] = {
+        "guide_html": designs.guide_html("framework"),
+        "walkthrough_html": designs.guide_html("walkthrough"),
+    }
+    if found := behavioral.list_questions():
+        out["data/behavioral/all.json"] = {
+            "details": {q.id: q.material() for q in found},
+            "guide": behavioral.guide(),
+        }
+    for track, folder in (
+        ("design", designs.foundations_dir()),
+        ("algo", algorithms.foundations_dir()),
+    ):
+        for page in pages.list_pages(folder):
+            out[f"data/learn-{track}/{page.slug}.json"] = pages.payload(folder, page.slug)
+    for page in pages.list_pages(tech.pages_dir()):
+        out[f"data/learn-tech/{page.slug}.json"] = tech.page_payload(page.slug)
+        if (project := tech.project(page)) is not None:
+            out[f"data/learn-tech/{page.slug}.files.json"] = project
+    return out
 
 
 def test_files() -> dict[str, dict]:
@@ -407,15 +442,18 @@ def _write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
 
-def build(out: Path, runtimes: bool = True) -> None:
-    """Write the site to `out`. runtimes=False leaves out the runtimes and the precompiled C++
-    headers (tests use it)."""
+def build(out: Path, runtimes: bool = True, url: str = SITE_URL) -> list[str]:
+    """Write the site to `out`, published at `url`. Returns the addresses of the pages search
+    engines should list, relative to it. runtimes=False leaves out the runtimes and the
+    precompiled C++ headers (tests use it)."""
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(config.STATIC_DIR, out)
-    _write_json(out / "data.json", bundle())
-    for rel, data in test_files().items():
-        _write_json(out / rel, data)
+    _write_json(out / "data.json", index())
+    data = data_files()
+    for rel, content in {**data, **test_files()}.items():
+        _write_json(out / rel, content)
+    listed = sitepages.write(out, data, url)
     (out / "py").mkdir()
     shutil.copy(config.RUNNER_PATH, out / "py" / "runner.py")
     shutil.copy(config.SCRATCH_HELPERS_PATH, out / "py" / "helpers.py")
@@ -424,6 +462,7 @@ def build(out: Path, runtimes: bool = True) -> None:
             write_runtime(name, out)
         write_cpp_pch(out)
     (out / ".nojekyll").write_text("", encoding="utf-8")  # serve files as they are
+    return listed
 
 
 # -- serving -----------------------------------------------------------------------------

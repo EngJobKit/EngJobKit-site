@@ -1,22 +1,23 @@
-"""Check the study content: foundations pages, design questions, algorithm problems and the
-tech investigations.
+"""Check the study content: foundations pages, design questions, algorithm and coding problems,
+behavioral questions and the tech investigations.
 
     python tools/check_content.py          # everything
-    python tools/check_content.py designs  # one track: designs | algorithms | tech
+    python tools/check_content.py designs  # one track: designs | algorithms | behavioral | tech
 
 It renders every markdown file the app shows and reports:
 - data-structure diagram blocks that fail to render (```array, ```tree, ...),
 - ```include blocks whose file doesn't exist,
 - internal links (#/design/learn/<page>/<section>, #/algo/learn/..., #/algo/problem/...,
-  #/tech/<page>/<section>, #/tech/<page>/files/<path>) whose target doesn't exist,
+  #/behavioral/..., #/tech/<page>/<section>, #/tech/<page>/files/<path>) whose target doesn't exist,
 - algorithm explanations without exactly one empty ```solution block (it marks where solution.py
-  is shown),
+  is shown), and problems without a reference solution in Java and C++,
+- behavioral questions with a part missing, or numbered out of order,
 - design questions whose `foundations` references don't resolve, or whose reference design has
   no Mermaid diagram,
 - foundations and tech pages without a summary paragraph or with duplicate section titles,
 - tech page sections with the id "files", which is the route of the page's file browser,
 - mermaid labels that start like a markdown list ("1. step"), which mermaid draws as
-  "Unsupported markdown: list",
+  "Unsupported markdown: list", and labels with an @, which mermaid can read as its own syntax,
 - diagram captions over 100 characters (a caption is one line, and a long one makes the figure
   wide enough to shrink; docs/writing-content.md asks for about 70).
 
@@ -36,8 +37,9 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from engjobkit import algorithms, config, pages, problems, tech  # noqa: E402
+from engjobkit import algorithms, behavioral, config, pages, problems, tech, urls  # noqa: E402
 
+TRACKS = {"designs", "algorithms", "behavioral", "tech"}
 LINK = re.compile(r'href="(#/[^"]*)"')
 
 # Mermaid runs flowchart, subgraph and state labels through a markdown parser, and a label that
@@ -72,7 +74,12 @@ def check_mermaid(text: str, where: str, errors: list[str]) -> None:
         if not kind.startswith(("flowchart", "graph", "stateDiagram")):
             continue
         for line in body.splitlines()[1:]:
-            bad = [t for t in _mermaid_labels(line, kind.startswith("state")) if LIST_ITEM.match(t)]
+            labels = _mermaid_labels(line, kind.startswith("state"))
+            if at := [t for t in labels if "@" in t]:
+                errors.append(
+                    f"{where}: mermaid label {at[0].strip()[:40]!r} has an @; write it as #64;"
+                )
+            bad = [t for t in labels if LIST_ITEM.match(t)]
             if bad:
                 errors.append(
                     f"{where}: mermaid label {bad[0].strip()[:40]!r} starts like a markdown list"
@@ -123,6 +130,11 @@ def _algo_ids() -> set[str]:
     return {p.name for p in folder.iterdir() if (p / "problem.json").exists()}
 
 
+def _guide_sections() -> set[str]:
+    guide = behavioral.guide() or {"toc": []}
+    return {s["id"] for s in guide["toc"]} | {c["id"] for s in guide["toc"] for c in s["children"]}
+
+
 def _tech_files() -> dict[str, set[str]]:
     """The files each tech page's file browser lists, by page slug (pages with a project)."""
     out = {}
@@ -156,6 +168,12 @@ def check_links(html: str, where: str, targets: dict, errors: list[str]) -> None
             elif section and section not in sections[slug]:
                 errors.append(f"{where}: link to unknown section {href}")
             continue
+        m = re.fullmatch(r"#/behavioral/(question|guide)(?:/([\w-]+))?", href)
+        if m:
+            kind, name = m.groups()
+            if name and name not in targets[f"behavioral_{kind}"]:
+                errors.append(f"{where}: link to unknown {kind} {href}")
+            continue
         m = re.fullmatch(r"#/algo/problem/([\w-]+)(?:/[\w-]+)?", href)
         if m and m.group(1) not in targets["algo_problems"]:
             errors.append(f"{where}: link to unknown problem {href}")
@@ -183,8 +201,51 @@ def check_pages(folder: Path, label: str, targets: dict, errors: list[str]) -> i
     return count
 
 
+def check_references(folder: Path, where: str, errors: list[str]) -> None:
+    """Every problem's study page has a tab per language."""
+    found = algorithms.read_references(folder)
+    for lang in ("java", "cpp"):
+        if lang not in found:
+            errors.append(f"{where}: no solution.{lang}")
+
+
+OUTLINE = {"situation", "task", "action", "result"}
+
+
+def check_question(q: behavioral.Question, number: int, errors: list[str]) -> None:
+    where = f"behavioral/{q.id}"
+    if q.number != number or not q.id.startswith(f"b{number:02}_"):
+        errors.append(f"{where}: is number {number} in the list; its id and number should say so")
+    texts = ("title", "prompt", "theme", "looks_for", "senior", "example_md")
+    for name in (*texts, "key_points", "pitfalls", "follow_ups"):
+        if not q.data.get(name):
+            errors.append(f"{where}: {name} is missing or empty")
+    if set(q.data.get("outline", {})) != OUTLINE:
+        errors.append(f"{where}: outline needs {', '.join(sorted(OUTLINE))}")
+
+
+def check_behavioral(targets: dict, errors: list[str]) -> str:
+    questions = behavioral.list_questions()
+    for number, q in enumerate(questions, 1):
+        check_question(q, number, errors)
+        check_html(
+            problems.render_markdown(q.data["example_md"]), f"behavioral/{q.id}", targets, errors
+        )
+    slugs = [urls.slug_of(q.id) for q in questions]
+    for name in sorted({s for s in slugs if slugs.count(s) > 1} | ({"guide"} & set(slugs))):
+        errors.append(f"behavioral: two pages would have the address /behavioral/{name}/")
+    path = config.BEHAVIORAL_DIR / "guide.md"
+    if path.exists():
+        check_source(path.read_text(encoding="utf-8"), "behavioral/guide.md", errors)
+        check_html(behavioral.guide()["html"], "behavioral/guide.md", targets, errors)
+    return f"{len(questions)} behavioral questions"
+
+
 def main(argv: list[str]) -> int:
-    which = set(argv) or {"designs", "algorithms", "tech"}
+    which = set(argv) or TRACKS
+    if which - TRACKS:
+        print(f"Unknown: {', '.join(sorted(which - TRACKS))}. Use {', '.join(sorted(TRACKS))}.")
+        return 2
     errors: list[str] = []
     design_dir = config.DESIGNS_DIR / "foundations"
     algo_root = getattr(config, "ALGO_DIR", ROOT / "algorithms")
@@ -194,6 +255,8 @@ def main(argv: list[str]) -> int:
         "algo_problems": _algo_ids(),
         "tech": _sections(config.TECH_DIR),
         "tech_files": _tech_files(),
+        "behavioral_question": {q.id for q in behavioral.list_questions()},
+        "behavioral_guide": _guide_sections(),
     }
     summary = []
     if "designs" in which:
@@ -220,6 +283,7 @@ def main(argv: list[str]) -> int:
         n = check_pages(algo_root / "foundations", "algorithms/foundations", targets, errors)
         summary.append(f"{n} algorithm foundations pages")
         for pid in sorted(targets["algo_problems"]):
+            check_references(algo_root / pid, f"algorithms/{pid}", errors)
             for name in ("statement.md", "hints.md", "explanation.md"):
                 path = algo_root / pid / name
                 if path.exists():
@@ -233,6 +297,11 @@ def main(argv: list[str]) -> int:
                         text = algorithms.expand_solution(text, solution)
                     check_html(problems.render_markdown(text), where, targets, errors)
         summary.append(f"{len(targets['algo_problems'])} algorithm problems")
+        for p in problems.list_problems():
+            check_references(config.REFERENCE_DIR / p.id, f"reference/{p.id}", errors)
+        summary.append(f"{len(problems.list_problems())} coding problems")
+    if "behavioral" in which:
+        summary.append(check_behavioral(targets, errors))
     if "tech" in which:
         n = check_pages(config.TECH_DIR, "tech", targets, errors)
         for slug, ids in sorted(targets["tech"].items()):

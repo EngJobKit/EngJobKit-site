@@ -149,6 +149,15 @@ class SpecTests(unittest.TestCase):
             "vector<vector<int>> merge(vector<vector<int>>& intervals)",
         )
 
+    def test_a_java_list_of_lists_reads_with_a_lambda_parameter_for_each_depth(self):
+        """A lambda's parameter can't reuse the name of the one around it: javac refuses it."""
+        problem = SimpleNamespace(
+            id="x", signature="def f(self, rows: list[list[str]]) -> list[list[str]]:", adapters={}
+        )
+        spec = langs.algo_spec(problem, [{"args": [[["a"]]], "expect": [["a"]]}], {})
+        harness = langs.JavaGen(spec).harness()
+        self.assertIn("x -> SweJson.toArray(x, String[]::new, x2 -> SweJson.toStr(x2))", harness)
+
     def test_an_adapter_that_doesnt_match_the_signature_is_an_error(self):
         problem = SimpleNamespace(
             id="x9_rev",

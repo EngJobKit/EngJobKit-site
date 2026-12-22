@@ -1,0 +1,30 @@
+[
+  {
+    "id": "b01_disagreement",
+    "number": 1,
+    "title": "A disagreement",
+    "prompt": "Tell me about a time you disagreed with a teammate.",
+    "theme": "Conflict",
+    "looks_for": "Whether you can be persuaded.",
+    "key_points": ["Gave their side fairly", "Said how it was settled"],
+    "pitfalls": ["You were right all along"],
+    "follow_ups": ["What was their best argument?"],
+    "outline": {"situation": "s", "task": "t", "action": "a", "result": "r"},
+    "senior": "Pick a decision the team lived with.",
+    "example_md": "We measured it and **they were right**."
+  },
+  {
+    "id": "b02_outage",
+    "number": 2,
+    "title": "An outage",
+    "prompt": "Tell me about an outage you caused.",
+    "theme": "Failure",
+    "looks_for": "Whether you own it.",
+    "key_points": ["Said what you did wrong", "Said what changed after", "Gave the impact"],
+    "pitfalls": ["Blaming the reviewer"],
+    "follow_ups": ["How did you find out?"],
+    "outline": {"situation": "s", "task": "t", "action": "a", "result": "r"},
+    "senior": "Say what the team changed.",
+    "example_md": "I dropped the wrong index."
+  }
+]

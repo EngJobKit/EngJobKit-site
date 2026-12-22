@@ -919,7 +919,7 @@ in a grid of letters (abandon a path as soon as it isn't a prefix), and routing 
 matching prefix of an address, on bits instead of letters). Listen for "prefix", "starts with" and
 "autocomplete". These problems aren't common, but they're very hard without the structure.
 
-Practice: [Word Break](#/algo/problem/a19_word_break) (a trie finds every dictionary word that starts at a given index in one walk)
+Practice: [Replace Words](#/algo/problem/a49_replace_words), [Word Search II](#/algo/problem/a50_word_search_ii), [Word Break](#/algo/problem/a19_word_break) (a trie finds every dictionary word that starts at a given index in one walk)
 
 ## Graphs
 
@@ -1195,7 +1195,7 @@ time; after each one, how many friend groups are there? See also
 > remove an edge, can't tell you the path between two items, and only describes undirected
 > connections.
 
-Practice: [Longest Consecutive Sequence](#/algo/problem/a11_longest_consecutive_sequence) (it can also be solved by joining each value to value + 1)
+Practice: [Redundant Connection](#/algo/problem/a51_redundant_connection), [Accounts Merge](#/algo/problem/a52_accounts_merge), [Longest Consecutive Sequence](#/algo/problem/a11_longest_consecutive_sequence) (it can also be solved by joining each value to value + 1)
 
 ## Sorting and searching
 
@@ -1438,3 +1438,5 @@ for mask in range(1 << len(items)):  # 0 to 7
 Flags work the same way. A game might give each kind of object its own bit (enemy, ally,
 power-up) and decide whether two layers interact with a single AND, which is far cheaper than
 comparing lists of types.
+
+Practice: [Counting Bits](#/algo/problem/a55_counting_bits) (its explanation also covers the XOR tricks)

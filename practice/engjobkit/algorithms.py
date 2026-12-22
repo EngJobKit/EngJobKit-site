@@ -11,6 +11,7 @@ counts for them.
 
 from __future__ import annotations
 
+import html
 import json
 import re
 from dataclasses import dataclass, field
@@ -158,13 +159,43 @@ def expand_solution(text: str, code: str) -> str:
     return SOLUTION_MARKER.sub(lambda _: block, text)
 
 
-def explanation_markdown(problem: Problem) -> str:
-    text = (problem.path / "explanation.md").read_text(encoding="utf-8")
-    return expand_solution(text, solution_code(problem))
+# Stands in for the solution while the markdown renders.
+_SOLUTION_SLOT = "SOLUTION-GOES-HERE"
 
 
 def explanation_html(problem: Problem) -> str:
-    return render_markdown(explanation_markdown(problem))
+    """The explanation with the solution in every language it has. The app shows the reader's
+    language and tabs for the others (common.js); without JavaScript they fold open."""
+    text = (problem.path / "explanation.md").read_text(encoding="utf-8")
+    body = render_markdown(SOLUTION_MARKER.sub(_SOLUTION_SLOT, text))
+    return body.replace(f"<p>{_SOLUTION_SLOT}</p>", langs_html(references(problem)))
+
+
+LANGUAGE_NAMES = {"python": "Python", "java": "Java", "cpp": "C++"}
+
+
+def langs_html(code: dict[str, str]) -> str:
+    """One piece of code in several languages, the first one open."""
+    parts = [
+        f'<details data-lang="{lang}"{"" if i else " open"}><summary>{LANGUAGE_NAMES[lang]}'
+        f'</summary><pre><code class="language-{lang}">{html.escape(text)}</code></pre></details>'
+        for i, (lang, text) in enumerate(code.items())
+    ]
+    return f'<div class="solution-block">{"".join(parts)}</div>'
+
+
+def references(problem: Problem) -> dict[str, str]:
+    """The reference solution in each language that has one: {"python": code, "java": ...}."""
+    return read_references(problem.path)
+
+
+def read_references(folder: Path) -> dict[str, str]:
+    files = {"python": "solution.py", "java": "solution.java", "cpp": "solution.cpp"}
+    return {
+        lang: (folder / name).read_text(encoding="utf-8")
+        for lang, name in files.items()
+        if (folder / name).exists()
+    }
 
 
 def solution_code(problem: Problem) -> str:

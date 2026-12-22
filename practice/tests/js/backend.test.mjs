@@ -1,4 +1,4 @@
-// backend.js: sessions, timers, scoring, history and its export, against the real data.json,
+// backend.js: sessions, timers, scoring, history and its export, against the real data files,
 // with Python and ruff replaced by fakes that answer as told.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
@@ -93,14 +93,14 @@ function fakeRuff() {
 }
 
 // One browser tab's backend. Tabs given the same storage share their history.
-function tab({ storage = memoryStorage(), clock = { now: 1_000_000 } } = {}) {
+function tab({ storage = memoryStorage(), clock = { now: 1_000_000 }, onFetch = () => {} } = {}) {
   const python = fakePython();
   const java = fakeCompiled();
   const cpp = fakeCompiled();
   const ruff = fakeRuff();
   const storageErrors = [];
   const backend = createBackend({
-    fetchJson: readSiteJson,
+    fetchJson: async (path) => { onFetch(path); return readSiteJson(path); },
     fetchText: readSiteText,
     storage,
     python,
@@ -168,7 +168,7 @@ describe("coding sessions", () => {
     assert.deepEqual(review.results.levels.map((lv) => lv.split), [700, 600, 600, 600]);
     assert.equal(review.results.runs, 1);
     assert.equal(review.results.submits, 4);
-    assert.equal(review.reference_code, item.reference_code);
+    assert.deepEqual(review.references, { python: item.reference_code, ...item.references });
     const list = await t.api("GET", "/api/problems");
     assert.equal(list.problems.find((p) => p.id === CODING).best_timed_levels, 4);
   });
@@ -245,7 +245,7 @@ describe("coding sessions", () => {
     const s = await t.api("POST", "/api/sessions", { problem_id: CODING, mode: "strict" });
     await assert.rejects(t.api("POST", "/api/sessions", { problem_id: OTHER, mode: "strict" }), { status: 409 });
     await assert.rejects(t.api("GET", `/api/problems/${CODING}/reference`), { status: 409 });
-    assert.ok((await t.api("GET", `/api/problems/${OTHER}/reference`)).reference_code);
+    assert.ok((await t.api("GET", `/api/problems/${OTHER}/reference`)).references.python);
     await assert.rejects(t.api("GET", `/api/sessions/${s.id}/review`), { status: 409 });
     // Another track can run alongside.
     await t.api("POST", "/api/algo/sessions", { problem_id: ALGO, mode: "strict" });
@@ -253,7 +253,7 @@ describe("coding sessions", () => {
     await t.api("POST", `/api/sessions/${s.id}/end`);
     assert.equal((await t.api("GET", "/api/active")).session, null);
     await assert.rejects(t.api("GET", `/api/sessions/${s.id}`), { status: 410 });
-    assert.equal((await t.api("GET", `/api/problems/${CODING}/reference`)).reference_code, data.problems[0].reference_code);
+    assert.equal((await t.api("GET", `/api/problems/${CODING}/reference`)).references.python, data.problems[0].reference_code);
   });
 
   test("a random start prefers a problem you haven't tried", async () => {
@@ -520,7 +520,7 @@ describe("Java and C++ sessions", () => {
     await t.api("POST", `/api/sessions/${s.id}/end`, {});
     const review = await t.api("GET", `/api/sessions/${s.id}/review`);
     assert.equal(review.language, "java");
-    assert.equal(review.reference_code, item.reference_code); // the reference stays Python
+    assert.deepEqual(Object.keys(review.references).sort(), ["cpp", "java", "python"]);
     assert.equal((await t.api("GET", "/api/history")).sessions[0].language, "java");
   });
 
@@ -552,6 +552,113 @@ describe("Java and C++ sessions", () => {
   });
 });
 
+describe("content loads when it's asked for", () => {
+  test("lists need the index alone; a problem's page fetches that problem's file, once", async () => {
+    const fetched = [];
+    const t = tab({ onFetch: (path) => fetched.push(path) });
+    for (const path of ["/api/problems", "/api/algo/problems", "/api/design/questions", "/api/behavioral/questions", "/api/history", "/api/algo/foundations"]) {
+      await t.api("GET", path);
+    }
+    assert.deepEqual(fetched, ["data.json"]);
+    await t.api("GET", `/api/algo/problems/${ALGO}/hints`);
+    await t.api("GET", `/api/algo/problems/${ALGO}/question`);
+    assert.deepEqual(fetched, ["data.json", `data/algo/${ALGO}.json`]);
+  });
+
+  test("a failed load is tried again, and ids work as they are in the addresses", async () => {
+    let offline = true;
+    const t = tab({ onFetch: (path) => { if (offline && path.startsWith("data/algo/")) throw new Error("offline"); } });
+    const slug = ALGO.replace(/^a\d+_/, "").replaceAll("_", "-");
+    await assert.rejects(t.api("GET", `/api/algo/problems/${slug}/hints`), /offline/);
+    offline = false;
+    assert.equal((await t.api("GET", `/api/algo/problems/${slug}/hints`)).problem.id, ALGO);
+  });
+});
+
+describe("behavioral sessions", () => {
+  test("a round asks one question per theme, keeps each answer, and is scored by its key points", async () => {
+    const t = tab();
+    const s = await t.api("POST", "/api/behavioral/sessions", { mode: "strict" });
+    assert.equal(s.questions.length, 4);
+    assert.equal(new Set(s.questions.map((q) => q.theme)).size, 4);
+    assert.equal(s.timer.limit, 4 * data.behavioral.minutes * 60);
+    const [first, second] = s.questions.map((q) => q.id);
+    // Nothing that gives the answer away while it runs.
+    assert.ok(!JSON.stringify(s).includes(data.behavioral.details[first].key_points[0]));
+    await assert.rejects(t.api("GET", `/api/behavioral/questions/${first}`), { status: 409 });
+
+    t.advance(90);
+    await t.api("PUT", `/api/behavioral/sessions/${s.id}/answers`, { answers: { [first]: "We measured it." }, index: 1 });
+    const ask = await t.api("POST", `/api/behavioral/sessions/${s.id}/hints`, { profile: "probing", answer: "What did you measure?", source: "built-in" });
+    assert.equal(ask.hint.question_id, second); // about the question on screen
+    const notes = await t.api("GET", `/api/behavioral/sessions/${s.id}/interviewer`);
+    assert.deepEqual(notes.follow_ups, data.behavioral.details[second].follow_ups);
+    await assert.rejects(t.api("PUT", `/api/behavioral/sessions/${s.id}/answers`, { index: 9 }), { status: 400 });
+    await assert.rejects(t.api("PUT", `/api/behavioral/sessions/${s.id}/answers`, { answers: { nope: "x" } }), { status: 400 });
+
+    await t.api("POST", `/api/behavioral/sessions/${s.id}/end`, { answers: { [second]: "Later." } });
+    let review = await t.api("GET", `/api/behavioral/sessions/${s.id}/review`);
+    assert.deepEqual(review.questions.map((q) => q.answer?.text ?? null), ["We measured it.", "Later.", null, null]);
+    assert.equal(review.questions[1].answer.at, 90);
+    assert.equal(review.score, null);
+    const total = s.questions.reduce((n, q) => n + data.behavioral.details[q.id].key_points.length, 0);
+    const got = await t.api("PUT", `/api/behavioral/sessions/${s.id}/assessment`, { [first]: [1, 0, 1] });
+    assert.deepEqual(got, { assessment: { [first]: [0, 1] }, score: { done: 2, total } });
+    await assert.rejects(t.api("PUT", `/api/behavioral/sessions/${s.id}/assessment`, { [first]: [99] }), { status: 400 });
+    review = await t.api("GET", `/api/behavioral/sessions/${s.id}/review`);
+    assert.equal(review.score.done, 2);
+    const listed = (await t.api("GET", "/api/behavioral/questions")).questions.find((q) => q.id === first);
+    assert.deepEqual([listed.attempts, listed.best], [1, 2]);
+  });
+});
+
+describe("your stories and interview plans", () => {
+  test("both can be added, changed and deleted, and only known fields are kept", async () => {
+    const t = tab();
+    const story = await t.api("POST", "/api/stories", { title: " The cutover ", themes: ["Conflict", "Nonsense"], situation: "Two dates.", extra: "<b>" });
+    assert.equal(story.title, "The cutover");
+    assert.deepEqual(story.themes, ["Conflict"]);
+    assert.equal("extra" in story, false);
+    t.advance(5);
+    await t.api("PUT", `/api/stories/${story.id}`, { title: "The cutover", result: "It held." });
+    const [saved] = (await t.api("GET", "/api/stories")).items;
+    assert.deepEqual([saved.result, saved.themes, saved.updated_at - saved.created_at], ["It held.", [], 5]);
+    await t.api("DELETE", `/api/stories/${story.id}`);
+    assert.deepEqual((await t.api("GET", "/api/stories")).items, []);
+    await assert.rejects(t.api("PUT", `/api/stories/${story.id}`, { title: "x" }), { status: 404 });
+    await assert.rejects(t.api("POST", "/api/stories", { title: " " }), { status: 400 });
+
+    const plan = await t.api("POST", "/api/plans", { company: "Contoso", date: "2027-01-05", rounds: ["design", "algo", "karaoke"], minutes: 5 });
+    assert.deepEqual([plan.rounds, plan.minutes, plan.role], [["algo", "design"], 15, ""]);
+    await assert.rejects(t.api("POST", "/api/plans", { company: "Contoso", rounds: [] }), { status: 400 });
+    await assert.rejects(t.api("POST", "/api/plans", { company: "Contoso", rounds: ["algo"], date: "soon" }), { status: 400 });
+  });
+});
+
+describe("the interviewer in every track", () => {
+  const review = { verdict: "hire", summary: "Went well.", scores: [{ name: "Code", score: 9, why: "Clean." }, { score: 2 }], points: [{ point: "A map", covered: "maybe" }], improve: ["Say the cost."], junk: 1 };
+  for (const [track, base, start] of [
+    ["coding", "/api/sessions", { problem_id: CODING }], ["algo", "/api/algo/sessions", { problem_id: ALGO }],
+    ["design", "/api/design/sessions", { question_id: DESIGN }], ["behavioral", "/api/behavioral/sessions", {}],
+  ]) {
+    test(`${track}: hints are logged, and the feedback opens when the session ends`, async () => {
+      const t = tab();
+      const s = await t.api("POST", base, { ...start, mode: "strict" });
+      await t.api("POST", `${base}/${s.id}/hints`, { profile: "probing", question: "", answer: "Why a map?", source: "pasted" });
+      await assert.rejects(t.api("PUT", `${base}/${s.id}/feedback`, { review }), { status: 409 });
+      await t.api("POST", `${base}/${s.id}/end`);
+      await assert.rejects(t.api("PUT", `${base}/${s.id}/feedback`, { review: { verdict: "hire" } }), { status: 400 });
+      await t.api("PUT", `${base}/${s.id}/feedback`, { review, source: "pasted" });
+      const got = await t.api("GET", `${base}/${s.id}/review`);
+      assert.deepEqual(got.asked.map((h) => h.profile), ["probing"]);
+      assert.equal(got.feedback.source, "pasted");
+      assert.deepEqual(got.feedback.review.scores, [{ name: "Code", score: 4, why: "Clean." }]); // cleaned: 1 to 4, named
+      assert.equal(got.feedback.review.points[0].covered, "no");
+      assert.equal("junk" in got.feedback.review, false);
+    });
+  }
+});
+
 describe("history export and import", () => {
   async function someHistory(t) {
     const c = await t.api("POST", "/api/sessions", { problem_id: CODING, mode: "strict" });
@@ -565,6 +672,11 @@ describe("history export and import", () => {
     const d = await t.api("POST", "/api/design/sessions", { question_id: DESIGN, mode: "strict" });
     await t.api("POST", `/api/design/sessions/${d.id}/end`);
     t.advance(10);
+    const b = await t.api("POST", "/api/behavioral/sessions", { mode: "strict" });
+    await t.api("POST", `/api/behavioral/sessions/${b.id}/end`);
+    await t.api("POST", "/api/stories", { title: "The slow query", themes: ["Failure"], action: "I indexed it." });
+    await t.api("POST", "/api/plans", { company: "Contoso", rounds: ["algo"] });
+    t.advance(10);
     await t.api("POST", "/api/sessions", { problem_id: OTHER, mode: "strict" }); // still running
   }
 
@@ -577,13 +689,13 @@ describe("history export and import", () => {
 
     const b = tab();
     const added = await b.api("POST", "/api/backup", JSON.parse(JSON.stringify(exported)));
-    assert.deepEqual(added, { ok: true, added: { coding: 2, algo: 1, design: 1 } });
-    for (const path of ["/api/history", "/api/algo/history", "/api/design/history"]) {
+    assert.deepEqual(added, { ok: true, added: { coding: 2, algo: 1, design: 1, behavioral: 1, stories: 1, plans: 1 } });
+    for (const path of ["/api/history", "/api/algo/history", "/api/design/history", "/api/behavioral/history", "/api/stories", "/api/plans"]) {
       assert.deepEqual(await b.api("GET", path), await a.api("GET", path), path);
     }
     assert.equal((await b.api("GET", "/api/active")).session.problem.id, OTHER);
     const again = await b.api("POST", "/api/backup", exported);
-    assert.deepEqual(again.added, { coding: 0, algo: 0, design: 0 });
+    assert.deepEqual(again.added, { coding: 0, algo: 0, design: 0, behavioral: 0, stories: 0, plans: 0 });
   });
 
   test("a running session from the file ends if this browser already has one running", async () => {

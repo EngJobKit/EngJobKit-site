@@ -14,6 +14,7 @@ REFERENCE_DIR = Path(os.environ.get("ENGJOBKIT_REFERENCE", ROOT / "reference"))
 DESIGNS_DIR = Path(os.environ.get("ENGJOBKIT_DESIGNS", ROOT / "designs"))
 ALGO_DIR = Path(os.environ.get("ENGJOBKIT_ALGO", ROOT / "algorithms"))
 TECH_DIR = Path(os.environ.get("ENGJOBKIT_TECH", ROOT / "tech"))
+BEHAVIORAL_DIR = Path(os.environ.get("ENGJOBKIT_BEHAVIORAL", ROOT / "behavioral"))
 STATIC_DIR = PACKAGE_DIR / "static"
 RUNNER_PATH = PACKAGE_DIR / "runner.py"
 # helpers.py beside scratch.py in an algorithms session: builds lists, trees and graphs.
@@ -36,6 +37,9 @@ ALGO_DIFFICULTIES = tuple(ALGO_MINUTES)
 
 # System design: one 45-minute round on a single whiteboard.
 DESIGN_TIME_LIMIT_SECONDS = 45 * 60
+
+# Behavioral: minutes a question, for one question or a round of several.
+BEHAVIORAL_MINUTES = 7
 
 # Limits on a run. static/python.js applies the same ones in the browser.
 RUN_TIMEOUT_SECONDS = 10

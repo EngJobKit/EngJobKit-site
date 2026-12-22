@@ -1,5 +1,6 @@
 // The tests java.test.mjs and cpp.test.mjs share: the same checks of each compiled language, on
 // the built site's toolchains (harness.mjs's toolchain()). Two files so Node runs them at once.
+// sweep.mjs builds every problem.
 import assert from "node:assert/strict";
 import { before, describe, test } from "node:test";
 
@@ -7,17 +8,6 @@ import { data, importSite, readSiteJson, toolchain } from "./harness.mjs";
 
 const TWO_SUM = data.algo.problems.find((p) => p.problem.id.endsWith("two_sum")).problem.id;
 const FILE_STORE = data.problems.find((p) => p.problem.id.endsWith("file_store")).problem.id;
-
-// Each starter level is the starter with the stubs of levels 2..level pasted in at the end of
-// the class, as the statement's "Insert at cursor" would.
-function withStubs(starter, stubs, level) {
-  let code = starter;
-  for (let lv = 2; lv <= level; lv++) {
-    const close = code.lastIndexOf("}");
-    code = `${code.slice(0, close).replace(/\s*$/, "\n")}\n${stubs[String(lv)]}${code.slice(close)}`;
-  }
-  return code;
-}
 
 const failures = (ends) => ends.filter((e) => !e.passed).map((e) => `${e.id}: ${e.error ?? JSON.stringify(e.steps.find((s) => !s.ok))}`);
 
@@ -32,7 +22,7 @@ const failures = (ends) => ends.filter((e) => !e.passed).map((e) => `${e.id}: ${
  *   renamed       Two Sum with the method renamed, so the tests' calls don't compile
  * `crash`: a pattern the crashed test's error matches. `thrown`: the same for twoSumThrows.
  */
-export function compiledSuite(language, { solutions, crash, thrown, starterError }) {
+export function compiledSuite(language, { solutions, crash, thrown }) {
   let tc;
   let twoSum;
   let fileStore;
@@ -125,50 +115,5 @@ export function compiledSuite(language, { solutions, crash, thrown, starterError
       assert.equal(exitCode, 0);
       assert.equal(out, "n=4\n[0, 1]\n");
     });
-  });
-
-  // Every problem's starter code builds with its tests at every level, without a warning, and
-  // runs every test to the end; every scratch starter builds and runs.
-  describe(`${language}: every starter builds and runs`, () => {
-    for (const item of data.problems) {
-      const id = item.problem.id;
-      for (const level of data.levels) {
-        test(`${id} level ${level}`, async () => {
-          const file = await readSiteJson(`tests/coding/${id}.json`);
-          const lang = item.langs[language];
-          const code = withStubs(lang.starter_code, lang.stubs, level);
-          const tests = file.tests.filter((t) => t.level <= level);
-          const { build, ends, messages } = await tc.tests(file, code, tests, level);
-          assert.ok(build.ok, JSON.stringify(build.diagnostics));
-          assert.deepEqual(build.diagnostics.filter((d) => d.file === lang.file), []);
-          assert.deepEqual(messages.filter((m) => m.type === "fatal"), []);
-          assert.equal(ends.length, tests.length);
-          if (starterError) assert.match(ends[0].error ?? "", starterError);
-        });
-      }
-      test(`${id} scratch`, async () => {
-        const file = await readSiteJson(`tests/coding/${id}.json`);
-        const { build, messages, exitCode } = await tc.scratch(file, item.langs[language].starter_code, item.langs[language].scratch_starter);
-        assert.ok(build.ok, JSON.stringify(build.diagnostics));
-        assert.deepEqual(messages.filter((m) => m.type === "fatal"), []);
-        assert.equal(typeof exitCode, "number");
-      });
-    }
-    for (const item of data.algo.problems) {
-      const id = item.problem.id;
-      test(id, async () => {
-        const file = await readSiteJson(`tests/algo/${id}.json`);
-        const lang = item.langs[language];
-        const { build, ends, messages } = await tc.tests(file, lang.starter_code, file.tests);
-        assert.ok(build.ok, JSON.stringify(build.diagnostics));
-        assert.deepEqual(build.diagnostics.filter((d) => d.file === lang.file), []);
-        assert.deepEqual(messages.filter((m) => m.type === "fatal"), []);
-        // The first too-slow test stops a submit; the starter fails fast, so all of them end.
-        assert.equal(ends.length, file.tests.length);
-        const scratch = await tc.scratch(file, lang.starter_code, lang.scratch_starter);
-        assert.ok(scratch.build.ok, JSON.stringify(scratch.build.diagnostics));
-        assert.deepEqual(scratch.messages.filter((m) => m.type === "fatal"), []);
-      });
-    }
   });
 }

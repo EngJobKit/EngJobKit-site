@@ -1,0 +1,14 @@
+{
+  "id": "a48_word_search",
+  "number": 48,
+  "title": "Word Search",
+  "difficulty": "Medium",
+  "patterns": ["Backtracking", "Grids", "DFS"],
+  "signature": "def exist(self, board: list[list[str]], word: str) -> bool:",
+  "foundations": [
+    "patterns/backtracking",
+    "patterns/graph-traversal",
+    "data-structures/arrays-and-strings",
+    "complexity/recursion"
+  ]
+}

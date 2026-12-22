@@ -2,9 +2,10 @@
 // site loads this file. It loads Cloudflare's script on engjobkit.com only, unless this browser
 // opted out on the privacy page, and runs that page's opt-out buttons.
 //
-// Cloudflare's script reports a page's address without anything after ? or #, so the routes (and
-// the company names, roles and job links some Jobs routes carry) never leave the browser: the
-// dashboard shows / , /practice/, /jobs/ and /privacy.html.
+// Cloudflare's script reports a page's address without anything after ? or #, again each time the
+// practice app moves to a new address. So the dashboard shows which problems and study pages are
+// opened (/practice/algorithms/coin-change/), while sessions and reviews (#/... on /practice/) and
+// every Jobs route, with the company names, roles and job links some carry, stay in the browser.
 //
 // The privacy page (home/privacy.html) says what is collected: keep the two in step.
 

@@ -1,0 +1,722 @@
+[
+  {
+    "id": "b01_disagreed_with_teammate",
+    "number": 1,
+    "title": "Disagreeing with a teammate",
+    "prompt": "Tell me about a time you disagreed with a teammate about a technical decision. How did you settle it?",
+    "theme": "Conflict",
+    "looks_for": "Whether you can hold a technical position and still be persuaded, and whether the other person would want to work with you again. How you describe the teammate counts as much as who was right.",
+    "key_points": [
+      "Explained the teammate's position fairly, including the best reason for it",
+      "Said what was at stake technically, so the disagreement was worth having",
+      "Did something to move it forward: a measurement, a prototype, a written comparison or a direct conversation",
+      "Named what you conceded, or what evidence would have changed your mind",
+      "Said how the decision was finally made, and by whom",
+      "Gave the outcome of the choice and the state of the working relationship afterwards"
+    ],
+    "pitfalls": [
+      "Picking a trivial disagreement, such as naming or formatting, that shows nothing about judgment",
+      "Telling it as a story where you were right all along and the teammate eventually saw it",
+      "Going to a manager before talking to the teammate directly",
+      "Claiming you rarely disagree with anyone, which reads as avoiding the question"
+    ],
+    "follow_ups": [
+      "What was the strongest argument for their approach?",
+      "What would have made you change your mind?",
+      "If your teammate told this story, what would they say differently?",
+      "Looking back, did the decision hold up?"
+    ],
+    "outline": {
+      "situation": "What the team was building, who disagreed, and the two positions in one line each.",
+      "task": "The decision that had to be made, by when, and what a wrong choice would have cost.",
+      "action": "How you got past restating opinions: what you measured, wrote or tried, and where you gave ground.",
+      "result": "What was chosen, how it worked out in use, and how the two of you worked together afterwards."
+    },
+    "senior": "Pick a disagreement about a design or direction the team would live with for a year, not one pull request. Show that you set up a way to decide (criteria agreed first, a time limit, a named decider) so the next disagreement was easier too.",
+    "example_md": "I was on a four-person mobile team at Northwind, making an app that building inspectors use in basements with no signal. When two inspectors edited the same report offline, we had to merge their changes. Another engineer wanted a CRDT library, which merges edits automatically. I wanted something simpler: for each field, the latest edit wins.\n\nWe went around twice in review comments, and we were both just restating ourselves. So I called him and suggested we agree first on what would settle it: if more than 1% of syncs had two people editing the same field, we'd use his library.\n\nI pulled three months of sync logs. Out of 41,000 syncs, nine hit the same field. That supported my side, but he noticed something I'd skipped over: seven of the nine were in the free-text notes, where \"latest wins\" would throw away a paragraph somebody had typed on a ladder.\n\nSo we shipped my approach for everything except notes. For notes we kept both versions and asked the inspector to choose. That's an extra step for the user, and we accepted it because it's rare. It took two weeks; we'd guessed six for the library. In the five months after, the prompt came up 14 times and nobody reported a lost note. He and I still agree on the number before we look it up."
+  },
+  {
+    "id": "b02_lost_a_decision",
+    "number": 2,
+    "title": "A decision that went against you",
+    "prompt": "Tell me about a time you disagreed with your manager, or a decision went against you. What did you do next?",
+    "theme": "Conflict",
+    "looks_for": "Whether you argue your case clearly to someone with more authority, then put real effort into the decision once it's made. They are listening for sulking, or for quietly working around it.",
+    "key_points": [
+      "Raised the disagreement with the person deciding, before the decision was final",
+      "Made the case with evidence or a concrete risk, not only a preference",
+      "Explained why the decision went the other way, without sarcasm",
+      "Described work you did to make the chosen option succeed",
+      "Turned your objection into something useful, such as a risk that was tested or monitored",
+      "Said honestly how it turned out, including where you had been wrong"
+    ],
+    "pitfalls": [
+      "Making \"and I was proved right\" the punchline",
+      "Choosing an example where you stayed silent at the time and complained afterwards",
+      "Making the manager look foolish, so the interviewer wonders how you'd describe them",
+      "Stopping at the decision, when what you did next is the question"
+    ],
+    "follow_ups": [
+      "How did you raise it with your manager? What did you actually say?",
+      "Did your teammates know you disagreed, and how did you talk about it with them?",
+      "What would have made you take it further up?",
+      "Knowing how it turned out, would you argue it the same way again?"
+    ],
+    "outline": {
+      "situation": "The decision on the table, who owned it, and what you thought was wrong with it.",
+      "task": "What you were responsible for, and why the choice mattered to your work.",
+      "action": "How you made your case, the reason you were given, and what you then did to make the decision work.",
+      "result": "How the chosen option turned out, which of your worries came true, and which didn't."
+    },
+    "senior": "You're expected to disagree in terms of the business as well as the code, and to stop the disagreement leaking into your team. Say how you explained a decision you'd argued against to people who look to you.",
+    "example_md": "Short version: I argued against buying a logging service, lost, and then ran the migration to it.\n\nI was one of three platform engineers at Contoso. We ran our own log search cluster, and my manager wanted a hosted vendor instead. At our volume, about 900 GB a day, I'd worked out that the vendor would cost roughly 2.5 times what we spent on machines. I told her so in our one-on-one and again in a two-page doc.\n\nShe agreed with my figures and still said no. The cluster used up most of one engineer, and she needed that person on the deploy system. I didn't like it, but it was her call, she had a fair reason, and I'd had my hearing.\n\nI asked to lead the migration, partly because my cost worry could be designed for. Before we moved anything I added sampling for debug logs and a daily volume alert per team. That meant losing some debug history, and a couple of teams grumbled. We cut over in seven weeks, at around 500 GB a day.\n\nThe bill still came in about 40% above the old machines. But pages from the log cluster, which had been five or six a month, went to zero, and the deploy work shipped that quarter. I'd compared the costs and left our own time out of the comparison. Now it's the first line I write."
+  },
+  {
+    "id": "b03_difficult_stakeholder",
+    "number": 3,
+    "title": "Working with someone difficult",
+    "prompt": "Tell me about a colleague or stakeholder you found hard to work with. What did you do about it?",
+    "theme": "Conflict",
+    "looks_for": "Whether you look for the reason behind someone's behavior and change how you work with them, instead of writing them off. The interviewer is also hearing how you talk about people who aren't in the room.",
+    "key_points": [
+      "Described specific behavior and its effect on the work, not a verdict on the person",
+      "Found out what they needed or were worried about, and said how you found out",
+      "Talked to them directly before going around them",
+      "Changed something in your own behavior or process, not only theirs",
+      "Gave a concrete sign that things were different afterwards",
+      "Admitted what stayed imperfect"
+    ],
+    "pitfalls": [
+      "Using the question to vent, or giving enough detail to identify the person",
+      "Making the fix that they were moved, removed or overruled",
+      "Blaming a personality clash and leaving out your own part in it",
+      "Picking someone mildly annoying, so there was nothing hard to resolve"
+    ],
+    "follow_ups": [
+      "What would they say about working with you?",
+      "How did you open the conversation when you raised it with them?",
+      "Did anything you did early on make it worse?",
+      "What would you have done if nothing had changed?"
+    ],
+    "outline": {
+      "situation": "Your working relationship, and one or two examples of what the person did.",
+      "task": "What you needed from them, and what the friction was costing the work.",
+      "action": "How you learned what was behind it, the conversation you had, and what each of you changed.",
+      "result": "What was different in the following months, and what never became easy."
+    },
+    "senior": "The person is often a peer lead, a director or a customer, and the friction affects more than you. Show that you fixed the arrangement behind it (unclear ownership, a missing agreement, conflicting goals) so other people benefited as well.",
+    "example_md": "At Fabrikam I was half of a two-person data team, and the finance director had a habit: whenever a revenue dashboard moved, he'd email our VP to say the data was broken. He did it four times in one quarter. Three of those times the numbers were right, and each one still cost us a day of proving it.\n\nMy first reaction was to get defensive and send him query results, which I think made it worse. Then I asked to sit with him during month-end close. He had two days to sign off figures the board would see, and our dashboard changed past months whenever refunds came in late, with no warning. A number he'd already signed would just move. I'd have been angry as well.\n\nSo I offered a deal. We'd freeze each month on the third business day and show later refunds as a separate adjustment line. In return, he'd message me first and give me two hours before taking it higher. The cost was that our revenue page no longer matched the product team's live view, so both pages got a note explaining why.\n\nOver the next two quarters he came to me five times, and one of those was a real bug, a currency table that had stopped updating. The emails to the VP stopped. He was never a relaxed person to deal with, but he did start inviting me to the close."
+  },
+  {
+    "id": "b04_led_without_authority",
+    "number": 4,
+    "title": "Leading without authority",
+    "prompt": "Tell me about a time you got people to do something when you weren't in charge of them.",
+    "theme": "Leadership",
+    "looks_for": "Whether people choose to follow you because of the case you make and the work you put in. They want to hear how you won over someone who had other priorities.",
+    "key_points": [
+      "Made clear that the people involved didn't report to you and had their own priorities",
+      "Said why the problem mattered to them, in their terms",
+      "Did a visible share of the work first: a prototype, an audit, the first migration",
+      "Made joining in cheap, with tooling, templates or ready-made pull requests",
+      "Described someone who resisted, and what you did about it",
+      "Showed that the change was adopted, and what kept it going without you"
+    ],
+    "pitfalls": [
+      "Describing a project you were formally assigned to lead, so the question never gets answered",
+      "Getting a manager to order people to cooperate and calling that influence",
+      "Listing the meetings you held rather than what people did differently",
+      "Claiming the whole result when others did much of the work"
+    ],
+    "follow_ups": [
+      "Who was hardest to convince, and what finally moved them?",
+      "Which parts did you do yourself, and which did the others do?",
+      "What did you stop doing to make time for this?",
+      "Is it still going, and who looks after it now?"
+    ],
+    "outline": {
+      "situation": "The problem, whose it was on paper, and why nobody was acting on it.",
+      "task": "What you decided to take on, and why you couldn't simply tell people to do it.",
+      "action": "How you made the case, what you did first yourself, and how you handled the person who said no.",
+      "result": "Who adopted it, what changed in numbers or behavior, and whether it lasted."
+    },
+    "senior": "This is close to the job description at staff level, so expect to be asked for a change across several teams that took a quarter or more. Show how you chose this problem over others, and how you left owners behind instead of becoming the owner forever.",
+    "example_md": "Our checkout couldn't be completed with a keyboard. I found out because a customer wrote in, and it bothered me that nobody had known. I was a mid-level frontend engineer in one of five squads at Wingtip. Each squad owned part of that flow, and I had no say over the other four.\n\nI started with my own squad's page, which took three days. Then I recorded a 90-second video of the whole checkout using only the Tab key, getting stuck at the address form, and showed it at the frontend sync. That did more than a document would have.\n\nAfter that I tried to make saying yes cheap. I audited the flow, gave each squad a list of its own issues, 47 in total, and fixed the shared date picker and dialog myself, since those accounted for 19 of them. Three squads took their lists. The payments squad said not this quarter, and they had a real deadline. So I asked for less: I'd write the pull requests if they'd review them. That took me most of two Fridays.\n\nI left color contrast alone, because it needed a design decision and would have stalled everything else. Eleven weeks in, the whole flow worked by keyboard. I'd also added a keyboard run-through to CI, so a page that traps you fails the build. I've since moved teams, and that check is why it still works."
+  },
+  {
+    "id": "b05_mentored_someone",
+    "number": 5,
+    "title": "Mentoring someone",
+    "prompt": "Tell me about someone you mentored. What did you do, and what changed for them?",
+    "theme": "Leadership",
+    "looks_for": "Whether you can make another engineer better on purpose: working out what they need, adjusting when it isn't helping, and handing over real responsibility.",
+    "key_points": [
+      "Said where the person started and what was holding them back",
+      "Chose an approach for that person and explained why",
+      "Gave them real work with a risk the team could absorb, and stepped back",
+      "Changed your approach at some point because it wasn't working",
+      "Showed the result as something they could now do on their own",
+      "Gave them the credit, and said what you got from it"
+    ],
+    "pitfalls": [
+      "Listing topics you taught instead of what the person can now do",
+      "Solving their problems for them and calling it mentoring",
+      "Offering a one-off favor or an onboarding checklist as the example",
+      "Making the person sound like a problem that you fixed"
+    ],
+    "follow_ups": [
+      "How did you work out what they needed?",
+      "What did you try that didn't help?",
+      "How much of your time did it take, and what gave way?",
+      "How did you decide they were ready for the bigger piece of work?"
+    ],
+    "outline": {
+      "situation": "Who the person was by role, how you came to mentor them, and where they were starting from.",
+      "task": "What they wanted to be able to do, and what stood in the way.",
+      "action": "What you did week to week, the point where you changed approach, and the work you handed over.",
+      "result": "What they do now without you, with an example, and what it cost in time."
+    },
+    "senior": "One mentee is the baseline. Talk about how you develop people as part of planning the work: who gets the stretch project, what you deliberately don't do yourself, and how the team depends less on you as a result.",
+    "example_md": "When I was at Litware, on a firmware team of six that made heat-pump controllers, a technician from the test lab joined us as a junior developer. She knew the hardware better than I did. What she hadn't done was write C that other people had to read, and for the first few weeks her code worked but nobody could follow it.\n\nI began by leaving long reviews, 30 or 40 comments on a change. After the third one she told me, politely, that she couldn't tell which ones mattered. Fair. I switched to at most three comments a review, each about a principle, plus an hour on Tuesdays where she walked me through code she'd picked.\n\nIn month three I gave her the defrost cycle to redesign, start to finish. I could have done it in two weeks; she took five, and our lead asked me about that. My argument was that only one of us understood defrost, me, and that was the bigger risk.\n\nShe found a sensor timing fault I'd missed for a year, because she'd seen it on the bench. Her changes went from about four rounds of review to one or two, and by the next winter she was the person the field team called about defrost. I still cap my review comments at three. I got that from her."
+  },
+  {
+    "id": "b06_pushed_back_on_quality",
+    "number": 6,
+    "title": "Pushing back on something wrong",
+    "prompt": "Tell me about a time you were asked to ship something you thought wasn't right, for quality, safety or ethical reasons. What did you do?",
+    "theme": "Leadership",
+    "looks_for": "Whether you have a line, can explain it in terms of who would be hurt, and can hold it while still helping the team reach its goal.",
+    "key_points": [
+      "Named who would have been harmed, and how, in plain terms",
+      "Checked the facts first, and separated what you knew from what you suspected",
+      "Raised it early with someone who could decide",
+      "Offered at least one workable alternative, with its cost",
+      "Said what the pushback cost in time, money or goodwill",
+      "Said where your line was, and what you'd have done if the answer had been no"
+    ],
+    "pitfalls": [
+      "Treating a style preference or ordinary technical debt as a matter of principle",
+      "Refusing without an alternative, so the problem landed on someone else",
+      "Shipping it and mentioning your doubts only afterwards",
+      "Painting everyone else as careless, when most of them hadn't seen the problem"
+    ],
+    "follow_ups": [
+      "What would you have done if they'd told you to ship it anyway?",
+      "How sure were you at the time, and what were you unsure about?",
+      "How did the person you challenged react, then and later?",
+      "How do you tell this kind of problem from ordinary technical debt?"
+    ],
+    "outline": {
+      "situation": "What was about to ship, the pressure behind it, and what you noticed.",
+      "task": "Your responsibility at that point, and who could have been harmed.",
+      "action": "How you confirmed it, who you told and in what words, and the alternatives you put forward.",
+      "result": "What shipped, what the delay or change cost, and what now catches the same problem earlier."
+    },
+    "senior": "At this level your silence counts as approval, so show that you spoke up when it was unpopular and then changed the process, so the next case doesn't depend on someone noticing. Be ready for a case where you accepted a risk, and why that one was acceptable.",
+    "example_md": "Four days before a release at Proseware, which makes a symptom-tracking app, I was reviewing a change that added a marketing analytics kit. I looked at what it sent. By default it recorded the text on every screen, and our screens say things like \"missed period\" and \"chest pain\".\n\nI ran it on a test account for an hour so I wasn't guessing, saved the requests, and took them to the product manager that afternoon. She hadn't known; the vendor's page said \"anonymous\". I told her I wasn't comfortable with it going out. People had typed those things believing they'd stay with us, and our own privacy page said they would.\n\nShe had a campaign starting and needed to know which ads worked. I gave her two options: launch on time with the kit off and no ad data, or hold the release nine days while I built a small server-side event with four fields and no screen text. She chose the delay, and had to move a campaign that was already booked. That wasn't popular.\n\nIf she'd said ship it, I'd have gone to our privacy lead, and I told her that at the time. Since then, any new third-party kit has its network traffic checked before merge. In the first year that caught two more, both fixed with a setting."
+  },
+  {
+    "id": "b07_project_that_failed",
+    "number": 7,
+    "title": "A project that failed",
+    "prompt": "Tell me about a project that failed. What was your part in it?",
+    "theme": "Failure",
+    "looks_for": "Whether you can describe a real failure plainly, own your share, and point to something you do differently now. How early you noticed and what you did then matter more than the size of the loss.",
+    "key_points": [
+      "Picked a project that missed its goal, and said so in one sentence",
+      "Said what success was meant to look like and how far short it fell",
+      "Named your own decisions that contributed, not only circumstances",
+      "Said when the warning signs appeared and when you acted on them",
+      "Described how it was wound down or salvaged, and who was affected",
+      "Gave one specific change in how you work, with a later case where you used it"
+    ],
+    "pitfalls": [
+      "Disguising a success as a failure, such as a launch that was two weeks late but loved",
+      "Putting all of it on another team, the deadline or leadership",
+      "Ending on a general lesson, such as \"communicate more\", with nothing you now do differently",
+      "Spending three minutes on what went wrong and ten seconds on what you did about it"
+    ],
+    "follow_ups": [
+      "When did you first suspect it wasn't going to work?",
+      "Why didn't you stop it sooner?",
+      "What would your teammates say was your biggest mistake on it?",
+      "Where have you used that lesson since?"
+    ],
+    "outline": {
+      "situation": "What the project was for, how big it was, and your role in it.",
+      "task": "What it had to achieve to count as a success.",
+      "action": "The decisions you made that hurt it, the moment you knew, and what you did then.",
+      "result": "How it ended, what was saved, and what you now do at the start of a project because of it."
+    },
+    "senior": "Choose a failure of judgment about direction, such as the wrong bet or a project kept alive too long, rather than a bug. Show how you told the people who were funding it, and what happened to the team afterwards.",
+    "example_md": "Three of us at a grocery chain spent five months on a model to predict fresh-produce demand for each store, and it never shipped. I was the tech lead, so a good share of that is mine.\n\nThe goal was to cut wasted food by 10%. Buyers already had a spreadsheet: last week's sales, adjusted by hand for weather and holidays. In month two our first model beat plain sales history by 12%, and I reported that. What I left out was that I hadn't compared it with the buyers' adjusted numbers. I told myself we'd do that once the model was better.\n\nWe did it in month five. The buyers were slightly more accurate than we were. They knew about the school fair and the road closure, and we didn't.\n\nI could have asked for another quarter. I wrote up the comparison, recommended stopping, and took it to our director myself, which was an awkward half hour. We kept one piece, a page showing buyers each store's waste from the week before. Waste fell about 3%, and I can't say how much of that was the page.\n\nThe test that killed it took four days, and I could have run it in week three. Both projects I've led since had to beat whatever people were already using before we tuned anything. The first didn't, so we stopped after three weeks instead of five months."
+  },
+  {
+    "id": "b08_mistake_you_made",
+    "number": 8,
+    "title": "A mistake or outage you caused",
+    "prompt": "Tell me about a mistake you made that affected customers or other people at work. What happened, and what did you do?",
+    "theme": "Failure",
+    "looks_for": "Whether you own a mistake without hedging, act quickly and openly while it's going wrong, and fix the cause instead of promising to be more careful.",
+    "key_points": [
+      "Said \"I\" about the mistake, with no vagueness over who made it",
+      "Gave the impact in numbers: how long, how many people, what they experienced",
+      "Told the response in order: who you told, how you stopped it, how you repaired it",
+      "Explained why the system let the mistake through, one level below the slip itself",
+      "Added a prevention step that doesn't rely on people being careful",
+      "Said what was done for the people affected"
+    ],
+    "pitfalls": [
+      "Choosing a mistake with no consequences, or one that was really somebody else's",
+      "Explaining the technical cause in detail and never saying what customers saw",
+      "Offering \"I'm more careful now\" as the fix",
+      "Leaving out how long it took you to tell anyone"
+    ],
+    "follow_ups": [
+      "How long was it before you told someone, and why that long?",
+      "How did you know it was fully fixed?",
+      "Why didn't review or testing catch it?",
+      "What changed in the team's process, and did it last?"
+    ],
+    "outline": {
+      "situation": "What you were changing and why it seemed safe.",
+      "task": "What broke, for whom and for how long, and what you were responsible for putting right.",
+      "action": "How you spotted it, who you told, how you stopped the damage, and the choice you faced during recovery.",
+      "result": "How it was resolved for the people affected, and the safeguard that now stands in the way."
+    },
+    "senior": "Go past the single fix to the class of failure: what else could have broken the same way, and what you changed for every team exposed to it. If you ran the incident or the review afterwards, say how you kept it about causes and not about blame, including your own.",
+    "example_md": "I delayed payday for about 3,100 people. I was on the payouts team at Woodgrove, five engineers, and we sent money to delivery drivers through a partner bank.\n\nSome payouts were timing out, so I changed our retry settings: ten attempts instead of three, with less waiting between them. Two lines of config. A colleague approved it in a minute and I merged it on a Thursday evening. On Friday morning the bank had a slow spell, our retries multiplied the traffic, and they rate-limited our whole account. Nothing went out.\n\nI saw the alert at 8:10, recognized my own change, and posted in the incident channel that I thought I'd caused it and was reverting. Then came the harder choice: replay everything at once and maybe get blocked again, or send it in batches over four hours. I went slowly. People waited longer, but I couldn't risk a second block or paying anyone twice, so we checked each batch against the bank's file. The last one cleared at 2:40 that afternoon, and I helped support write the message to drivers.\n\nThe cause, one level down, was that nothing limited total retries and config changes skipped load testing. Retries can now add at most 10% extra traffic, and payout config goes to 1% of transfers for a day first. That step has stopped two bad changes. One of them was mine."
+  },
+  {
+    "id": "b09_unclear_requirements",
+    "number": 9,
+    "title": "Working with unclear requirements",
+    "prompt": "Tell me about a time you were given a vague request or an unclear problem. How did you work out what to do?",
+    "theme": "Ambiguity",
+    "looks_for": "Whether you turn a vague request into something definite by talking to the right people and testing something small, rather than waiting for a spec or guessing.",
+    "key_points": [
+      "Showed how vague the request was at the start, close to its original words",
+      "Went to the people with the problem and learned something that changed the plan",
+      "Restated the problem as something measurable and got the requester to agree",
+      "Tried something small early to check the direction",
+      "Said what you left out of scope, and why",
+      "Measured the result against the restated goal"
+    ],
+    "pitfalls": [
+      "Describing a request that was merely incomplete, where one question would have settled it",
+      "Waiting for someone else to write the requirements",
+      "Building your first interpretation for weeks before showing anyone",
+      "Describing how you gathered requirements and never saying what got built"
+    ],
+    "follow_ups": [
+      "Which question turned out to matter most?",
+      "What did you assume, and which assumption was wrong?",
+      "How did you decide you knew enough to start building?",
+      "What would you have done with half the time?"
+    ],
+    "outline": {
+      "situation": "The request as you received it, who it came from, and why it could have meant several things.",
+      "task": "The goal once you'd pinned it down, in one measurable sentence.",
+      "action": "Who you talked to or watched, what surprised you, and the small test you ran before building.",
+      "result": "What shipped, how it did against that sentence, and what you left alone."
+    },
+    "senior": "Expect to be asked how you decided it was the right problem at all, not only how you clarified it. Show that you gave other people something definite to work from, and that you said no to a plausible version of the project.",
+    "example_md": "The whole brief was one line from the head of operations: \"Returns are too slow, can you fix it?\" I was the only engineer working with the warehouse at Tailspin, which sells toys, so there was nobody to pass the question to.\n\nI asked him what slow meant, and he said customers were complaining about refunds. The warehouse manager thought it meant the scanning app. So I spent two shifts at the returns bench with a stopwatch. Scanning a parcel took 40 seconds. Then it sat on a shelf for three days on average, waiting for someone to decide if the toy could be resold, and the refund waited with it.\n\nI went back with one sentence: get 90% of refunds out within 24 hours of the parcel arriving. He agreed, and that ruled out rewriting the scanning app, which people had half expected.\n\nThe quickest test was a change of order: refund at the scan, inspect later. The risk was paying for broken or missing items, so for two weeks we tried it on orders under $40, with a paper tally. Out of 620 returns, 11 should have been refused, about $300 in all. Ops was happy to pay that.\n\nI built it properly over the next three weeks. Anything over $40 still gets inspected first, at the front of the line. We reached 93%. The shelf is still slow, but it isn't holding up anybody's money."
+  },
+  {
+    "id": "b10_incomplete_data",
+    "number": 10,
+    "title": "Deciding with incomplete data",
+    "prompt": "Tell me about a decision you had to make without all the information you wanted.",
+    "theme": "Ambiguity",
+    "looks_for": "How you judge when you know enough: what you could find out quickly, how costly each wrong answer would be, and whether you left yourself a way back.",
+    "key_points": [
+      "Said what you knew, what you didn't, and why waiting had a cost",
+      "Got the cheapest useful evidence before deciding, within a time limit",
+      "Compared the cost of being wrong in each direction",
+      "Said whether the decision could be undone, and let that set how careful you were",
+      "Told the people affected what was still uncertain",
+      "Judged the decision on what was known then, separately from how it turned out"
+    ],
+    "pitfalls": [
+      "Telling it as a hunch that paid off, with no reasoning behind it",
+      "Picking a case where the data existed and you hadn't looked",
+      "Gathering more data until the decision made itself",
+      "Presenting the choice as certain, then and now"
+    ],
+    "follow_ups": [
+      "Which missing piece of information would you have paid the most for?",
+      "How did you explain the uncertainty to the people affected?",
+      "What was your plan if you turned out to be wrong?",
+      "Would you make the same call again with only what you knew then?"
+    ],
+    "outline": {
+      "situation": "The decision, why it couldn't wait, and what you couldn't find out.",
+      "task": "What you had to decide or recommend, and by when.",
+      "action": "The quick evidence you gathered, how you weighed the two ways of being wrong, and how you limited the damage of either.",
+      "result": "What happened, what you learned later, and whether you'd decide the same way again."
+    },
+    "senior": "Show how you set the time limit and got others to accept a decision under uncertainty, especially one that cost them something. A staff-level answer also changes what's known next time, by adding the log, metric or experiment that was missing.",
+    "example_md": "One Thursday we found an admin access token of ours in a public code repository. It had been there for 19 days. I was the on-call engineer at Adatum, which runs an API that online shops connect to, and our access logs went back seven days. For the other twelve I couldn't say whether anyone had used it.\n\nThe seven days I had were clean, and we killed the token within ten minutes. But it could have read every customer's API key, all 640 of them. The question was whether to replace those too, which would break live shops until each one swapped its key.\n\nI gave myself an hour. Our hosting provider had older traffic totals, with no odd spike, which was comforting but not proof. Then I compared the two mistakes. If I replaced the keys for nothing, we'd have a bad week and some angry customers. If I didn't and I was wrong, somebody could read orders and addresses for months without us knowing.\n\nI recommended replacing them, and our CTO agreed. We issued new keys at once and let the old ones work for 72 more hours. That left a window of risk I wasn't thrilled about, but it kept shops open. 588 customers switched in time, and we phoned the other 52.\n\nWe never found any misuse. I'd make the same call again. We also keep logs for 90 days now."
+  },
+  {
+    "id": "b11_competing_priorities",
+    "number": 11,
+    "title": "Handling competing priorities",
+    "prompt": "Tell me about a time several important things needed you at once. How did you decide what to do first?",
+    "theme": "Ambiguity",
+    "looks_for": "Whether you rank work by consequence instead of by who is loudest, and whether you tell people early what will slip.",
+    "key_points": [
+      "Laid out the competing items and who wanted each one",
+      "Ranked them by a stated rule, such as the cost of a week's delay",
+      "Checked which deadlines were real by asking",
+      "Said what you delayed, shrank or handed over, not only what you did",
+      "Told the people who would lose out before their date passed",
+      "Gave the outcome for every item, including the ones that slipped"
+    ],
+    "pitfalls": [
+      "Saying you worked nights and got it all done, which skips the choice being asked about",
+      "Describing a to-do system instead of one particular week",
+      "Leaving the ranking to your manager, with no view of your own",
+      "Never mentioning who was disappointed"
+    ],
+    "follow_ups": [
+      "Who was unhappy with your order, and what did you say to them?",
+      "How did you find out which dates could move?",
+      "What if none of the dates could have moved?",
+      "What have you changed so that week doesn't happen again?"
+    ],
+    "outline": {
+      "situation": "The items that collided, who was waiting on each, and why you couldn't do them all.",
+      "task": "What you were answerable for, and the time you really had.",
+      "action": "The rule you ranked by, what you found out about the deadlines, and what you told each person.",
+      "result": "How each item ended, who was let down, and what you'd do to avoid the pile-up."
+    },
+    "senior": "You're usually ranking a team's work, not your own week, and the hard part is stopping something that already has supporters. Show how you made the ranking visible so that others could challenge it and then plan around it.",
+    "example_md": "Picture an 11-person startup with one backend engineer, which was me. We sold appointment booking to vets. In one week in May, our largest customer hit a bug that double-booked rooms, our security auditor wanted evidence by Friday, and the sales lead had promised a calendar integration for a Thursday demo.\n\nI wrote the three on a whiteboard with a question beside each: what happens if this is a week late? For the bug, owners were turning up with a sick animal and no room, maybe six times a day. For the audit I didn't know, so I rang the auditor. She said ten days' extension was routine, though our certificate would slip too. For the demo, a deal worth about 8% of our revenue might cool off.\n\nSo: bug, demo, audit. The bug took a day and a half. I told the sales lead on Monday, not Wednesday, that he'd get a working calendar screen with sample data, and that he had to say so in the room. He grumbled, but he said it, and they signed a month later.\n\nThe audit evidence went in nine days late. That pushed our certificate into July, and one prospect asked about it twice. The order was right, I think. The real problem was that only one person could do any of it. I used that week to argue for a second backend hire, and she started in August."
+  },
+  {
+    "id": "b12_most_impactful_project",
+    "number": 12,
+    "title": "Your most impactful project",
+    "prompt": "What's the most impactful project you've worked on? Walk me through it.",
+    "theme": "Impact",
+    "looks_for": "What you think impact means, how large your own part was, and whether you can explain a big piece of work to someone who wasn't there.",
+    "key_points": [
+      "Opened with the outcome and who benefited, before any technical detail",
+      "Explained why the problem was worth solving, with a number from before",
+      "Separated your part from the team's",
+      "Explained one hard decision and the option you turned down",
+      "Gave a before and after for the result, and said how it was measured",
+      "Named something that went wrong or that you'd do differently"
+    ],
+    "pitfalls": [
+      "Choosing the most technically interesting project and not being able to say what it changed",
+      "Narrating the architecture from start to finish with no decisions in it",
+      "Saying \"we\" throughout, so nobody can tell what you did",
+      "Quoting a result you can't explain when asked how it was measured"
+    ],
+    "follow_ups": [
+      "Which parts did you design or build yourself?",
+      "How did you measure that result, and what else could explain it?",
+      "What was the riskiest decision, and what was the alternative?",
+      "If you started again today, what would you change?"
+    ],
+    "outline": {
+      "situation": "The outcome in one sentence, then what things were like before and for whom.",
+      "task": "What you were responsible for, the size of the team and the time you had.",
+      "action": "The one or two decisions that shaped the work, what you turned down, and your own part in building it.",
+      "result": "The before and after, how you know, and what you'd do differently."
+    },
+    "senior": "Explain why this project was chosen over others and what your judgment added beyond the code: scope, sequencing, risks retired early. At staff level, include what the work made possible for other teams afterwards.",
+    "example_md": "I'd pick the one that let a regional power company warn people about odd usage, like a stuck water heater, the next morning instead of two days later.\n\nReadings from 1.4 million homes went through one nightly job. When I joined it took 14 hours and was growing by about 20 minutes a month, so you could see the day it would run into itself. I led the replacement: four engineers, seven months. I did the design and wrote the step that validates readings. Two of the others built ingestion, and the fourth loaded the history.\n\nThe big decision was streaming or a better batch. All of us, me included, were drawn to streaming. But the meters only report every six hours, so a live pipeline would mostly have sat waiting, and we'd have been learning to run it on the job. I went with splitting the batch by region and processing only what was new. It was less exciting, and it means we can't do anything minute by minute.\n\nThe job now takes 50 minutes and alerts go out at 7 a.m. We held some alerts back at random to compare, and homes that got one used about 6% less the following month.\n\nI got the history load badly wrong. Three years of readings had duplicate meter IDs, and that ate five weeks. These days I look through the old data before I give anyone a date."
+  },
+  {
+    "id": "b13_improved_unasked",
+    "number": 13,
+    "title": "Improving something nobody asked for",
+    "prompt": "Tell me about something you improved that nobody had asked you to.",
+    "theme": "Impact",
+    "looks_for": "Whether you notice problems outside your assigned work, check that they're worth solving, and finish the job without neglecting what you were meant to be doing.",
+    "key_points": [
+      "Said how you noticed the problem and why others had lived with it",
+      "Checked its size before investing: counted, timed or asked someone",
+      "Kept the effort in proportion, and said how it fitted around assigned work",
+      "Got agreement from whoever owned the area",
+      "Measured the difference afterwards, or said honestly why you couldn't",
+      "Left it in a state that others could maintain"
+    ],
+    "pitfalls": [
+      "Rewriting something because you disliked the code, with no benefit anyone else could see",
+      "Neglecting assigned work and presenting that as initiative",
+      "Surprising the owners of an area with a finished change",
+      "Stopping at noticing and suggesting, with nothing finished"
+    ],
+    "follow_ups": [
+      "How did you know it was worth the time?",
+      "What did your manager say when you brought it up?",
+      "What did you give up to do it?",
+      "What have you noticed and decided not to fix?"
+    ],
+    "outline": {
+      "situation": "What you noticed, how, and why it had been left alone.",
+      "task": "How you decided it was worth doing, and who had to agree.",
+      "action": "What you changed, how you kept it small, and the risk you had to work around.",
+      "result": "The difference it made, how you know, and what you chose to leave."
+    },
+    "senior": "Small fixes are welcome at every level, but a senior answer is about a pattern: a problem several teams had stopped noticing, sized and put in front of the people who set priorities. Say what you chose not to fix, too.",
+    "example_md": "This is a small one, but I'm fond of it. I work on the shipping-label API at Wide World Importers, in a team of seven, and we take turns on support duty. On my turn I kept answering the same question in slightly different words.\n\nI wondered if that was only my impression, so I read the last 200 tickets and sorted them. 61 were about just three error messages. The worst one said \"invalid address\", when the real problem was nearly always a missing state code.\n\nI showed my team lead the count and asked for two days. She gave me one, which was about right. I rewrote the messages to say which field was wrong, what we expected, and an example of a good value.\n\nThe catch was that some customers' code matches on the exact old text, and we'd have broken it without knowing. So the old message stayed as it was, and the useful text went into a new field. It's a bit ugly. We'll be carrying both until the next major version.\n\nIn the 200 tickets after the release, those errors came up 17 times. There are about 90 other error messages and I left them alone on purpose, because most turn up once a year. I did add a template, so anyone writing a new error has to fill in the field, the expectation and the example."
+  },
+  {
+    "id": "b14_tight_deadline",
+    "number": 14,
+    "title": "A tight deadline and what you cut",
+    "prompt": "Tell me about a time you had to deliver against a tight deadline. What did you cut?",
+    "theme": "Impact",
+    "looks_for": "Whether you cut scope early and on purpose, protect the parts that matter, and tell people what they won't be getting.",
+    "key_points": [
+      "Said why the date was fixed and what missing it would have meant",
+      "Named what you cut, and the reasoning behind it",
+      "Named what you refused to cut, and why",
+      "Agreed the cuts early with whoever owned the outcome",
+      "Said whether the date was met and how the result held up in use",
+      "Said what happened later to the things you cut"
+    ],
+    "pitfalls": [
+      "Making long hours the point of the story",
+      "Cutting tests or security quietly and admitting it only when asked",
+      "Choosing a deadline with nothing riding on it",
+      "Saying that nothing had to be cut"
+    ],
+    "follow_ups": [
+      "How did you decide what to cut first?",
+      "Who disagreed with a cut, and how did you settle it?",
+      "What went wrong after launch because of something you left out?",
+      "With one more week, what would you have added?"
+    ],
+    "outline": {
+      "situation": "The date, why it couldn't move, and how much was left to do.",
+      "task": "The smallest thing that had to work on the day, and your part in it.",
+      "action": "How you chose the cuts, who agreed to them, and what you protected.",
+      "result": "Whether you made the date, what the cuts cost, and what became of them later."
+    },
+    "senior": "Show that you saw the squeeze coming and renegotiated scope while there was still room, instead of managing a crisis well. You should also be able to say when you'd have recommended moving the date.",
+    "example_md": "The date was printed on 26,000 letters: school enrollment opens online on March 1. Three of us, all contractors, were building the site for a city school district, and when I joined in mid-January there was a login page and a very long wish list.\n\nOn day two I sat down with the enrollment manager and we sorted the list by one test: can a family finish an application without this? Saving a half-finished form, linking siblings and checking documents automatically all went. She pushed hard to keep the sibling link, because parents with two kids would type everything twice. I showed her it was six days out of the thirty-two we had, and she let it go.\n\nWhat I wouldn't drop were the five languages and the load test. If the site fell over on the first morning, or people couldn't read it, the rest didn't matter. The load test paid off: at 2,000 people at once, file uploads locked up, and we had eight days left to fix it.\n\nWe opened on time and took about 9,400 applications in the first week, with one 12-minute slowdown. The cuts had a price. Staff checked documents by hand, which meant two temps for a month. Saved drafts went in that April. We never built the sibling link; a \"copy from last application\" button did the job in an afternoon, and I wish I'd thought of it in January."
+  },
+  {
+    "id": "b15_critical_feedback",
+    "number": 15,
+    "title": "Receiving critical feedback",
+    "prompt": "Tell me about a piece of critical feedback you received. What did you do with it?",
+    "theme": "Growth",
+    "looks_for": "Whether you can hear something uncomfortable, test whether it's true, and change in a way other people would notice.",
+    "key_points": [
+      "Stated the feedback plainly, close to the words used, and said who gave it by role",
+      "Picked a real weakness, not a strength in disguise",
+      "Described your first reaction honestly",
+      "Checked it by asking for examples or a second opinion",
+      "Named a specific change in behavior, not an intention",
+      "Gave evidence of the change that came from someone other than you"
+    ],
+    "pitfalls": [
+      "Offering a compliment dressed as criticism, such as caring too much about quality",
+      "Arguing with the feedback again in the interview",
+      "Saying you took it on board without naming anything you did",
+      "Choosing something so recent that nothing has changed yet"
+    ],
+    "follow_ups": [
+      "What was your first reaction when you heard it?",
+      "Was there any part of it you didn't agree with?",
+      "If we worked together now, how would I notice that this had changed?",
+      "What's the hardest feedback you've had to give someone else?"
+    ],
+    "outline": {
+      "situation": "The feedback itself, who gave it, and what was going on at the time.",
+      "task": "What you had to find out or change, and why it mattered to other people.",
+      "action": "How you checked it, the one to three habits you changed, and what made them stick.",
+      "result": "What others saw afterwards, and where you still have to watch yourself."
+    },
+    "senior": "Feedback at this level is usually about your effect on other people: decisions you crowd out, context you don't share, teams that wait for you. Show that you go looking for it, because fewer people will volunteer it.",
+    "example_md": "\"When you're in the room, people stop thinking, because they know you'll answer.\" That was my manager. I was a senior engineer on the search team at Margie's Travel, eight of us, and for about ten seconds I took it as a compliment.\n\nThen I was annoyed, honestly, because I thought I was helping. I asked for an example and she had one ready. In the last planning meeting one of our newer engineers had started describing an idea for caching fares, and I'd finished his sentence with a different design. I didn't remember doing it, which rather proved the point. Two teammates I trust told me the same thing when I asked.\n\nSo I picked habits I could keep. Design docs went out a day ahead, with written comments first, so meetings didn't open with my opinion. I spoke last on anything that wasn't mine. And I asked one teammate to tap his pen when I jumped in. He tapped it a lot that first month.\n\nIt slowed us down. Decisions I'd have made in five minutes took a day, and for urgent things we dropped the rule. But the quarter before, I'd written six of our seven design docs. Two quarters later it was three of nine, and the fare cache we shipped was that engineer's design. I still interrupt when I'm tired. People tell me now."
+  },
+  {
+    "id": "b16_learned_something_fast",
+    "number": 16,
+    "title": "Learning something fast",
+    "prompt": "Tell me about a time you had to learn something new quickly to get a job done.",
+    "theme": "Growth",
+    "looks_for": "How you learn under pressure: what you chose to learn, what you skipped, who you asked, and how you kept a beginner's mistakes away from users.",
+    "key_points": [
+      "Said what you didn't know and by when you needed it",
+      "Picked the smallest part you needed, and said what you chose to skip",
+      "Learned by building against the real problem, not only by reading",
+      "Got help or review from someone who knew the area",
+      "Described a wrong turn that came from inexperience, and how you caught it",
+      "Showed that the work shipped, and was honest about the limits of what you know"
+    ],
+    "pitfalls": [
+      "Choosing something close to what you already knew, such as a second web framework",
+      "Listing courses and books without saying what you built",
+      "Leaving out how you stopped a beginner's mistake from reaching users",
+      "Claiming expertise after a few weeks, which the next question will test"
+    ],
+    "follow_ups": [
+      "What did you decide not to learn?",
+      "What did you believe in the first week that turned out to be wrong?",
+      "How did you check your work when you were new to the area?",
+      "Where would you still need an expert?"
+    ],
+    "outline": {
+      "situation": "The job that needed doing, and the gap between it and what you knew.",
+      "task": "What you had to be able to do, by what date, and the fallback if you couldn't.",
+      "action": "How you chose what to learn, what you built first, who you asked, and the wrong turn you took.",
+      "result": "What shipped, how it held up, and what you can and can't do in that area now."
+    },
+    "senior": "Show how you decided that learning it was the right move compared with hiring, buying or asking another team. Then say how the knowledge spread, so the team wasn't left with one person who understood the new part.",
+    "example_md": "I'm a frontend person: forms, tables, React. I was at a five-person company called Relecloud that draws maps for fruit growers, and our map froze once an orchard passed about 20,000 trees. A grower with 180,000 was due to start in four weeks. The fix was drawing on the graphics card with WebGL, and none of us had touched it.\n\nI gave myself one week to find out whether I could, with a fallback of showing clusters instead of single trees. For two days I followed tutorials and got a spinning cube, which taught me very little. So I dropped that and tried to draw 180,000 colored dots from our real file. That told me what to learn, buffers and one tiny shader, and what to skip, which was lighting, textures and most of the math.\n\nBy Friday I had dots, but when you zoomed in they jittered, because the graphics card was rounding our coordinates. I'd have lost days to that. A graphics engineer I'd met at a meetup looked for half an hour and told me to store positions relative to the field's corner.\n\nI kept the tree labels in plain HTML, only for what's on screen. It's a compromise, but my teammates can maintain it.\n\nIt shipped in three and a half weeks and ran at 60 frames a second on the grower's laptop. I can fix that code now. I wouldn't call myself a graphics programmer."
+  },
+  {
+    "id": "b17_helped_struggling_teammate",
+    "number": 17,
+    "title": "Helping a struggling teammate",
+    "prompt": "Tell me about a time a teammate was struggling. What did you do?",
+    "theme": "Collaboration",
+    "looks_for": "Whether you notice and act with tact: asking before assuming, helping without taking over or going behind someone's back, and knowing when it needs a manager.",
+    "key_points": [
+      "Described what you noticed in the work, without labeling the person",
+      "Talked to them privately, and asked before offering a fix",
+      "Found the cause before choosing how to help",
+      "Helped in a way that left them doing the work",
+      "Said what it cost you, and what you told a manager and why",
+      "Said how it ended, including if it only partly worked"
+    ],
+    "pitfalls": [
+      "Quietly doing their work for them, which hides the problem",
+      "Reporting them to a manager as the first step",
+      "Sharing private details about their health or home life in the interview",
+      "Telling a rescue story in which they do nothing"
+    ],
+    "follow_ups": [
+      "How did you bring it up with them?",
+      "At what point would you have involved your manager?",
+      "What if they hadn't wanted your help?",
+      "How did you keep your own work on track?"
+    ],
+    "outline": {
+      "situation": "What you saw in the work that made you think someone was stuck, and the effect on the team.",
+      "task": "Why you stepped in, given that it wasn't formally your job.",
+      "action": "How you opened the conversation, what the cause turned out to be, and the help you gave.",
+      "result": "What changed for them and the team, what it cost you, and what you'd do sooner."
+    },
+    "senior": "Show that you looked for what in the team let someone struggle unseen, such as onboarding, how work is split or how safe it is to ask, and fixed that too. You should also be clear about where support ends and a performance conversation begins, and whose job that is.",
+    "example_md": "We'd hired an experienced engineer onto our seat-map team at Fabrikam Tickets. There were six of us, all remote, spread from Lisbon to Denver. Two months in, his pull requests sat open for a week or more, and in standup he'd say \"nearly there\" four days running. People had begun to route work around him.\n\nI messaged him and asked if he'd like to pair on the one that was stuck. Twenty minutes in, it came out: he'd never got the full system running on his laptop. Every change meant a 25-minute wait for the shared test environment. He'd been embarrassed to say so after the second week, and since he was alone in his time zone, there was nobody to ask until his afternoon.\n\nWe fixed the setup together that day. It was an expired certificate and a wrong page in the guide, and he rewrote the page. Then for a month I started early two days a week so our mornings overlapped. My own feature slipped a sprint. I told our manager why, after asking him what he was happy for me to say.\n\nBy the end of that month his changes were merging in about two days, and our next two hires were running locally on day one. He did still go quiet when he was stuck, and we talked about that more than once. I should have messaged him in week three, not week eight."
+  },
+  {
+    "id": "b18_worked_across_teams",
+    "number": 18,
+    "title": "Working across teams",
+    "prompt": "Tell me about a project that depended on other teams. How did you make it work?",
+    "theme": "Collaboration",
+    "looks_for": "Whether you can get a result that needs several teams with different goals: finding dependencies early, agreeing who does what, and dealing with the one that slips.",
+    "key_points": [
+      "Named the teams involved and what each one cared about",
+      "Found the dependencies early and wrote down who owed what by when",
+      "Changed the plan to fit a constraint another team couldn't move",
+      "Described something that slipped or was misunderstood, and how you handled it",
+      "Kept everyone on the same page with something specific: a shared doc, contract tests, a weekly note",
+      "Gave the joint result and credited the other teams"
+    ],
+    "pitfalls": [
+      "Blaming the other team for the delay and stopping there",
+      "Describing coordination meetings and no technical or product decision",
+      "Making escalation the main thing you did",
+      "Leaving your own role unclear among several teams"
+    ],
+    "follow_ups": [
+      "Which team had the least reason to help you, and what did you do about it?",
+      "How did you find out that something was slipping?",
+      "What did you agree to that you didn't want?",
+      "How would you set the project up differently next time?"
+    ],
+    "outline": {
+      "situation": "The goal, the teams it needed, and why it mattered less to some of them.",
+      "task": "Your role, the date, and the parts you didn't control.",
+      "action": "How you learned each team's constraints, what you changed because of them, and how you handled the slip.",
+      "result": "What was delivered together, how it compared with the plan, and what the other teams contributed."
+    },
+    "senior": "You're expected to shape the work so that teams depend on each other less: stable interfaces, a rollout each team can do at its own pace, clear owners. Describe a trade you made between your team's interest and the larger goal.",
+    "example_md": "Our login provider's contract ended on September 30, and 2.3 million accounts at Southridge Video had to move to our own system before then. I was on the identity team, three engineers. We could build the service, but web, mobile and customer support all had to change things too, and for them it was a chore.\n\nBefore designing much, I asked each team what would make it painful. Web said two days' work, any time. Support feared a flood of password resets. Mobile's answer changed the plan: about 15% of their users take months to update, so old versions would keep calling the old provider whatever we did.\n\nThat ruled out a single switch-over day. We put a small translation layer in front so old apps wouldn't notice, and moved each account at its next login. It meant running two systems side by side for ten weeks, which I'd wanted to avoid.\n\nI kept one page of who owed what, and sent a five-line note on Mondays. In July the mobile change missed its release because I'd documented a token field wrongly. My error, and it cost them three weeks. After that we shared a set of contract tests that both sides ran.\n\nBy mid-September 94% of active accounts had moved, and the rest got a reset link. Support had planned for 5,000 extra tickets and saw 1,100, largely thanks to the help page they wrote."
+  },
+  {
+    "id": "b19_why_this_company",
+    "number": 19,
+    "title": "Why this company?",
+    "prompt": "Why do you want to work here?",
+    "theme": "Motivation",
+    "looks_for": "Whether you've looked at what this company does and have a reason that is specific to it and true for you. It also shows whether you understand the job on offer.",
+    "key_points": [
+      "Named something about the product, problem or way of working that wouldn't fit a competitor",
+      "Showed where you learned it: used the product, read their docs, talked to someone there",
+      "Linked it to something you've done, with a short example",
+      "Said what you'd want to work on or get better at in this role",
+      "Was honest about what you don't know yet, or asked about it",
+      "Finished in about 90 seconds"
+    ],
+    "pitfalls": [
+      "Praising the company in words that would fit any other: great culture, smart people, fast growth",
+      "Listing only what you'd get, such as pay, remote work or a name on your resume",
+      "Reciting the About page to someone who works there",
+      "Claiming a lifelong passion that a second question will expose"
+    ],
+    "follow_ups": [
+      "What do you think is the hardest part of what we do?",
+      "What would you change about our product?",
+      "What else are you considering, and how do we compare?",
+      "What would make you turn this job down?"
+    ],
+    "outline": {
+      "situation": "What you know about the company's problem or product, and how you came to know it.",
+      "task": "What you're looking for next, and why this role fits it better than a similar one elsewhere.",
+      "action": "One thing you've done that would be useful here, told in two or three sentences.",
+      "result": "What you'd hope to contribute or learn, and an honest question you still have."
+    },
+    "senior": "Talk about the problems the company or team is likely to face in the next year or two and where you'd be useful, while making clear it's a view from outside. Say what you'd need to find out before you committed.",
+    "example_md": "I'll tell you in the order it happened. My uncle grows almonds, and last summer I watched him drive 40 minutes to check that a valve had really closed. I looked for who was working on that and found you. I read your post about keeping irrigation controllers running when they lose signal, and I spent an evening with your public API docs.\n\nWhat drew me in is that a mistake here is physical. I've spent five years on the stock system of an online retailer, in a team of nine, and when we got something wrong a parcel was late. If you get it wrong, 80 acres goes dry.\n\nI think some of what I know carries over. My last project synced stock counts from 140 shops with unreliable connections. We chose to let shops keep selling on slightly old numbers, and then clean up the oversells, about 0.3% of orders. You must face the same choice with a valve, and I'd guess you often make it the other way.\n\nI haven't worked near hardware at all, and I'd want to learn that here. I'd be slower than your other senior people for a few months, and I'd rather say so now. One thing I couldn't tell from outside: when a controller has been offline for a day, who decides whether to trust it, your software or the grower?"
+  },
+  {
+    "id": "b20_why_leaving",
+    "number": 20,
+    "title": "Why are you leaving, and what's next?",
+    "prompt": "Why are you leaving your current job, and what are you looking for next?",
+    "theme": "Motivation",
+    "looks_for": "Whether your reason is honest and calm, whether you tried to fix things first, and whether this job really offers what you say you want.",
+    "key_points": [
+      "Gave one main reason, truthfully, in a sentence or two",
+      "Spent more time on what you want next than on what's wrong where you are",
+      "Spoke fairly about your current team and manager",
+      "Said what you tried before deciding to leave, if the reason was fixable",
+      "Connected what you want to something this role really has",
+      "Dealt plainly with a layoff, gap or short stay, if there was one"
+    ],
+    "pitfalls": [
+      "Criticizing your manager or company, even if it's deserved",
+      "Giving a vague reason, such as \"new challenges\", that makes them wonder what you're not saying",
+      "Giving a reason that this job wouldn't solve",
+      "Hiding something, such as a layoff, that will come out later"
+    ],
+    "follow_ups": [
+      "What would have made you stay?",
+      "What did you do to try to change it?",
+      "What would your current manager say about working with you?",
+      "What would make you leave this job after a year?"
+    ],
+    "outline": {
+      "situation": "Where you are now, what you've done there, and the one thing that has changed.",
+      "task": "What you want from your next job that you can't get where you are.",
+      "action": "What you tried first, such as asking for different work or a move inside the company.",
+      "result": "Why this role fits what you want, and what you'd be giving up to take it."
+    },
+    "senior": "Interviewers will check that you're moving toward a certain kind of problem or scope, and that you're leaving your team in good shape. Be ready to say what you'd hand over, to whom, and what you couldn't change despite trying.",
+    "example_md": "Mostly because the work I was hired for is finished. I joined VanArsdel four years ago to help move its payroll engine off a 20-year-old system. There were 12 of us, we moved the last customer in February, and it went well. Now there are four of us keeping it running: tax tables, small fixes. That's useful work and somebody should do it carefully. But some time in the spring I noticed I'd stopped learning.\n\nI didn't want to leave over something I could fix, so I asked. My manager was decent about it and found me six weeks with the reporting team. I liked them, but the opening there was for an analyst, and we both knew that isn't me. She knows I'm looking.\n\nWhat I want is to be early in something hard again. Your job ad says you're splitting up the billing system over the next 18 months. I've done one of those, and I'd like to do the next one without my mistake from last time. I moved the easy customers first, and we found all the strange pay rules in the final three months.\n\nI'd be giving something up. I know that payroll system inside out, and here I'd be the new person asking basic questions for a while. I'd still take that over a bigger title on a system that's finished."
+  }
+]

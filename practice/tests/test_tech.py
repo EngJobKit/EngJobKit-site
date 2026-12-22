@@ -98,9 +98,6 @@ class ProjectFilesTests(EnvCase):
         self.assertEqual([c["project"] for c in cards()], [{"folder": "demo", "files": 1}, None])
         self.assertIsNone(tech.page_payload("bare")["project"])
         self.assertIsNone(project("bare"))
-        bundle = tech.bundle()
-        self.assertEqual(sorted(bundle["pages"]), ["bare", "demo"])
-        self.assertEqual(sorted(bundle["projects"]), ["demo"])
 
 
 class IncludeTests(EnvCase):

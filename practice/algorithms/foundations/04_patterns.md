@@ -1300,7 +1300,7 @@ once: 2n operations, O(n) in total.
 > the stack at the end: unclosed brackets, or elements that never found a larger one. Store
 > **indices** rather than values when the answer is a distance.
 
-**Practice:** [Valid Parentheses](#/algo/problem/a27_valid_parentheses), [Convert Stack Samples to Trace Events](#/algo/problem/a43_stack_samples_to_trace_events)
+**Practice:** [Valid Parentheses](#/algo/problem/a27_valid_parentheses), [Convert Stack Samples to Trace Events](#/algo/problem/a43_stack_samples_to_trace_events), [Next Greater Element in a Circular Array](#/algo/problem/a53_next_greater_element_circular), [Largest Rectangle in Histogram](#/algo/problem/a54_largest_rectangle_in_histogram)
 
 ## Heaps and top-k
 
@@ -1721,7 +1721,7 @@ at most 4V edges.
 > exploring it (it gets visited many times); edges pointing the wrong way; and no outer loop over
 > all nodes when the graph can be disconnected.
 
-**Practice:** [Clone Graph](#/algo/problem/a10_clone_graph), [Pacific Atlantic Water Flow](#/algo/problem/a21_pacific_atlantic_water_flow), [Maximum Depth of Binary Tree](#/algo/problem/a22_maximum_depth_of_binary_tree), [Same Tree](#/algo/problem/a23_same_tree), [Invert Binary Tree](#/algo/problem/a24_invert_binary_tree), [Course Schedule](#/algo/problem/a12_course_schedule)
+**Practice:** [Clone Graph](#/algo/problem/a10_clone_graph), [Pacific Atlantic Water Flow](#/algo/problem/a21_pacific_atlantic_water_flow), [Maximum Depth of Binary Tree](#/algo/problem/a22_maximum_depth_of_binary_tree), [Same Tree](#/algo/problem/a23_same_tree), [Invert Binary Tree](#/algo/problem/a24_invert_binary_tree), [Course Schedule](#/algo/problem/a12_course_schedule), [Redundant Connection](#/algo/problem/a51_redundant_connection), [Accounts Merge](#/algo/problem/a52_accounts_merge)
 
 ## BFS by levels and shortest paths
 
@@ -2159,7 +2159,7 @@ as the longest path.
 > ends up empty. Forgetting to undo a choice (`path.pop()`, `used[i] = False`) leaks one branch's
 > choices into the next.
 
-**Practice:** [Shopping Offers](#/algo/problem/a44_shopping_offers), and [Permutation Sum](#/algo/problem/a20_permutation_sum) for the step from listing to counting
+**Practice:** [Subsets](#/algo/problem/a46_subsets), [Combination Sum](#/algo/problem/a47_combination_sum), [Word Search](#/algo/problem/a48_word_search), [Word Search II](#/algo/problem/a50_word_search_ii), [Shopping Offers](#/algo/problem/a44_shopping_offers), and [Permutation Sum](#/algo/problem/a20_permutation_sum) for the step from listing to counting
 
 ## Greedy
 

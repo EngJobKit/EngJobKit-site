@@ -18,6 +18,8 @@ algorithms/a40_reorder_list/
   hints.md          three or four hints, each giving away a little more
   explanation.md    the walkthrough: brute force, the insight, the optimal solution, diagrams
   solution.py       the reference solution, commented; the explanation shows it
+  solution.java     the same solution in Java and in C++, shown in tabs beside the Python one
+  solution.cpp
   cases.py          the test inputs (and a brute-force solution to check the reference)
   checker.py        only when several answers are correct (see "compare" below), with
   checker.js          the same check in JavaScript, for Java and C++ solutions
@@ -235,6 +237,20 @@ Link to foundations sections where they explain a technique, e.g.
 **solution.py**: `class Solution` with the method from `signature`, plus any helper methods.
 Comment it for a reader learning the technique: it is the only copy of the solution the review
 shows, inside the explanation. Python standard library only.
+
+**solution.java** and **solution.cpp**: the same algorithm as `solution.py`, written the way
+someone fluent in that language would, with the comments that matter. They use the class and method
+the starter code gives (build the site, then open the problem in that language to see it), and are
+compiled in the browser, so keep to what works there (the practice README lists the differences).
+`check_content.py` fails without them. Check them on the built site:
+
+```sh
+node tools/check_solutions.mjs java a40_reorder_list
+node tools/check_solutions.mjs cpp a40_reorder_list
+```
+
+They must pass every test at a tenth of Python's `limit_ms`. If a correct one takes more than about
+half of that, raise `limit_ms` and rebuild: a visitor's laptop may be slower than yours.
 
 ## Foundations sections to link to
 

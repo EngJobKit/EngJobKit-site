@@ -27,7 +27,7 @@ class TempDirCase(unittest.TestCase):
 
 
 class EnvCase(TempDirCase):
-    """The fixture problem, design, algorithm and tech sets, copied to a temp dir."""
+    """The fixture problem, design, algorithm, behavioral and tech sets, copied to a temp dir."""
 
     def setUp(self) -> None:
         super().setUp()
@@ -42,8 +42,13 @@ class EnvCase(TempDirCase):
             FIXTURES / "algorithms", algo_dir, ignore=shutil.ignore_patterns("__pycache__")
         )
         self.patch(config, "ALGO_DIR", algo_dir)
+        behavioral_dir = self.tmp_path / "behavioral"
+        shutil.copytree(FIXTURES / "behavioral", behavioral_dir)
+        self.patch(config, "BEHAVIORAL_DIR", behavioral_dir)
         tech_dir = self.tmp_path / "tech"
         shutil.copytree(FIXTURES / "tech", tech_dir)
         self.patch(config, "TECH_DIR", tech_dir)
-        self.patch(config, "REFERENCE_DIR", self.tmp_path / "reference")
+        reference_dir = self.tmp_path / "reference"
+        shutil.copytree(FIXTURES / "reference", reference_dir)
+        self.patch(config, "REFERENCE_DIR", reference_dir)
         problems.conventions_html.cache_clear()

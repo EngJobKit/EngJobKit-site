@@ -41,7 +41,8 @@ Output: [12, 8, 6]
 
 - `0 <= len(nums) <= 10^5`
 - `-30 <= nums[i] <= 30`
-- The product of any prefix or suffix of `nums` fits in a 32-bit integer.
+- The product of any prefix or suffix of `nums` fits in a 32-bit integer, and so does every
+  answer.
 - With one element the answer is `[1]`: the product of no numbers is 1.
 
 **Follow-up:** can you use only O(1) extra space? The output array doesn't count.

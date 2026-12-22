@@ -59,5 +59,4 @@ public:
   },
   crash: /standard library check failed: vector\[\] index out of bounds/,
   thrown: /std::out_of_range \(vector\): exceptions are off here/,
-  starterError: null, // the stubs return empty values: wrong answers, not errors
 });

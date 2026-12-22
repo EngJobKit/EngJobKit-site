@@ -203,6 +203,13 @@ def payload(folder: Path, slug: str) -> dict:
     raise PageNotFound(slug)
 
 
+def single(path: Path) -> dict:
+    """The payload of a study page that isn't part of a series."""
+    page = _load(path)
+    body = page_html(page)
+    return {**page.card(), "toc": page.sections(), "html": body, "prev": None, "next": None}
+
+
 def links(folder: Path, base: str, refs) -> list[dict]:
     """Resolve "page/section" (or "page") references to titled links under the route `base`.
 

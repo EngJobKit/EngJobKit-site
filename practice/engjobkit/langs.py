@@ -702,6 +702,8 @@ class JavaGen:
         if t.kind == "list":
             item = t.args[0]
             java = self.type(t, ctx)
+            # A lambda inside a lambda needs a parameter name of its own: x, then x2...
+            var = f"x{int(v[1:] or 1) + 1}" if re.fullmatch(r"x\d*", v) else "x"
             if java.endswith("[]"):
                 if item.kind in ("int", "float", "bool"):
                     name = {
@@ -710,9 +712,9 @@ class JavaGen:
                         "bool": "Bool",
                     }[item.kind]
                     return f"SweJson.to{name}Array({v})"
-                each = self.decoder(item, "param", "x")
-                return f"SweJson.toArray({v}, {self.type(item, 'param')}[]::new, x -> {each})"
-            return f"SweJson.toList({v}, x -> {self.decoder(item, 'generic', 'x')})"
+                each = self.decoder(item, "param", var)
+                return f"SweJson.toArray({v}, {self.type(item, 'param')}[]::new, {var} -> {each})"
+            return f"SweJson.toList({v}, {var} -> {self.decoder(item, 'generic', var)})"
         raise LangError(f"no Java decoder for {t}")
 
     def adapt_source(self) -> str:

@@ -1,0 +1,15 @@
+{
+  "id": "a50_word_search_ii",
+  "number": 50,
+  "title": "Word Search II",
+  "difficulty": "Hard",
+  "patterns": ["Tries", "Backtracking", "Grids"],
+  "signature": "def findWords(self, board: list[list[str]], words: list[str]) -> list[str]:",
+  "compare": "unordered",
+  "foundations": [
+    "data-structures/tries",
+    "patterns/backtracking",
+    "patterns/graph-traversal",
+    "approach/optimize"
+  ]
+}

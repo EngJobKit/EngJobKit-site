@@ -1,15 +1,21 @@
-// Algorithm practice: the problem list (with the foundations pages), the timed session (editor,
-// Run on the examples, Submit with the hidden tests), the review (explanation, hints, reference
-// solution), the problem and study pages, and the history table. Pages return their cleanup.
+// Algorithm practice: the problem list (with the foundations pages), one problem's own page, the
+// timed session (editor, Run on the examples, Submit with the hidden tests, the AI interviewer),
+// the review (explanation, hints, solution, feedback) and the history table. Pages return their
+// cleanup, if they need one.
 
 import {
-  $app, api, esc, fmtClock, plural, fmtDate, storage, toast, modal, chooseMode,
-  confirmSpoil, topnav, dragGutter, resizableSplit, lintSeverity, MONACO_LANGUAGE, languageLabel,
-  languageNote, lintText, onRunnerStatus, loadErrorHtml,
+  $app, api, bindRows, chooseMode, confirmSpoil, dragGutter, esc, fmtClock, fmtDate, go, guardSpoilers,
+  languageLabel, languageNote, lintSeverity, lintText, loadErrorHtml, loadMonaco, modal,
+  MONACO_LANGUAGE, onRunnerStatus, plural, resizableSplit, rowLink, storage, toast, topnav,
 } from "./common.js";
 import { coolDown, warmUp } from "./backend.js";
+import {
+  conversationHtml, conversationTab, createInterviewer, interviewPaneHtml, plainText,
+  recordButtonHtml, showFeedback, showRecordings,
+} from "./interview.js";
 import { show as literal } from "./judge.js";
 import { foundationsSection } from "./learn.js";
+import { slugOf } from "./routes.js";
 
 const DIFFICULTIES = ["Easy", "Medium", "Hard"];
 const STUDY_VIEWS = [["question", "Question"], ["hints", "Hints"], ["solution", "Solution"]];
@@ -71,7 +77,7 @@ async function startSession(body, minutes) {
   if (!choice) return;
   try {
     const s = await api("POST", "/api/algo/sessions", { ...body, mode: choice.mode, language: choice.language });
-    location.hash = `#/algo/session/${s.id}`;
+    go(`#/algo/session/${s.id}`);
   } catch (err) { toast(err.message, "bad"); }
 }
 
@@ -122,7 +128,8 @@ export async function renderAlgoHome() {
     <h1>Algorithm interview practice</h1>
     <p class="lead">${minutes.Easy} minutes for Easy, ${minutes.Medium} for Medium, ${minutes.Hard} for Hard.
       <strong>Run</strong> checks the examples; <strong>Submit</strong> adds hidden tests, including inputs only an
-      efficient algorithm finishes in time. Hints and the explained solution open when the session ends.</p>
+      efficient algorithm finishes in time. Hints and the explained solution open when the session ends.
+      An AI interviewer can question your approach as you go, and write you feedback at the end.</p>
     ${banner}
     ${foundations}
     <h2 class="section-title">Problems</h2>
@@ -188,7 +195,7 @@ export async function renderAlgoHome() {
       b.onclick = async () => {
         const p = problems.find((x) => x.id === b.dataset.pid);
         if (!p.attempts && !(await confirmSpoil(p.title, "question, hints or solution"))) return;
-        location.hash = `#/algo/problem/${p.id}/${b.dataset.study}`;
+        go(`#/algo/problem/${p.id}/${b.dataset.study}`);
       };
     });
   }
@@ -213,57 +220,49 @@ export async function renderAlgoHome() {
     pattern: f.pattern || null,
     prefer_unseen: unseenBox.checked,
   }, f.difficulty ? minutes[f.difficulty] : null));
-  q("[data-resume]")?.addEventListener("click", () => { location.hash = `#/algo/session/${active.id}`; });
+  q("[data-resume]")?.addEventListener("click", () => go(`#/algo/session/${active.id}`));
   q("[data-end-active]")?.addEventListener("click", async () => {
     if (!(await confirmEnd())) return;
     await api("POST", `/api/algo/sessions/${active.id}/end`);
-    location.hash = `#/algo/review/${active.id}`;
+    go(`#/algo/review/${active.id}`);
   });
   renderGrid();
   return undefined;
 }
 
 // ---------------------------------------------------------------- one problem: overview and study views
-// #/algo/problem/<id> is where links from explanations and foundations pages land: it offers a timed
-// attempt first and keeps the spoilers one (confirmed) click away. With a view it shows the
-// question, the hints or the explained solution.
+// #/algo/problem/<id> is where links from explanations and foundations pages land: it offers a
+// timed attempt first. The question is folded, and the hints and the explained solution are one
+// (confirmed) click away.
 export async function renderAlgoProblem(problemId, kind) {
-  if (!kind) return renderOverview(problemId);
+  if (!kind || kind === "question") return renderOverview(problemId, kind === "question");
   const data = await api("GET", `/api/algo/problems/${encodeURIComponent(problemId)}/${kind}`);
   const p = data.problem;
   $app.innerHTML = `${topnav("algo")}<main class="page">
-    <p class="faint" style="margin:0 0 4px"><a href="#/algo">← Algorithms</a> · <a href="#/algo/problem/${esc(p.id)}">Problem overview</a></p>
+    <p class="faint crumbs"><a href="#/algo/problem/${esc(p.id)}">← ${esc(p.title)}</a></p>
     <h1>${esc(p.title)}</h1>
-    <p class="lead">${diffChip(p.difficulty)} <span class="faint">#${p.number} · ${p.minutes} min ·
+    <p class="lead">${diffChip(p.difficulty)} <span class="faint">#${p.number} · ${p.minutes}-minute session ·
       ${p.patterns.map(esc).join(", ")}</span></p>
-    <div class="review-tabs" style="margin-top:0">
+    <div class="review-tabs flush">
       <div class="tabs">${STUDY_VIEWS.map(([k, label]) =>
         `<a class="tab ${k === kind ? "active" : ""}" href="#/algo/problem/${esc(p.id)}/${k}">${label}</a>`).join("")}</div>
-      <div class="review-panel md algo-study" data-panel></div>
+      <div class="review-panel md algo-study">${foundationChips(data.foundations)}${kind === "hints" ? data.hints_html : data.explanation_html}</div>
     </div>
   </main>`;
-  const panel = $app.querySelector("[data-panel]");
-  if (kind === "question") {
-    panel.innerHTML = data.statement_html;
-  } else if (kind === "hints") {
-    panel.innerHTML = foundationChips(data.foundations) + data.hints_html;
-  } else {
-    panel.innerHTML = foundationChips(data.foundations) + data.explanation_html;
-  }
   return undefined;
 }
 
-async function renderOverview(problemId) {
+async function renderOverview(problemId, open) {
   const [{ problems }, { session: active }, { sessions }] = await Promise.all([
     api("GET", "/api/algo/problems"), api("GET", "/api/algo/active"), api("GET", "/api/algo/history"),
   ]);
-  const p = problems.find((x) => x.id === problemId);
-  if (!p) throw new Error(`Unknown problem ${problemId}`);
+  const p = problems.find((x) => x.id === problemId || slugOf(x.id) === problemId);
+  if (!p) throw new Error(`There's no problem called ${problemId}.`);
   const mine = sessions.filter((s) => s.problem_id === p.id);
-  const inSession = active && active.problem.id === p.id;
-  const lock = inSession ? 'disabled title="Locked during a session on this problem"' : "";
+  const inSession = active?.problem.id === p.id;
+  const question = inSession ? null : await api("GET", `/api/algo/problems/${p.id}/question`);
   $app.innerHTML = `${topnav("algo")}<main class="page">
-    <p class="faint" style="margin:0 0 4px"><a href="#/algo">← Algorithms</a></p>
+    <p class="faint crumbs"><a href="#/algo">← Algorithms</a></p>
     <h1>${esc(p.title)}</h1>
     <p class="lead">${diffChip(p.difficulty)} <span class="faint">#${p.number} · ${p.minutes}-minute session ·
       ${p.patterns.map(esc).join(", ")}</span></p>
@@ -271,21 +270,19 @@ async function renderOverview(problemId) {
       <span class="mono">${timerLabel(active.timer)}</span></div><button class="primary" data-resume>Resume</button></div>` : ""}
     <div class="overview-actions">
       <button class="primary" data-start ${active ? "disabled" : ""}>Start a timed attempt</button>
-      ${STUDY_VIEWS.map(([view, label]) => `<button data-study="${view}" ${lock}>${label}</button>`).join("")}
+      ${inSession ? "" : `<a class="button" href="#/algo/problem/${esc(p.id)}/hints" data-spoiler>Hints</a>
+      <a class="button" href="#/algo/problem/${esc(p.id)}/solution" data-spoiler>Solution</a>`}
     </div>
-    <p class="dim">${p.attempts ? "" : "Not attempted yet. Try it cold and timed first; the spoilers will still be here."}</p>
+    <p class="dim">${p.attempts ? "" : "Not attempted yet. Try it cold and timed first; the solution will still be here."}</p>
+    ${question ? `<details class="question" id="question" ${open ? "open" : ""}><summary>Read the question</summary>
+      <div class="md">${question.statement_html}</div></details>` : ""}
     <h2 class="section-title">Your attempts</h2>
     ${mine.length ? historyTable(mine, false) : '<p class="dim">None yet.</p>'}
   </main>`;
   const q = (sel) => $app.querySelector(sel);
   q("[data-start]").onclick = () => startSession({ problem_id: p.id }, p.minutes);
-  q("[data-resume]")?.addEventListener("click", () => { location.hash = `#/algo/session/${active.id}`; });
-  $app.querySelectorAll("[data-study]").forEach((b) => {
-    b.onclick = async () => {
-      if (!p.attempts && !(await confirmSpoil(p.title, "question, hints or solution"))) return;
-      location.hash = `#/algo/problem/${p.id}/${b.dataset.study}`;
-    };
-  });
+  q("[data-resume]")?.addEventListener("click", () => go(`#/algo/session/${active.id}`));
+  if (!p.attempts) guardSpoilers(p.title, "hints or solution");
   bindRows();
   return undefined;
 }
@@ -296,19 +293,21 @@ export async function renderAlgoSession(sessionId) {
   try {
     session = await api("GET", `/api/algo/sessions/${sessionId}`);
   } catch (err) {
-    if (err.status === 410) { location.hash = `#/algo/review/${sessionId}`; return undefined; }
+    if (err.status === 410) { go(`#/algo/review/${sessionId}`, { replace: true }); return undefined; }
     throw err;
   }
   const language = session.language;
   const files = session.files;
   warmUp(language); // load Python and ruff (or the compiler) now, so the first Run doesn't wait
-  const monaco = await window.monacoReady;
+  const monaco = await loadMonaco();
   const examples = Object.fromEntries(session.examples.map((e) => [e.id, e]));
   const args = (values) => argsText(language, session.params, values);
   const st = {
     timer: { ...session.timer, syncedAt: performance.now() },
     solvedAt: session.solved_at,
     file: "solution",
+    interviewer: false, // the left pane shows the interviewer instead of the problem
+    unread: 0,
     resultsTab: "tests",
     busy: false,
     busyText: "Running…",
@@ -329,21 +328,24 @@ export async function renderAlgoSession(sessionId) {
       <span class="mode-badge">${session.mode}</span>
       <span class="solved-badge ${st.solvedAt == null ? "hidden" : ""}" data-solved>✓ Solved</span>
       <span class="spacer"></span>
+      ${recordButtonHtml()}
       <span class="timer" data-timer>--:--</span>
       <button data-pause class="${session.mode === "pausable" ? "" : "hidden"}">Pause</button>
       <button data-end class="danger">End session</button>
     </div>
     <div class="workspace" data-workspace>
       <section class="statement-pane" data-blur>
-        <div class="scroll">
+        <div class="tabs" data-left-tabs></div>
+        <div class="scroll" data-statement>
           <div class="statement">
             <div class="level-meta">#${p.number} · ${p.minutes}-minute session · implement
               <code>${esc(session.signature ?? `Solution.${p.method}`)}</code> in class <code>Solution</code></div>
             <h2>${esc(p.title)}</h2>
-            ${languageNote(language, "Hints and the explained solution are")}
+            ${languageNote(language)}
             <div class="md">${session.statement_html}</div>
           </div>
         </div>
+        <div class="ask-side hidden" data-interviewer>${interviewPaneHtml()}</div>
       </section>
       <div class="gutter" data-gutter-x></div>
       <section class="code-pane" data-blur>
@@ -454,6 +456,39 @@ export async function renderAlgoSession(sessionId) {
     if (st.resultsTab === "lint") renderResults();
   }
 
+  // ----- the interviewer, and recording
+  const interviewer = createInterviewer({
+    track: "algo",
+    sessionId,
+    base: `/api/algo/sessions/${sessionId}`,
+    asked: session.asked,
+    context: () => ({ question: questionOf(p, session.statement_html), code: solutionModel.getValue(), language, result: resultText(st.lastResult) }),
+    clock: () => ({ elapsed: currentElapsed(), limit: st.timer.limit, paused: Boolean(st.timer.paused) }),
+    pause: async () => {
+      if (session.mode === "pausable" && !st.timer.paused && currentElapsed() < st.timer.limit) await togglePause();
+    },
+    onAsked: (hint, { unasked }) => {
+      if (st.interviewer) return;
+      st.unread += 1;
+      renderLeftTabs();
+      if (unasked) toast("The interviewer has a question for you.");
+    },
+  });
+  function renderLeftTabs() {
+    q("[data-left-tabs]").innerHTML = `<button class="tab ${st.interviewer ? "" : "active"}" data-left="problem">Problem</button>
+      <button class="tab ${st.interviewer ? "active" : ""}" data-left="interviewer">Interviewer${st.unread ? ` <span class="badge warnb">${st.unread}</span>` : ""}</button>`;
+    q("[data-left-tabs]").querySelectorAll("[data-left]").forEach((b) => {
+      b.onclick = () => {
+        st.interviewer = b.dataset.left === "interviewer";
+        if (st.interviewer) st.unread = 0;
+        renderLeftTabs();
+        interviewer.render();
+      };
+    });
+    q("[data-statement]").classList.toggle("hidden", st.interviewer);
+    q("[data-interviewer]").classList.toggle("hidden", !st.interviewer);
+  }
+
   // ----- timer
   function syncTimer(t) { st.timer = { ...t, syncedAt: performance.now() }; renderTimer(); }
   function currentElapsed() {
@@ -483,6 +518,7 @@ export async function renderAlgoSession(sessionId) {
       else if (remaining <= 300) el.classList.add("low");
       el.textContent = fmtClock(remaining);
     }
+    interviewer.tick();
     el.title = `Elapsed ${fmtClock(elapsed)} of ${fmtClock(st.timer.limit)}`;
     const pauseBtn = q("[data-pause]");
     if (pauseBtn) {
@@ -527,6 +563,7 @@ export async function renderAlgoSession(sessionId) {
       overlay.remove();
     }
     setBusy(st.busy);
+    interviewer.paused(Boolean(paused));
   }
   async function togglePause() {
     try {
@@ -737,9 +774,10 @@ export async function renderAlgoSession(sessionId) {
     if (ask && !(await confirmEnd())) return;
     try {
       const body = st.timer.paused ? undefined : { code: solutionModel.getValue(), scratch: scratchModel.getValue() };
+      await interviewer.stopRecording();
       await api("POST", `/api/algo/sessions/${sessionId}/end`, body);
       st.dirty = false;
-      location.hash = `#/algo/review/${sessionId}`;
+      go(`#/algo/review/${sessionId}`);
     } catch (err) { toast(err.message, "bad"); }
   }
 
@@ -771,6 +809,7 @@ export async function renderAlgoSession(sessionId) {
   });
 
   // ----- first paint
+  renderLeftTabs();
   renderResultTabs();
   renderResults();
   renderTimer();
@@ -780,6 +819,7 @@ export async function renderAlgoSession(sessionId) {
 
   return async () => {
     await save();
+    await interviewer.dispose();
     clearInterval(autosave); clearInterval(tick); clearInterval(resync); clearTimeout(lintTimer);
     window.removeEventListener("beforeunload", beforeUnload);
     window.removeEventListener("keydown", keyHandler);
@@ -794,12 +834,24 @@ export async function renderAlgoSession(sessionId) {
 }
 
 // ---------------------------------------------------------------- review
+// What the AI interviewer reads: the problem as text, and how the last run went.
+const questionOf = (problem, html) => ({ title: `${problem.title} (${problem.difficulty})`, prompt: plainText(html) });
+function resultText(r) {
+  if (!r) return "";
+  if (r.import_error) return `${r.compile_error ? "It didn't compile" : "It failed to load"}: ${r.import_error}`;
+  const c = r.counts ?? r; // a live result, or a saved submission
+  const hidden = r.kind === "submit" ? `, hidden tests ${c.hidden_passed}/${c.hidden_total}${c.too_slow ? ` (${c.too_slow} too slow)` : ""}` : "";
+  const failing = (r.shown ?? []).filter((t) => !t.passed).slice(0, 3).map((t) =>
+    `Failing: ${t.name}: ${t.error ? t.error.trim().split("\n").at(-1) : `got ${t.actual}`}`);
+  return [`${r.kind === "submit" ? "Submit" : "Run"}: examples ${c.shown_passed}/${c.shown_total}${hidden}${r.timed_out ? "; timed out" : ""}`, ...failing].join("\n");
+}
+
 export async function renderAlgoReview(sessionId) {
   let data;
   try {
     data = await api("GET", `/api/algo/sessions/${sessionId}/review`);
   } catch (err) {
-    if (err.status === 409) { location.hash = `#/algo/session/${sessionId}`; return undefined; }
+    if (err.status === 409) { go(`#/algo/session/${sessionId}`, { replace: true }); return undefined; }
     throw err;
   }
   const r = data.results;
@@ -812,7 +864,7 @@ export async function renderAlgoReview(sessionId) {
   const finalSub = r.final.solved ? `at ${fmtClock(r.solved_at)}` : best(r.final.best);
 
   $app.innerHTML = `${topnav("")}<main class="page">
-    <p class="faint" style="margin:0 0 4px"><a href="#/history">← History</a> · <a href="#/algo/problem/${esc(p.id)}">Problem overview</a></p>
+    <p class="faint crumbs"><a href="#/history">← History</a> · <a href="#/algo/problem/${esc(p.id)}">Problem overview</a></p>
     <h1>${esc(p.title)}</h1>
     <p class="lead">${diffChip(p.difficulty)} <span class="faint">${data.mode === "strict" ? "Strict" : "Pausable"} session · ${languageLabel(data.language)} · ${fmtDate(data.started_at)} ·
       ${p.patterns.map(esc).join(", ")}</span></p>
@@ -838,25 +890,32 @@ export async function renderAlgoReview(sessionId) {
 
   const tabs = [
     ["explanation", "Explanation"],
-    ["hints", "Hints"],
     ["yours", "Your code"],
+    ["feedback", "AI feedback"],
+    ["asked", conversationTab(data.asked)],
+    ["recording", "Recording"],
+    ["hints", "Hints"],
     ["statement", "Problem"],
     ["timeline", "Timeline"],
   ];
   let current = "explanation";
   let viewer = null;
+  let leave = () => {}; // what the tab being shown needs undone
+  const base = `/api/algo/sessions/${sessionId}`;
   const panel = $app.querySelector("[data-review-panel]");
 
   async function show(key) {
     current = key;
     if (viewer) { viewer.dispose(); viewer = null; }
+    leave();
+    leave = () => {};
     $app.querySelector("[data-review-tabs]").innerHTML = tabs.map(([k, label]) =>
       `<button class="tab ${k === current ? "active" : ""}" data-k="${k}">${label}</button>`).join("");
     $app.querySelectorAll("[data-k]").forEach((b) => { b.onclick = () => show(b.dataset.k); });
     if (key === "yours") {
       panel.className = "review-panel code";
       panel.innerHTML = "";
-      const monaco = await window.monacoReady;
+      const monaco = await loadMonaco();
       if (current !== key || !panel.isConnected) return;
       viewer = monaco.editor.create(panel, {
         value: data.code,
@@ -866,13 +925,29 @@ export async function renderAlgoReview(sessionId) {
       return;
     }
     panel.className = "review-panel md algo-study";
-    if (key === "explanation") panel.innerHTML = data.explanation_html;
-    else if (key === "hints") panel.innerHTML = data.hints_html;
+    if (key === "explanation") panel.innerHTML = `<div data-first="${data.language}">${data.explanation_html}</div>`;
+    else if (key === "asked") panel.innerHTML = conversationHtml(data.asked);
+    else if (key === "feedback") {
+      leave = showFeedback(panel, {
+        track: "algo", sessionId, base, feedback: data.feedback,
+        open: () => current === key && panel.isConnected,
+        onSaved: (feedback) => { data.feedback = feedback; },
+        context: async () => ({
+          question: questionOf(p, data.statement_html), notes: await api("GET", `${base}/interviewer`),
+          code: data.code, language: data.language, hints: data.asked, elapsed: r.elapsed, limit: r.time_limit,
+          result: `${r.solved_at == null ? "Not solved" : `Solved at ${fmtClock(r.solved_at)}`}. Last: ${resultText(data.submissions.at(-1)) || "they never ran it"}`,
+        }),
+      });
+    } else if (key === "recording") {
+      leave = showRecordings(panel, {
+        track: "algo", sessionId, title: p.title, startedAt: data.started_at, open: () => current === key && panel.isConnected,
+      });
+    } else if (key === "hints") panel.innerHTML = data.hints_html;
     else if (key === "statement") panel.innerHTML = data.statement_html;
     else panel.innerHTML = renderTimeline(data);
   }
   show(current);
-  return async () => { if (viewer) viewer.dispose(); };
+  return async () => { current = null; leave(); if (viewer) viewer.dispose(); };
 }
 
 function renderTimeline(data) {
@@ -903,8 +978,8 @@ function historyTable(sessions, withProblem = true) {
     const href = s.status === "active" ? `#/algo/session/${s.id}` : `#/algo/review/${s.id}`;
     const over = s.elapsed > s.time_limit ? ` <span class="warn">+${fmtClock(s.elapsed - s.time_limit)}</span>` : "";
     const active = s.status === "active";
-    return `<tr class="clickable" data-href="${href}">
-      <td>${fmtDate(s.started_at)}</td>
+    return `<tr ${rowLink(href)}>
+      <td><a href="${href}">${fmtDate(s.started_at)}</a></td>
       ${withProblem ? `<td>${esc(s.problem_title)}</td><td>${s.difficulty ? diffChip(s.difficulty) : ""}</td>` : ""}
       <td>${languageLabel(s.language)}</td>
       <td>${s.mode}</td>
@@ -915,12 +990,6 @@ function historyTable(sessions, withProblem = true) {
     </tr>`;
   }).join("");
   return `<table class="table"><tr><th>Date</th>${withProblem ? "<th>Problem</th><th>Difficulty</th>" : ""}<th>Language</th><th>Mode</th><th>Timed result</th><th>Incl. overtime</th><th>Time</th><th>Pauses</th></tr>${rows}</table>`;
-}
-
-function bindRows() {
-  $app.querySelectorAll("tr[data-href]").forEach((tr) => {
-    tr.onclick = () => { location.hash = tr.dataset.href; };
-  });
 }
 
 export async function algoHistoryTable() {

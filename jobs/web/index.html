@@ -3,14 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jobs · Eng Job Kit</title>
+  <title>Job application tracker and AI skills · Eng Job Kit</title>
+  <meta name="description" content="See where every job application stands, from the job mail you export from Gmail, and copy AI skills that find positions, review your resume and fill in applications for you to check. Runs in your browser.">
+  <link rel="canonical" href="https://engjobkit.com/jobs/">
+  <meta property="og:site_name" content="Eng Job Kit">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Job application tracker and AI skills · Eng Job Kit">
+  <meta property="og:description" content="See where every job application stands, from the job mail you export from Gmail, and copy AI skills that find positions, review your resume and fill in applications for you to check. Runs in your browser.">
+  <meta property="og:url" content="https://engjobkit.com/jobs/">
+  <meta property="og:image" content="https://engjobkit.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f8cff'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5M18 8l-4 16' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../practice/styles.css">
   <link rel="stylesheet" href="jobs.css">
   <script type="module" src="../practice/analytics.js"></script>
 </head>
 <body>
-  <div id="app"><div class="loading">Loading…</div></div>
+  <!-- jobs.js draws over this. Until then, and for search engines, it says what's here. -->
+  <div id="app"><header class="topnav">
+    <a class="brand" href="../"><span class="brand-mark">&lt;/&gt;</span><span class="brand-name">Eng Job Kit</span></a>
+    <nav><a href="#/skills">AI skills</a><a href="#/">Tracker</a></nav>
+    <span class="nav-spacer"></span>
+    <a class="nav-out" href="../practice/">Interview practice →</a>
+  </header><main class="page jobs">
+    <h1>Application tracker</h1>
+    <p class="lead">Your job applications from Gmail, each with the status from the company's latest email. It runs in
+      this browser, and no AI reads your mail.</p>
+    <p class="lead"><a href="#/skills">AI skills</a> for your own AI agent record your career, review your resume, find
+      open positions, fill in applications for you to check, find people to contact and prepare you for an interview loop.</p>
+  </main></div>
   <footer class="site-footer">
     <span class="copyright">&copy; <span id="footer-year">2026</span> Eng Job Kit</span>
     <div class="footer-links">

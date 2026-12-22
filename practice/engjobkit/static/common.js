@@ -1,5 +1,7 @@
-// Helpers shared by every page: the API client, formatting, toasts, modals and the top nav.
+// Helpers shared by every page: the API client, addresses, formatting, toasts, modals, the top nav,
+// the code editor's loader, and what rendered markdown needs (diagrams, colours, language tabs).
 import { handle } from "./backend.js";
+import { publicPath, routeAt } from "./routes.js";
 
 export const $app = document.getElementById("app");
 export const $modalRoot = document.getElementById("modal-root");
@@ -10,6 +12,35 @@ const $toastRoot = document.getElementById("toast-root");
 // page reads like a client of an API.
 export async function api(method, path, body) {
   return handle(method, path, body);
+}
+
+// ---------------------------------------------------------------- addresses
+// Pages link by route ("#/algo/problem/a05_coin_change"); routes.js gives the public ones an
+// address of their own. Everything is relative to the section's front page, wherever that is.
+const ROOT = new URL("./", import.meta.url);
+
+export const hrefOf = (route) => ROOT.pathname + (publicPath(route) ?? route);
+
+// The route the browser is at now.
+export function currentRoute() {
+  return routeAt(location.pathname.slice(ROOT.pathname.length), location.hash);
+}
+
+// The route a link leads to, or null when it leaves the app.
+export function routeOf(href) {
+  const url = new URL(href, location.href);
+  if (url.origin !== ROOT.origin || !url.pathname.startsWith(ROOT.pathname)) return null;
+  const route = routeAt(url.pathname.slice(ROOT.pathname.length), url.hash);
+  return url.hash.startsWith("#/") || publicPath(route) !== null ? route : null;
+}
+
+// Open a route. `replace` leaves the current page out of the browser's history.
+export function go(route, { replace = false } = {}) {
+  const href = hrefOf(route);
+  if (!replace) history.replaceState({ ...history.state, y: window.scrollY }, ""); // for the way back
+  const same = href === location.pathname + location.hash;
+  history[replace || same ? "replaceState" : "pushState"](null, "", href);
+  window.dispatchEvent(new Event("engjobkit-route")); // app.js draws it
 }
 
 // backend.js reports once when the browser won't store anything.
@@ -27,14 +58,22 @@ export const LANGUAGES = [["python", "Python"], ["java", "Java"], ["cpp", "C++"]
 export const languageLabel = (language) => (LANGUAGES.find(([key]) => key === language) ?? LANGUAGES[0])[1];
 export const MONACO_LANGUAGE = { python: "python", java: "java", cpp: "cpp" };
 
-// Under a Java or C++ session's statement: what runs differently from Python. `study` names the
-// review material, which stays in Python.
+// Under a Java or C++ session's statement: what runs differently from Python.
 const LANGUAGE_NOTES = {
   java: "Java: a NullPointerException, an array index out of range or a stack overflow ends the test (it can't be caught here).",
   cpp: "C++20 with exceptions off: .at() out of range, a failed library check or a crash ends the test.",
 };
-export function languageNote(language, study) {
-  return LANGUAGE_NOTES[language] ? `<p class="lang-note">${LANGUAGE_NOTES[language]} ${study} in Python.</p>` : "";
+export function languageNote(language) {
+  return LANGUAGE_NOTES[language] ? `<p class="lang-note">${LANGUAGE_NOTES[language]}</p>` : "";
+}
+
+// One solution in several languages ({python: code, java: code...}): tabs, opened on `first`.
+// The build writes the same markup into the explanations (algorithms.langs_html).
+export function solutionBlock(references, first = null) {
+  const parts = LANGUAGES.filter(([lang]) => references[lang]).map(([lang, label]) =>
+    `<details data-lang="${lang}"><summary>${label}</summary><pre><code class="language-${lang}">${esc(references[lang])}</code></pre></details>`);
+  if (!parts.length) return '<p class="dim">No reference solution yet.</p>';
+  return `<div class="solution-block" ${first ? `data-first="${first}"` : ""}>${parts.join("")}</div>`;
 }
 
 // A session's lint: ruff's for Python, the compiler's warnings for Java and C++.
@@ -171,6 +210,7 @@ export function modal({ title, body, actions, read }) {
 // With `languages`, it also asks which language to code in (last time's is preselected) and
 // resolves to {mode, language}.
 export function chooseMode(minutes, firstView, { title = `Start a ${minutes}-minute session?`, languages = false } = {}) {
+  if (languages) loadMonaco().catch(() => { /* the session page tries again and says so */ });
   const saved = storage("engjobkit-language");
   const current = LANGUAGES.some(([key]) => key === saved) ? saved : "python";
   const picker = languages ? `<fieldset class="lang-picker"><legend>Language</legend>
@@ -210,19 +250,35 @@ export function confirmSpoil(title, what) {
   });
 }
 
+// The same bump for links marked data-spoiler, on an overview page you haven't attempted. A new
+// tab (middle or Ctrl click) opens as usual.
+export function guardSpoilers(title, what) {
+  $app.querySelectorAll("a[data-spoiler]").forEach((a) => {
+    a.addEventListener("click", async (e) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const route = routeOf(a.href);
+      if (await confirmSpoil(title, what)) go(route);
+    });
+  });
+}
+
+// The build writes the same bar into the pages' HTML (sitepages.py).
 export function topnav(active) {
-  const link = (key, href, label) => `<a href="${href}" class="${active === key ? "active" : ""}">${label}</a>`;
+  const link = (key, href, label) => `<a href="${href}" class="${active === key ? "active" : ""}" ${active === key ? 'aria-current="page"' : ""}>${label}</a>`;
   return `<header class="topnav">
-    <a class="brand" href="../"><span class="brand-mark">&lt;/&gt;</span>Eng Job Kit</a>
+    <a class="brand" href="${new URL("../", ROOT).pathname}"><span class="brand-mark">&lt;/&gt;</span><span class="brand-name">Eng Job Kit</span></a>
     <nav>
       ${link("coding", "#/coding", "Coding")}
       ${link("algo", "#/algo", "Algorithms")}
       ${link("design", "#/design", "System design")}
+      ${link("behavioral", "#/behavioral", "Behavioral")}
       ${link("tech", "#/tech", "Tech")}
+      ${link("plan", "#/plan", "Plan")}
       ${link("history", "#/history", "History")}
     </nav>
     <span class="nav-spacer"></span>
-    <a class="nav-out" href="../jobs/">Job search →</a>
+    <a class="nav-out" href="${new URL("../jobs/", ROOT).pathname}">Job search →</a>
   </header>`;
 }
 
@@ -262,6 +318,29 @@ export function resizableSplit(workspace, gutter) {
     workspace.style.setProperty("--left-width", `${pct}%`);
     storage("engjobkit-left-width", `${pct}%`);
   });
+}
+
+// ---------------------------------------------------------------- the code editor (Monaco)
+// It's a megabyte, so it loads when a page needs it: a coding session, "Your code", or code to
+// colour in a study page. Its AMD loader defines a global `require`.
+let monacoLoad = null;
+export function loadMonaco() {
+  monacoLoad ??= new Promise((resolve, reject) => {
+    const failed = () => {
+      monacoLoad = null; // the next page that needs it tries again
+      reject(new Error("The code editor didn't load. Check your connection and reload the page."));
+    };
+    const script = document.createElement("script");
+    script.src = new URL("vendor/monaco/vs/loader.js", ROOT);
+    script.onerror = failed;
+    script.onload = () => {
+      // Absolute, because Monaco derives its web-worker URLs from this path.
+      window.require.config({ paths: { vs: new URL("vendor/monaco/vs", ROOT).href } });
+      window.require(["vs/editor/editor.main"], () => resolve(window.monaco), failed);
+    };
+    document.head.append(script);
+  });
+  return monacoLoad;
 }
 
 // ---------------------------------------------------------------- diagrams (mermaid)
@@ -422,7 +501,7 @@ export async function renderMermaid(root = document) {
 }
 
 // Syntax-colour the code blocks of rendered markdown with Monaco's colorizer (no editor).
-// Python and JSON use Monaco's own languages. TypeScript, JavaScript, CSS, HTML and Markdown (the
+// Python, Java, C++ and JSON use Monaco's own languages. TypeScript, JavaScript, CSS, HTML and Markdown (the
 // tech pages and their file browser) use only their tokenizers, vendored from vs/basic-languages
 // and registered under ids of our own: Monaco's built-in "typescript", "css" and "html" ids would
 // also start their language services (tsMode.js, cssMode.js, htmlMode.js and their workers),
@@ -432,7 +511,7 @@ const TOKENIZERS = {
 };
 const FENCE_LANGUAGES = {
   python: "python", json: "json", css: "code-css", html: "code-html", markdown: "code-md", md: "code-md",
-  ts: "code-ts", tsx: "code-ts", typescript: "code-ts", js: "code-ts", jsx: "code-ts", javascript: "code-ts",
+  java: "java", cpp: "cpp", ts: "code-ts", tsx: "code-ts", typescript: "code-ts", js: "code-ts", jsx: "code-ts", javascript: "code-ts",
 };
 const CODE_BLOCKS = Object.keys(FENCE_LANGUAGES)
   .map((lang) => `pre > code.language-${lang}:not([data-colored])`).join(", ");
@@ -463,10 +542,10 @@ function loadTokenizers(monaco) {
 
 async function colorizeCode(root = document) {
   const blocks = [...root.querySelectorAll(CODE_BLOCKS)];
-  if (!blocks.length || !window.monacoReady) return;
+  if (!blocks.length) return;
   blocks.forEach((code) => { code.dataset.colored = ""; });
   try {
-    const monaco = await window.monacoReady;
+    const monaco = await loadMonaco();
     await loadTokenizers(monaco);
     monaco.editor.setTheme("vs-dark"); // puts the token colours in the page
     for (const code of blocks) {
@@ -477,10 +556,54 @@ async function colorizeCode(root = document) {
   } catch { /* plain text is fine */ }
 }
 
-// Draw mermaid blocks and colour code wherever rendered markdown lands, without every page asking.
-export function watchDiagrams() {
+// ---------------------------------------------------------------- solutions in several languages
+const SOLUTION_LANGUAGE = "engjobkit-solution-language"; // the tab you last chose
+
+// Turn each .solution-block's folded languages into tabs. It opens on the session's language in a
+// review, else on the one you chose last, else on the one you code in.
+function languageTabs(root = document) {
+  for (const block of root.querySelectorAll(".solution-block:not([data-tabs])")) {
+    const parts = [...block.querySelectorAll("details[data-lang]")];
+    block.dataset.tabs = "";
+    if (!parts.length) continue;
+    const wanted = [block.closest("[data-first]")?.dataset.first, storage(SOLUTION_LANGUAGE), storage("engjobkit-language")];
+    const first = wanted.find((lang) => parts.some((part) => part.dataset.lang === lang)) ?? parts[0].dataset.lang;
+    const bar = document.createElement("div");
+    bar.className = "lang-tabs";
+    bar.innerHTML = `${parts.map(({ dataset: { lang } }) => `<button class="small" data-show-lang="${lang}">${languageLabel(lang)}</button>`).join("")}
+      <button class="small ghost" data-copy-solution>Copy</button>`;
+    const show = (lang) => {
+      for (const part of parts) part.open = part.dataset.lang === lang;
+      bar.querySelectorAll("[data-show-lang]").forEach((b) => {
+        const on = b.dataset.showLang === lang;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+    };
+    bar.addEventListener("click", async (e) => {
+      const button = e.target.closest("button");
+      if (button?.dataset.showLang) {
+        storage(SOLUTION_LANGUAGE, button.dataset.showLang);
+        show(button.dataset.showLang);
+      } else if (button) {
+        const text = parts.find((part) => part.open)?.querySelector("code").textContent;
+        try { await navigator.clipboard.writeText(text); toast("Copied"); } catch { toast("Clipboard unavailable", "bad"); }
+      }
+    });
+    block.prepend(bar);
+    show(first);
+  }
+}
+
+// ---------------------------------------------------------------- after every change to the page
+// Whatever a page draws, without it having to ask: links to public routes get their address (so
+// they can be copied or opened in a new tab), solutions get their tabs, mermaid blocks are drawn
+// and code is coloured.
+export function watchPage() {
   let queued = false;
-  new MutationObserver(() => {
+  const settle = () => {
+    for (const a of document.querySelectorAll('a[href^="#/"]')) a.setAttribute("href", hrefOf(a.getAttribute("href")));
+    languageTabs();
     if (queued) return;
     queued = true;
     requestAnimationFrame(() => {
@@ -488,5 +611,15 @@ export function watchDiagrams() {
       if (document.querySelector("pre > code.language-mermaid")) renderMermaid(document);
       if (document.querySelector(CODE_BLOCKS)) colorizeCode(document);
     });
-  }).observe(document.body, { childList: true, subtree: true });
+  };
+  new MutationObserver(settle).observe(document.body, { childList: true, subtree: true });
+}
+
+// A table row that opens a page: `rowLink(href)` on the <tr>, a real link in its first cell (for
+// the keyboard and screen readers), and bindRows() so a click anywhere on the row follows it.
+export const rowLink = (route) => `class="clickable" data-row="${esc(route)}"`;
+export function bindRows(root = $app) {
+  root.querySelectorAll("tr[data-row]").forEach((tr) => {
+    tr.onclick = (e) => { if (!e.target.closest("a, button")) go(tr.dataset.row); };
+  });
 }

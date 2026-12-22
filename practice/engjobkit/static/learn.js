@@ -19,6 +19,11 @@ const TRACKS = {
     api: "/api/algo/foundations", base: "#/algo/learn", nav: "algo", home: "#/algo",
     label: "Algorithms", index: "Algorithms foundations", lead: FOUNDATIONS_LEAD,
   },
+  // One page, the guide.
+  behavioral: {
+    api: "/api/behavioral", base: "#/behavioral", nav: "behavioral", home: "#/behavioral",
+    label: "Behavioral", index: "Behavioral interview practice",
+  },
   tech: {
     api: "/api/tech/pages", base: "#/tech", nav: "tech", home: "#/tech",
     label: "Tech investigations", index: "Tech investigations",
@@ -120,18 +125,6 @@ export async function renderLearn(track, slug, section) {
     mark(id);
   };
 
-  // Links to a section of this page scroll instead of re-rendering it.
-  const prefix = `${t.base}/${page.slug}/`;
-  main.addEventListener("click", (e) => {
-    const a = e.target.closest("a[href]");
-    const href = a?.getAttribute("href") ?? "";
-    const id = href.slice(prefix.length);
-    if (!href.startsWith(prefix) || id === "files" || id.startsWith("files/")) return;
-    e.preventDefault();
-    history.pushState(null, "", href);
-    goto(id, true);
-  });
-
   // Highlight the section being read.
   const heads = [...article.querySelectorAll(".learn-body h2[id], .learn-body h3[id]")];
   const spy = new IntersectionObserver((entries) => {
@@ -140,14 +133,28 @@ export async function renderLearn(track, slug, section) {
   }, { rootMargin: "-70px 0px -70% 0px" });
   heads.forEach((h) => spy.observe(h));
 
-  if (section) {
+  // Diagrams above the section change the layout as they draw: land on it again, unless you've
+  // started reading. When you come back to the page, app.js restores where you were instead.
+  const reading = new AbortController();
+  if (section && history.state?.y == null) {
+    for (const type of ["wheel", "touchmove", "keydown", "pointerdown"]) {
+      window.addEventListener(type, () => reading.abort(), { signal: reading.signal, passive: true });
+    }
     requestAnimationFrame(() => goto(section, false));
-    // Diagrams above the section change the layout as they draw; land on the section again.
-    renderMermaid(article).then(() => goto(section, false));
-  } else {
-    window.scrollTo(0, 0);
+    renderMermaid(article).then(() => { if (!reading.signal.aborted) goto(section, false); });
   }
-  return () => spy.disconnect();
+  const leave = () => { spy.disconnect(); reading.abort(); };
+  // Another section of this page: scroll to it instead of drawing the page again.
+  const here = `${t.base}/${page.slug}`;
+  leave.stay = (route) => {
+    if (route !== here && !route.startsWith(`${here}/`)) return false;
+    const id = route.slice(here.length + 1);
+    if (id === "files" || id.startsWith("files/")) return false;
+    reading.abort();
+    if (history.state?.y == null) { if (id) goto(id, true); else window.scrollTo(0, 0); }
+    return true;
+  };
+  return leave;
 }
 
 async function renderIndex(t) {
@@ -162,11 +169,10 @@ async function renderIndex(t) {
     </section>`).join("");
   const [backHref, backLabel] = t.home === t.base ? ["#/", "Home"] : [t.home, t.label];
   $app.innerHTML = `${topnav(t.nav)}<main class="page">
-    <p class="faint" style="margin:0 0 4px"><a href="${backHref}">← ${backLabel}</a></p>
+    <p class="faint crumbs"><a href="${backHref}">← ${backLabel}</a></p>
     <h1>${t.index}</h1>
     <p class="lead">${t.lead}</p>
     ${items || '<p class="dim">No pages yet.</p>'}
   </main>`;
-  window.scrollTo(0, 0);
   return undefined;
 }

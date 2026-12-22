@@ -9,6 +9,7 @@ your work. Everything here is plain files: edit them, reload the page, and the a
 | System design questions | `designs/dNN_name/design.json` and `reference.md` |
 | Algorithms foundations pages | `algorithms/foundations/NN_slug.md` |
 | Algorithm problems | `algorithms/<id>/` (see [Algorithm problems](#algorithm-problems)) |
+| Behavioral questions and guide | `behavioral/questions.json` and `behavioral/guide.md` |
 | Tech investigations | `tech/NN_slug.md`, about a project in `tech/<slug>/` (see [Tech investigations](#tech-investigations)) |
 
 ## Foundations pages
@@ -58,6 +59,9 @@ Two pointers are covered in [the patterns page](#/algo/learn/patterns/two-pointe
 Try [Merge intervals](#/algo/problem/a16_merge_intervals) next.
 ```
 
+In the content, link by route. The site turns each one into the page's public address
+(`#/algo/problem/a16_merge_intervals` is `/practice/algorithms/merge-intervals/`).
+
 | Route | Shows |
 |---|---|
 | `#/design/learn` | the list of system design foundations pages |
@@ -65,6 +69,9 @@ Try [Merge intervals](#/algo/problem/a16_merge_intervals) next.
 | `#/design/learn/<page>/<section>` | one page, scrolled to a section |
 | `#/algo/learn/...` | the same, for the algorithms foundations |
 | `#/algo/problem/<id>` | an algorithm problem's card |
+| `#/design/question/<id>` | a system design question's card |
+| `#/behavioral/question/<id>` | a behavioral question |
+| `#/behavioral/guide/<section>` | the behavioral guide, scrolled to a section |
 
 ### Writing style
 
@@ -367,14 +374,15 @@ A file over 100 KB (usually a lock file) or one that isn't text is listed withou
 
 ```sh
 python tools/check_content.py            # everything
-python tools/check_content.py designs    # or: algorithms, tech
+python tools/check_content.py designs    # or: algorithms, behavioral, tech
 ```
 
 It renders every page and reports data-structure blocks that don't parse, `include` blocks whose
 file doesn't exist, links to pages, sections, problems or project files that don't exist, a tech
 page section called "Files", design questions whose
-`foundations` don't resolve, reference designs without a diagram, and Mermaid labels that start
-like a list. The test suite runs it too.
+`foundations` don't resolve, reference designs without a diagram, problems without a Java or C++
+solution, behavioral questions with a part missing, and Mermaid labels that start like a list or
+contain an `@` (write `#64;`). The test suite runs it too.
 
 Otherwise Mermaid is only drawn in the browser: build and serve the site
 (`python tools/build_static.py --serve`) and open the page. A broken diagram is a red box with

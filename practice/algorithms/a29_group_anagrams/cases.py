@@ -81,12 +81,12 @@ HIDDEN = [
     {
         "name": "12,000 words, some anagram groups",
         "args": (some_groups(12_000, 29),),
-        "limit_ms": 500,
+        "limit_ms": 1000,  # Java and C++ get a tenth, and a right Java answer can take 50 ms
     },
     {
         "name": "10,000 words, no two anagrams",
         "args": (no_two_anagrams(10_000, 30),),
-        "limit_ms": 500,
+        "limit_ms": 1000,  # Java and C++ get a tenth, and a right Java answer can take 50 ms
     },
 ]
 

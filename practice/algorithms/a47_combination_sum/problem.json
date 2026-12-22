@@ -1,0 +1,14 @@
+{
+  "id": "a47_combination_sum",
+  "number": 47,
+  "title": "Combination Sum",
+  "difficulty": "Medium",
+  "patterns": ["Backtracking"],
+  "signature": "def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:",
+  "compare": "unordered_nested",
+  "foundations": [
+    "patterns/backtracking",
+    "complexity/recursion",
+    "dynamic-programming/knapsack-and-coin-problems"
+  ]
+}

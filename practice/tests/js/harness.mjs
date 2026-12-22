@@ -28,7 +28,15 @@ if (!built(SITE)) {
 export const siteUrl = (path) => pathToFileURL(join(SITE, path)).href;
 export const readSiteText = (path) => readFile(join(SITE, path), "utf8");
 export const readSiteJson = async (path) => JSON.parse(await readSiteText(path));
-export const data = JSON.parse(readFileSync(join(SITE, "data.json"), "utf8"));
+const readNow = (path) => JSON.parse(readFileSync(join(SITE, path), "utf8"));
+
+// The index with every item's own file (data/<track>/<id>.json) merged in, for tests that sweep
+// the content. The app loads those one at a time: backend.js's ensure().
+export const data = readNow("data.json");
+for (const p of data.problems) Object.assign(p, readNow(`data/coding/${p.problem.id}.json`));
+for (const p of data.algo.problems) Object.assign(p, readNow(`data/algo/${p.problem.id}.json`));
+for (const q of data.design.questions) Object.assign(q, readNow(`data/design/${q.question.id}.json`));
+Object.assign(data.behavioral, readNow("data/behavioral/all.json"));
 
 // A Web Worker on worker_threads: the same onmessage / postMessage / terminate surface.
 class NodeWebWorker {

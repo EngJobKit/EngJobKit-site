@@ -253,6 +253,63 @@ describe("AI interviewer prompts", () => {
   });
 });
 
+describe("the interviewer in the other tracks", () => {
+  const algo = data.algo.problems[0];
+  const coding = data.problems[0];
+  const behavioral = data.behavioral.questions[0];
+  const contexts = {
+    algo: {
+      track: "algo", question: { title: algo.problem.title, prompt: "Find two." }, elapsed: 60, limit: 1200, hints: [],
+      code: "class Solution: ...", language: "python", result: "Run: 2 of 3 passed.",
+    },
+    coding: {
+      track: "coding", question: { title: coding.problem.title, prompt: "Level 1" }, elapsed: 60, limit: 5400, hints: [],
+      code: "", language: "java", result: null,
+    },
+    behavioral: { track: "behavioral", question: behavioral, elapsed: 60, limit: 420, hints: [], answer: "We measured it." },
+  };
+  const notes = {
+    algo: { patterns: algo.problem.patterns, hints_md: algo.hints_md, reference_code: algo.reference_code },
+    coding: { hints_md: coding.hints_md, reference_code: coding.reference_code },
+    behavioral: data.behavioral.details[behavioral.id],
+  };
+  const secret = { algo: algo.reference_code.trim(), coding: coding.reference_code.trim(), behavioral: notes.behavioral.key_points[0] };
+
+  for (const track of Object.keys(contexts)) {
+    test(`${track}: the notes go to the API and into a review, never into a prompt you paste mid-session`, () => {
+      for (const persona of Object.keys(ai.PERSONAS)) {
+        assert.ok(ai.systemPrompt(persona, notes[track], track).includes(secret[track]));
+        assert.ok(!ai.pastePrompt(persona, contexts[track], "").includes(secret[track]));
+      }
+      const review = track === "behavioral"
+        ? { ...contexts[track], items: [{ question: behavioral, answer: "We measured it.", notes: notes[track] }] }
+        : { ...contexts[track], notes: notes[track] };
+      assert.ok(ai.pasteReviewPrompt(review).includes(secret[track]));
+    });
+  }
+
+  test("the work is the code and its last result, or the answer", () => {
+    assert.match(ai.userPrompt(contexts.algo, ""), /<code language="python">\nclass Solution: \.\.\.\n<\/code>\n<latest_result>\nRun: 2 of 3 passed\./);
+    assert.match(ai.userPrompt(contexts.coding, ""), /\(empty\)[\s\S]*They haven't run it yet\./);
+    assert.match(ai.userPrompt(contexts.behavioral, ""), /<answer>\nWe measured it\.\n<\/answer>/);
+    assert.match(ai.userPrompt(contexts.algo, ai.INTERRUPT), /Interrupt them now/);
+  });
+
+  test("locked levels are off limits during a coding session, and open in its review", () => {
+    assert.match(ai.systemPrompt("helpful", notes.coding, "coding"), /Never mention a level the candidate hasn't unlocked/);
+    assert.doesNotMatch(ai.pasteReviewPrompt({ ...contexts.coding, notes: notes.coding }), /hasn't unlocked/);
+  });
+
+  test("a review is read out of whatever the agent wrote around it", () => {
+    const review = { verdict: "hire", summary: "Good.", scores: [] };
+    const json = JSON.stringify(review);
+    assert.deepEqual(ai.readReview(json), review);
+    assert.deepEqual(ai.readReview(`Here it is:\n\`\`\`json\n${json}\n\`\`\`\nGood luck!`), review);
+    assert.deepEqual(ai.readReview('{"summary": "Good.", "improve": ["a", "b",],}'), { summary: "Good.", improve: ["a", "b"] });
+    for (const bad of ["", "No review here.", '{"verdict": "hire"}', json.slice(0, -5)]) assert.throws(() => ai.readReview(bad), /isn't a complete review/);
+  });
+});
+
 describe("recording transcript (transcribe.js)", () => {
   const RATE = speech.RATE;
   // A 440 Hz tone with silent gaps: [start, end) in seconds.

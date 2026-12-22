@@ -1,0 +1,15 @@
+{
+  "id": "a52_accounts_merge",
+  "number": 52,
+  "title": "Accounts Merge",
+  "difficulty": "Medium",
+  "patterns": ["Union-find", "Hashing"],
+  "signature": "def accountsMerge(self, accounts: list[list[str]]) -> list[list[str]]:",
+  "compare": "unordered",
+  "foundations": [
+    "data-structures/union-find",
+    "patterns/graph-traversal",
+    "patterns/hashing",
+    "approach/clarify-and-work-examples"
+  ]
+}

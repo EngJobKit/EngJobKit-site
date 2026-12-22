@@ -1,0 +1,13 @@
+{
+  "id": "a49_replace_words",
+  "number": 49,
+  "title": "Replace Words",
+  "difficulty": "Medium",
+  "patterns": ["Tries", "Strings"],
+  "signature": "def replaceWords(self, dictionary: list[str], sentence: str) -> str:",
+  "foundations": [
+    "data-structures/tries",
+    "data-structures/hash-maps-and-sets",
+    "data-structures/arrays-and-strings"
+  ]
+}

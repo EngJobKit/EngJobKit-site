@@ -1,0 +1,46 @@
+/* The landing page and the 404 page. They load the practice app's styles.css first (colors, buttons,
+   top nav, footer). */
+
+.home { max-width: 1120px; margin: 0 auto; padding: 56px 24px 72px; display: grid; gap: 72px; }
+.home h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.12; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.home h2 { font-size: 24px; letter-spacing: -0.01em; margin: 0 0 16px; }
+.home p { margin: 0; }
+
+.hero { display: grid; gap: 18px; justify-items: center; text-align: center; }
+.hero-lead { max-width: 62ch; font-size: 17px; line-height: 1.55; color: var(--text-dim); text-wrap: pretty; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.hero-actions .button { font-size: 15px; padding: 10px 18px; }
+.hero-note { font-size: 13px; color: var(--text-faint); }
+.hero .shot { margin-top: 22px; }
+
+.shot {
+  display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: 10px;
+  background: var(--bg-elev); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+.rounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.round {
+  display: flex; flex-direction: column; gap: 8px; padding: 18px; color: var(--text);
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.round:hover { border-color: var(--accent); text-decoration: none; }
+.round h3 { margin: 0; font-size: 16px; }
+.round p { color: var(--text-dim); font-size: 14px; }
+.round-count { margin-top: auto; padding-top: 4px; font-size: 13px; color: var(--accent); }
+
+.feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+.feature.flip > :first-child { order: 2; }
+.feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.feature > div { display: grid; gap: 12px; color: var(--text-dim); }
+.feature h2 { color: var(--text); margin-bottom: 0; }
+.feature ul { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+.hiring { text-align: center; color: var(--text-dim); }
+
+.not-found { max-width: 60ch; margin: 0 auto; padding: 96px 24px; display: grid; gap: 14px; }
+.not-found h1, .not-found p { margin: 0; }
+
+@media (max-width: 860px) {
+  .home { padding: 36px 16px 56px; gap: 52px; }
+  .feature, .feature.flip { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .feature.flip > :first-child { order: 0; }
+}

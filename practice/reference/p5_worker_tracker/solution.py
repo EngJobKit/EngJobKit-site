@@ -155,7 +155,7 @@ class WorkerTracker:
     # -- Level 4 ------------------------------------------------------------------------
     def set_double_time(self, timestamp: int, start_ts: int, end_ts: int) -> None:
         """Make every unit of time inside [start_ts, end_ts) pay double, for all workers."""
-        # Why merge: two overlapping double-time periods must not pay quadruple on the shared
+        # Why merge: two overlapping double-time periods must not pay triple on the shared
         # part. Sort all periods by start, then fold: a period that starts at or before the end
         # of the previous one extends it; otherwise it begins a new one. (`<=` also joins
         # periods that merely touch, which changes no overlap length.)

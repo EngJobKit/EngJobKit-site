@@ -8,7 +8,10 @@ Tools for the job search, on one page of the site:
   from the company's latest email (applied, assessment, scheduling, interviewing, offer,
   rejected, ...), a chart of applications over time, the flow of statuses, and each application's
   email trail. Statuses come from rules in Python, not AI. You can set a status yourself, hide
-  something that isn't an application, and hand any application to an AI skill.
+  something that isn't an application, and hand any application to an AI skill. One that is
+  waiting on an assessment or an interview also links to **Plan your practice**, the practice
+  section's day-by-day plan (`../practice/#/plan?app=...`), which reads the application from this
+  browser's storage.
 - **AI skills** (`#/skills`): six agent skills that improve your resume, find postings and do the
   busywork of applying, in three sections (Search-prep, Search, Interview-prep). One "Before you
   start" list covers the agent and the reference docs to collect; each skill's card takes any
@@ -28,9 +31,10 @@ application for (same company and title) moves to the Applied list. One button h
 postings to the job-apply skill, and charts of the results fold out below the list. `#/finder`, the
 page's old address, still opens it.
 
-It also has an **Open jobs** page (`#/open`, `web/open.js`): no listings yet, just the address
-employers write to to post a position (`CONTACT_EMAIL`; the footer's email button on every page
-links to the same address).
+It also has an **Open jobs** page (`#/open`, `web/open.js`), which isn't in the nav while it has no
+listings: it's just the address employers write to to post a position (`CONTACT_EMAIL`; the
+footer's email button on every page links to the same address). When there is a listing, add the
+page to `topnav()` in `web/ui.js`.
 
 ## How it works without a server
 

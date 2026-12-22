@@ -1,0 +1,14 @@
+{
+  "id": "a51_redundant_connection",
+  "number": 51,
+  "title": "Redundant Connection",
+  "difficulty": "Medium",
+  "patterns": ["Union-find", "Graphs"],
+  "signature": "def findRedundantConnection(self, edges: list[list[int]]) -> list[int]:",
+  "foundations": [
+    "data-structures/union-find",
+    "patterns/graph-traversal",
+    "patterns/topological-sort-and-cycles",
+    "complexity/amortized-analysis"
+  ]
+}
