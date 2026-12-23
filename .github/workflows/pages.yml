@@ -30,7 +30,9 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "24"
+          # Not 24: its V8 can crash while WebAssembly runs in worker threads, as the browser
+          # tests do (nodejs/node#66366).
+          node-version: "26"
       # The browser's runtimes (Python, ruff, Java, C++), downloaded by the build at the versions it
       # pins, and the C++ headers it precompiles. An older cache still has the downloads.
       - uses: actions/cache@v4
