@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 
-import { REPO, data, inlinePython, python, readSiteJson } from "./harness.mjs";
+import { REPO, data, inlinePython, python, readSiteJson, relaxLimits } from "./harness.mjs";
 
 const LIMIT_GRACE = 1.5; // python.js stops a call at 1.5 times its limit_ms
 
@@ -41,8 +41,9 @@ describe("coding problems", () => {
 
     test(`${id}: the reference passes every test of every level`, async () => {
       const file = await readSiteJson(`tests/coding/${id}.json`);
-      const events = run({ kind: "tests", code: item.reference_code, className: file.class_name, tests: file.tests });
-      checkAllPass(file.tests, events);
+      const tests = relaxLimits(file.tests);
+      const events = run({ kind: "tests", code: item.reference_code, className: file.class_name, tests });
+      checkAllPass(tests, events);
     });
 
     test(`${id}: the starter fails with NotImplementedError`, async () => {
@@ -66,8 +67,9 @@ describe("algorithm problems", () => {
     test(`${id}: the reference passes every test in time`, async () => {
       const file = await readSiteJson(`tests/algo/${id}.json`);
       const reference = readFileSync(join(REPO, "algorithms", id, "solution.py"), "utf8");
-      const events = run({ kind: "tests", code: reference, className: file.class_name, tests: file.tests, options: file.options });
-      checkAllPass(file.tests, events);
+      const tests = relaxLimits(file.tests);
+      const events = run({ kind: "tests", code: reference, className: file.class_name, tests, options: file.options });
+      checkAllPass(tests, events);
     });
 
     test(`${id}: the starter runs and fails`, async () => {

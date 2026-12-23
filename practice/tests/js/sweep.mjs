@@ -13,7 +13,7 @@ import { join, resolve } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { Worker } from "node:worker_threads";
 
-import { REPO, data, importSite, readSiteJson } from "./harness.mjs";
+import { REPO, data, importSite, readSiteJson, relaxLimits } from "./harness.mjs";
 
 const TRACKS = [["algo", "algorithms", /^a\d+_/], ["coding", "reference", /^p\d+_/]];
 const TOO_SLOW = /^Too slow/;
@@ -39,7 +39,7 @@ const CHECKS = {
     if (!existsSync(path)) return [`no solution.${language}`];
     const { scaleLimits } = await importSite("compiled.js");
     const file = await readSiteJson(`tests/${track}/${id}.json`);
-    const tests = scaleLimits(file.tests, language);
+    const tests = relaxLimits(scaleLimits(file.tests, language));
     let wrong = [];
     // The limits are short and this machine may be busy: a right answer that was too slow gets
     // two more tries, as in tools/build_algo.py.

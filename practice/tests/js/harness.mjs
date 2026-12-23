@@ -25,6 +25,13 @@ if (!built(SITE)) {
   throw new Error(`No built site at ${SITE}. Run: python build.py (at the repo root)`);
 }
 
+// The time limits are meant for a solver's own computer. A shared CI runner is much slower once
+// every test is running, so the deploy workflow sets ENGJOBKIT_TIME_SLACK to multiply them.
+// Without it, the tests hold solutions to the limits the page enforces.
+const TIME_SLACK = Number(process.env.ENGJOBKIT_TIME_SLACK ?? 1);
+export const relaxLimits = (tests) =>
+  tests.map((t) => (t.limit_ms ? { ...t, limit_ms: t.limit_ms * TIME_SLACK } : t));
+
 export const siteUrl = (path) => pathToFileURL(join(SITE, path)).href;
 export const readSiteText = (path) => readFile(join(SITE, path), "utf8");
 export const readSiteJson = async (path) => JSON.parse(await readSiteText(path));

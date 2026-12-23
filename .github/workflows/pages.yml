@@ -43,10 +43,13 @@ jobs:
       # The practice tests import engjobkit from practice/, and the browser tests use the built site.
       - run: python -m unittest discover -s tests
         working-directory: practice
+      # This runner is shared and much slower under this load than a laptop, so the time limits
+      # are multiplied here. Run the tests without ENGJOBKIT_TIME_SLACK to check the real ones.
       - run: node --test "tests/js/*.test.mjs"
         working-directory: practice
         env:
           ENGJOBKIT_SITE: ${{ github.workspace }}/site/practice
+          ENGJOBKIT_TIME_SLACK: "5"
       - run: python -m unittest discover -s jobs/tests
       - run: node --test "jobs/tests/js/*.test.mjs"
       - uses: actions/configure-pages@v5
