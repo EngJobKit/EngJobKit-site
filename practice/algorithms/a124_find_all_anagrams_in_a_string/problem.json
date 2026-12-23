@@ -1,0 +1,14 @@
+{
+  "id": "a124_find_all_anagrams_in_a_string",
+  "number": 124,
+  "title": "Find All Anagrams in a String",
+  "difficulty": "Medium",
+  "patterns": ["Sliding window", "Counting"],
+  "signature": "def findAnagrams(self, s: str, p: str) -> list[int]:",
+  "compare": "unordered",
+  "foundations": [
+    "patterns/sliding-window",
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

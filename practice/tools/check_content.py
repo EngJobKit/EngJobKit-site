@@ -168,6 +168,9 @@ def check_links(html: str, where: str, targets: dict, errors: list[str]) -> None
             elif section and section not in sections[slug]:
                 errors.append(f"{where}: link to unknown section {href}")
             continue
+        if re.match(r"#/(design|algo)/learn/", href):
+            errors.append(f"{where}: link {href} has too many parts: use learn/<page>/<section>")
+            continue
         m = re.fullmatch(r"#/behavioral/(question|guide)(?:/([\w-]+))?", href)
         if m:
             kind, name = m.groups()

@@ -1,0 +1,15 @@
+{
+  "id": "a207_palindrome_partitioning",
+  "number": 207,
+  "title": "Palindrome Partitioning",
+  "difficulty": "Medium",
+  "patterns": ["Backtracking", "Strings", "Dynamic programming"],
+  "signature": "def partition(self, s: str) -> list[list[str]]:",
+  "compare": "unordered",
+  "foundations": [
+    "patterns/backtracking",
+    "complexity/recursion",
+    "data-structures/arrays-and-strings",
+    "dynamic-programming/bottom-up-tables"
+  ]
+}

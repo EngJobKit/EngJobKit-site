@@ -1,0 +1,13 @@
+{
+  "id": "a285_reverse_integer",
+  "number": 285,
+  "title": "Reverse Integer",
+  "difficulty": "Medium",
+  "patterns": ["Math"],
+  "signature": "def reverse(self, x: int) -> int:",
+  "foundations": [
+    "approach/clarify-and-work-examples",
+    "approach/test-it",
+    "data-structures/bit-manipulation"
+  ]
+}

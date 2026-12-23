@@ -1,0 +1,14 @@
+{
+  "id": "a89_sort_colors",
+  "number": 89,
+  "title": "Sort Colors",
+  "difficulty": "Medium",
+  "patterns": ["Two pointers", "Sorting"],
+  "signature": "def sortColors(self, nums: list[int]) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/sorting-and-searching",
+    "complexity/space-complexity"
+  ]
+}

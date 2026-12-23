@@ -1,0 +1,13 @@
+{
+  "id": "a272_maximal_square",
+  "number": 272,
+  "title": "Maximal Square",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Grids"],
+  "signature": "def maximalSquare(self, matrix: list[list[str]]) -> int:",
+  "foundations": [
+    "dynamic-programming/two-sequences-and-grids",
+    "dynamic-programming/bottom-up-tables",
+    "data-structures/arrays-and-strings"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "a301_lru_cache",
+  "number": 301,
+  "title": "LRU Cache",
+  "difficulty": "Medium",
+  "patterns": ["Design", "Hashing", "Linked lists"],
+  "class_name": "LRUCache",
+  "methods": [
+    "def __init__(self, capacity: int) -> None:",
+    "def get(self, key: int) -> int:",
+    "def put(self, key: int, value: int) -> None:"
+  ],
+  "foundations": [
+    "data-structures/hash-maps-and-sets",
+    "data-structures/linked-lists",
+    "patterns/linked-list-techniques"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "a171_kth_smallest_element_in_a_bst",
+  "number": 171,
+  "title": "Kth Smallest Element in a BST",
+  "difficulty": "Medium",
+  "patterns": ["Binary search trees", "Stacks", "DFS"],
+  "signature": "def kthSmallest(self, root: TreeNode | None, k: int) -> int:",
+  "adapters": {"args": ["tree", null]},
+  "foundations": [
+    "data-structures/binary-search-trees",
+    "data-structures/tree-traversals",
+    "data-structures/stacks-and-queues"
+  ]
+}

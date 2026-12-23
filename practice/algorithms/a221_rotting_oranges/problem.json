@@ -1,0 +1,14 @@
+{
+  "id": "a221_rotting_oranges",
+  "number": 221,
+  "title": "Rotting Oranges",
+  "difficulty": "Medium",
+  "patterns": ["BFS", "Grids", "Simulation"],
+  "signature": "def orangesRotting(self, grid: list[list[int]]) -> int:",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "patterns/graph-traversal",
+    "data-structures/stacks-and-queues",
+    "complexity/input-size-tells-you-the-target"
+  ]
+}

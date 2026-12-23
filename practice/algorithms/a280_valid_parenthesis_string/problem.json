@@ -1,0 +1,13 @@
+{
+  "id": "a280_valid_parenthesis_string",
+  "number": 280,
+  "title": "Valid Parenthesis String",
+  "difficulty": "Medium",
+  "patterns": ["Greedy", "Running state", "Stacks"],
+  "signature": "def checkValidString(self, s: str) -> bool:",
+  "foundations": [
+    "patterns/greedy",
+    "patterns/stacks-and-monotonic-stacks",
+    "dynamic-programming/greedy-or-dp"
+  ]
+}

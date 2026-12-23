@@ -1,0 +1,13 @@
+{
+  "id": "a275_jump_game_ii",
+  "number": 275,
+  "title": "Jump Game II",
+  "difficulty": "Medium",
+  "patterns": ["Greedy", "BFS"],
+  "signature": "def jump(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/greedy",
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "dynamic-programming/greedy-or-dp"
+  ]
+}

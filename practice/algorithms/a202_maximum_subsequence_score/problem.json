@@ -1,0 +1,14 @@
+{
+  "id": "a202_maximum_subsequence_score",
+  "number": 202,
+  "title": "Maximum Subsequence Score",
+  "difficulty": "Medium",
+  "patterns": ["Heaps", "Sorting", "Greedy"],
+  "signature": "def maxScore(self, nums1: list[int], nums2: list[int], k: int) -> int:",
+  "foundations": [
+    "patterns/heaps-and-top-k",
+    "data-structures/heaps",
+    "data-structures/sorting-and-searching",
+    "patterns/greedy"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "d15_ad_click_aggregator",
+  "number": 15,
+  "title": "Ad click aggregator",
+  "prompt": "Design a system that counts ad clicks so advertisers can see near-real-time totals and be billed accurately.",
+  "hard_part": "Exact, fresh counts from a firehose of clicks",
+  "building_blocks": [
+    "partitioned log",
+    "stream processing",
+    "deduplication",
+    "OLAP store",
+    "batch reconciliation"
+  ],
+  "key_points": [
+    "Kept the click path fast: a 302 straight away, with the click logged asynchronously (buffered, batched producer, spooled to disk if the log is down), never a synchronous database write",
+    "Ingested clicks into a partitioned, replicated log and archived every raw click to object storage for replay, recounts and audits",
+    "Counted per ad per minute in event-time tumbling windows with a watermark, and said what happens to late clicks (allowed lateness with overwrites, then the batch recount)",
+    "Made each click count once: idempotent producer, dedup by a click ID in checkpointed stream state, and an idempotent sink (upsert the full count, never add 1), with fraud flagged before counting",
+    "Handled a hot ad by salting its key or pre-aggregating in two stages, and served advertisers from a columnar OLAP store of minute and hour rollups, never from raw clicks",
+    "Reconciled the streaming totals against a daily batch recount of the raw clicks, and billed only from the batch numbers"
+  ],
+  "foundations": [
+    "networking/redirects-301-vs-302",
+    "building-blocks/estimation-and-benchmarks",
+    "building-blocks/queues-vs-logs",
+    "building-blocks/partitions-and-consumer-groups",
+    "building-blocks/backpressure-and-consumer-lag",
+    "building-blocks/batch-vs-stream-processing",
+    "building-blocks/event-time-windows-and-watermarks",
+    "building-blocks/top-k-heavy-hitters",
+    "data/hot-keys",
+    "reliability/delivery-guarantees",
+    "reliability/deduplicating-consumers",
+    "reliability/reconciliation"
+  ]
+}

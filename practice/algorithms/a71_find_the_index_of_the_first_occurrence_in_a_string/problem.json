@@ -1,0 +1,13 @@
+{
+  "id": "a71_find_the_index_of_the_first_occurrence_in_a_string",
+  "number": 71,
+  "title": "Find the Index of the First Occurrence in a String",
+  "difficulty": "Easy",
+  "patterns": ["Strings", "Two pointers"],
+  "signature": "def strStr(self, haystack: str, needle: str) -> int:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "approach/brute-force-first",
+    "complexity/amortized-analysis"
+  ]
+}

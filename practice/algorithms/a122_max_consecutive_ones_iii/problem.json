@@ -1,0 +1,13 @@
+{
+  "id": "a122_max_consecutive_ones_iii",
+  "number": 122,
+  "title": "Max Consecutive Ones III",
+  "difficulty": "Medium",
+  "patterns": ["Sliding window", "Arrays"],
+  "signature": "def longestOnes(self, nums: list[int], k: int) -> int:",
+  "foundations": [
+    "patterns/sliding-window",
+    "complexity/amortized-analysis",
+    "approach/clarify-and-work-examples"
+  ]
+}

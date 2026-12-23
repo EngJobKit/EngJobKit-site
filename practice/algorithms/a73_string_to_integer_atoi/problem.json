@@ -1,0 +1,13 @@
+{
+  "id": "a73_string_to_integer_atoi",
+  "number": 73,
+  "title": "String to Integer (atoi)",
+  "difficulty": "Medium",
+  "patterns": ["Strings", "Parsing"],
+  "signature": "def myAtoi(self, s: str) -> int:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "approach/clarify-and-work-examples",
+    "approach/test-it"
+  ]
+}

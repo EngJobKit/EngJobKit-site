@@ -1,0 +1,13 @@
+{
+  "id": "a214_meeting_rooms",
+  "number": 214,
+  "title": "Meeting Rooms",
+  "difficulty": "Easy",
+  "patterns": ["Intervals", "Sorting"],
+  "signature": "def canAttendMeetings(self, intervals: list[list[int]]) -> bool:",
+  "foundations": [
+    "patterns/intervals",
+    "data-structures/sorting-and-searching",
+    "complexity/common-complexities"
+  ]
+}

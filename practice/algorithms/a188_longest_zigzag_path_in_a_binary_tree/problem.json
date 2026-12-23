@@ -1,0 +1,15 @@
+{
+  "id": "a188_longest_zigzag_path_in_a_binary_tree",
+  "number": 188,
+  "title": "Longest ZigZag Path in a Binary Tree",
+  "difficulty": "Medium",
+  "patterns": ["Trees", "DFS", "Dynamic programming"],
+  "signature": "def longestZigZag(self, root: TreeNode | None) -> int:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "data-structures/trees",
+    "data-structures/tree-traversals",
+    "complexity/recursion",
+    "dynamic-programming/when-to-use-dp"
+  ]
+}

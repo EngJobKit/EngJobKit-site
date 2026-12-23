@@ -1,0 +1,13 @@
+{
+  "id": "a287_number_of_1_bits",
+  "number": 287,
+  "title": "Number of 1 Bits",
+  "difficulty": "Easy",
+  "patterns": ["Bit manipulation"],
+  "signature": "def hammingWeight(self, n: int) -> int:",
+  "foundations": [
+    "data-structures/bit-manipulation",
+    "complexity/what-big-o-measures",
+    "approach/optimize"
+  ]
+}

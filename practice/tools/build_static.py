@@ -429,7 +429,7 @@ def test_files() -> dict[str, dict]:
         }
     for problem in algorithms.list_problems():
         out[f"tests/algo/{problem.id}.json"] = {
-            "class_name": "Solution",
+            "class_name": problem.class_name,
             "tests": algorithms.tests(problem, include_hidden=True),
             "options": problem.runner_options(),
             "langs": langs.harness_files(langs.for_algo(problem)),

@@ -1,0 +1,15 @@
+{
+  "id": "a177_flatten_binary_tree_to_linked_list",
+  "number": 177,
+  "title": "Flatten Binary Tree to Linked List",
+  "difficulty": "Medium",
+  "patterns": ["Trees", "Linked lists", "DFS"],
+  "signature": "def flatten(self, root: TreeNode | None) -> None:",
+  "adapters": {"args": ["tree"], "check": "arg0"},
+  "foundations": [
+    "data-structures/tree-traversals",
+    "patterns/linked-list-techniques",
+    "complexity/space-complexity",
+    "complexity/amortized-analysis"
+  ]
+}

@@ -25,6 +25,9 @@ The tests file may carry "options" (the algorithms track uses them; the coding t
                     "graph"     [[2, 4], [1, 3], ...] <-> graph of Node, node i+1's neighbours
                     "check": "arg0" compares the first argument after the call (in-place
                     methods that return None) instead of the return value.
+                    A class design (several methods) gives kinds per method instead:
+                    {"methods": {name: [kind | null, ...]}, "results": {name: kind}}, with
+                    "__init__" for the constructor's arguments.
     compare         "exact" (default), "unordered" (any order), "unordered_nested" (any order,
                     inside and out), or "validator".
     validator       Python source defining check(args, expect, actual) -> bool | str, used when
@@ -33,11 +36,15 @@ The tests file may carry "options" (the algorithms track uses them; the coding t
     deep_recursion  A high recursion limit, so recursive (top-down memoised) solutions work on
                     large inputs. Natively each call also runs in a thread with a large stack.
 
-A test may also set "limit_ms": the call fails if it takes longer (a too-slow algorithm). A call
-still running at LIMIT_GRACE times its limit is abandoned and the run stops there; tests after it
-are reported as not run. Natively the call runs in a thread, which can't be interrupted, so the
-runner reports a "stopped" event and exits. The browser has no threads: there the runner emits a
-"call" event just before the call and the page ends the worker if the call outlives its limit.
+A test is {"steps": [{"call", "args", "expect"?}, ...]} on a fresh instance, made with the
+test's "init" arguments if it has them (a class design's constructor), or none.
+
+A test may also set "limit_ms": the test fails if its calls take longer in total (a too-slow
+algorithm; most tests make one call). A test still running at LIMIT_GRACE times its limit is
+abandoned and the run stops there; tests after it are reported as not run. Natively each call
+runs in a thread, which can't be interrupted, so the runner reports a "stopped" event and exits.
+The browser has no threads: there the runner emits a "call" event just before the test's first
+call and the page ends the worker if the test outlives its limit.
 """
 
 from __future__ import annotations
@@ -45,10 +52,12 @@ from __future__ import annotations
 import builtins
 import contextlib
 import copy
+import gc
 import importlib.util
 import io
 import json
 import os
+import queue
 import runpy
 import sys
 import threading
@@ -63,6 +72,11 @@ MAX_NODES = 1_000_000
 DEEP_STACK_BYTES = 64 * 1024 * 1024
 DEEP_RECURSION_LIMIT = 200_000
 LIMIT_GRACE = 1.5
+# A test reports every call up to this many, then only a call that fails (a class design's test
+# can make thousands of calls).
+RECORDED_STEPS = 100
+# Argument types the runner needn't copy before a call: nothing can change them.
+SCALARS = (int, float, str, bool, type(None))
 MAX_SCRATCH_CHARS = 50_000
 MAX_TRACEBACK_FRAMES = 30
 # scratch.py runs natively with Python's default limit, 1000. In the browser the pure-Python
@@ -308,13 +322,13 @@ class TooSlow(Exception):
 
 
 def call(method, args, deep: bool, timeout: float | None = None, timing: dict | None = None):
-    """Call the method. With deep=True or a timeout, in a thread: a large stack allows deep
-    recursion, and a call running past `timeout` seconds raises TooSlow (it keeps running).
+    """Call the method. With deep=True or a timeout, in another thread: a large stack allows
+    deep recursion, and a call running past `timeout` seconds raises TooSlow (it keeps running).
+    One long-lived thread runs every such call (_call_thread), so a test that makes thousands of
+    calls, as a class design's can, doesn't start thousands of threads.
 
-    With `timing`, timing["ms"] is set to how long the method itself ran. It's measured in the
-    thread that runs it: starting a thread with a large stack can take tens of milliseconds on a
-    busy machine, and that isn't the solution's time. (Thread.start() returns once the thread
-    runs, so `timeout` doesn't include it either.)
+    With `timing`, timing["ms"] is set to how long the method itself ran, measured in the thread
+    that runs it.
 
     Without threads (the browser) the call always runs inline: `deep` only raises the recursion
     limit (run() does that), and the page enforces `timeout` by ending the worker."""
@@ -327,6 +341,7 @@ def call(method, args, deep: bool, timeout: float | None = None, timing: dict | 
         finally:
             timing["ms"] = (time.perf_counter() - started) * 1000
     box: dict = {}
+    done = threading.Event()
 
     def target():
         started = time.perf_counter()
@@ -336,15 +351,32 @@ def call(method, args, deep: bool, timeout: float | None = None, timing: dict | 
             box["error"] = exc
         finally:
             timing["ms"] = (time.perf_counter() - started) * 1000
+            done.set()
 
-    worker = threading.Thread(target=target, daemon=True)
-    worker.start()
-    worker.join(timeout)
-    if worker.is_alive():
-        raise TooSlow
+    _call_thread().put(target)
+    if not done.wait(timeout):
+        raise TooSlow  # the call keeps the thread; the run stops here (see run())
     if "error" in box:
         raise box["error"]
     return box.get("value")
+
+
+_jobs: queue.SimpleQueue | None = None
+
+
+def _call_thread() -> queue.SimpleQueue:
+    """The queue of the thread that runs calls, started on first use, so it gets the stack size
+    run() set (threading.stack_size applies to threads started afterwards)."""
+    global _jobs
+    if _jobs is None:
+        _jobs = queue.SimpleQueue()
+
+        def serve(jobs: queue.SimpleQueue) -> None:
+            while True:
+                jobs.get()()
+
+        threading.Thread(target=serve, args=(_jobs,), daemon=True).start()
+    return _jobs
 
 
 def user_traceback(exc: BaseException, solution_path: str) -> str:
@@ -391,6 +423,8 @@ def run(solution_path: str, class_name: str, data: dict, emit) -> str | None:
     adapters = options.get("adapters") or {}
     arg_kinds = adapters.get("args") or []
     result_kind = adapters.get("result")
+    method_kinds = adapters.get("methods") or {}  # a class design: kinds per method
+    result_kinds = adapters.get("results") or {}
     check_arg0 = adapters.get("check") == "arg0"
     deep = bool(options.get("deep_recursion"))
     checker = None
@@ -431,45 +465,82 @@ def run(solution_path: str, class_name: str, data: dict, emit) -> str | None:
         return None
 
     stop = None
-    for test in tests:
-        if stop:
-            break
+
+    def run_test(test: dict) -> None:
+        """Run one test. A timed one runs with the garbage collector off, as timeit times code:
+        reference counting still frees everything but cycles, and a full collection, which
+        walks every object, can't land inside the test's time. In the browser one interpreter
+        runs submission after submission, and one late collection can take longer than a
+        tight limit. Earlier garbage is collected first, outside the time."""
+        if not test.get("limit_ms") or not gc.isenabled():
+            run_one_test(test)
+            return
+        gc.collect()
+        gc.disable()
+        try:
+            run_one_test(test)
+        finally:
+            gc.enable()
+
+    def run_one_test(test: dict) -> None:
+        nonlocal stop
         emit({"event": "start", "id": test["id"]})
         buffer = LimitedBuffer()
         steps_out = []
         passed = True
         error = None
         failed_step = None
+        spent = 0.0  # ms the test's calls have taken: its limit_ms covers them all
         started = time.perf_counter()
         with contextlib.redirect_stdout(buffer), contextlib.redirect_stderr(buffer):
             try:
-                obj = cls()
+                init_kinds = method_kinds.get("__init__") or []
+                init = [
+                    adapt_arg(init_kinds[i] if i < len(init_kinds) else None, a, module)
+                    for i, a in enumerate(copy.deepcopy(test.get("init") or []))
+                ]
+                keep(init)
+                obj = cls(*init)
             except BaseException as exc:
                 passed = False
                 error = "Error constructing the class:\n" + user_traceback(exc, solution_path)
                 obj = None
-            for index, step in enumerate(test["steps"] if obj is not None else []):
+
+            def one(index: int, step: dict, batch: bool) -> bool:
+                """Make one call and check it; False ends the test. In a batch (a class
+                design's calls, run natively in the call thread) the method is called directly,
+                and the batch as a whole has the time limit."""
+                nonlocal passed, error, failed_step, spent, stop
                 name, raw_args = step["call"], step["args"]
-                record = {
-                    "call": name,
-                    "args": ", ".join(short_repr(a) for a in raw_args),
-                    "checked": "expect" in step,
-                }
-                if "expect" in step:
-                    record["expect"] = short_repr(step["expect"])
+
+                def record(ok: bool, actual: str) -> None:
+                    # Every call of a short test, and the one that failed: a design's test can
+                    # make thousands, and only the shown tests' records are ever displayed.
+                    if ok and index >= RECORDED_STEPS:
+                        return
+                    rec = {
+                        "call": name,
+                        "args": ", ".join(short_repr(a) for a in raw_args),
+                        "checked": "expect" in step,
+                    }
+                    if "expect" in step:
+                        rec["expect"] = short_repr(step["expect"])
+                    rec["ok"], rec["actual"] = ok, actual
+                    steps_out.append(rec)
+
                 method = getattr(obj, name, None)
                 if not callable(method):
-                    record["ok"] = False
-                    record["actual"] = "<method not defined>"
-                    steps_out.append(record)
+                    record(False, "<method not defined>")
                     passed, failed_step = False, index
                     error = f"Method `{name}` is not defined on `{class_name}`."
-                    break
+                    return False
                 # The method may mutate its arguments; keep pristine copies for the checks.
-                pristine = copy.deepcopy(raw_args) if options else raw_args
+                fresh = options and not all(type(a) in SCALARS for a in raw_args)
+                pristine = copy.deepcopy(raw_args) if fresh else raw_args
+                kinds = method_kinds.get(name, arg_kinds)
                 args = [
-                    adapt_arg(arg_kinds[i] if i < len(arg_kinds) else None, a, module)
-                    for i, a in enumerate(copy.deepcopy(raw_args) if options else raw_args)
+                    adapt_arg(kinds[i] if i < len(kinds) else None, a, module)
+                    for i, a in enumerate(copy.deepcopy(raw_args) if fresh else raw_args)
                 ]
                 keep(obj, args)
                 originals = (
@@ -477,32 +548,41 @@ def run(solution_path: str, class_name: str, data: dict, emit) -> str | None:
                     if result_kind == "graph" and arg_kinds[:1] == ["graph"]
                     else set()
                 )
-                limit = test.get("limit_ms")
-                stop_after = limit * LIMIT_GRACE / 1000 if limit else None
                 timing: dict = {}
-                if limit and not THREADS:
-                    emit({"event": "call", "id": test["id"], "limit_ms": limit})
+                if limit and not THREADS and index == 0:
+                    emit(
+                        {
+                            "event": "call",
+                            "id": test["id"],
+                            "limit_ms": limit,
+                            "steps": len(steps),
+                        }
+                    )
                 try:
-                    actual = call(method, args, deep, stop_after, timing)
+                    if batch:
+                        begun = time.perf_counter()
+                        try:
+                            actual = method(*args)
+                        finally:
+                            timing["ms"] = (time.perf_counter() - begun) * 1000
+                    else:
+                        stop_after = max(limit * LIMIT_GRACE - spent, 1) / 1000 if limit else None
+                        actual = call(method, args, deep, stop_after, timing)
                 except TooSlow:
-                    record["ok"] = False
-                    record["actual"] = "<stopped: too slow>"
-                    steps_out.append(record)
+                    record(False, "<stopped: too slow>")
                     passed, failed_step = False, index
                     error = (
                         f"Too slow: stopped after {limit * LIMIT_GRACE:,.0f} ms; the limit for "
                         f"this test is {limit:,} ms. Look for a faster algorithm."
                     )
                     stop = error
-                    break
+                    return False
                 except BaseException as exc:
-                    record["ok"] = False
-                    record["actual"] = f"<raised {type(exc).__name__}>"
-                    steps_out.append(record)
+                    record(False, f"<raised {type(exc).__name__}>")
                     passed, failed_step = False, index
                     error = user_traceback(exc, solution_path)
-                    break
-                call_ms = timing["ms"]
+                    return False
+                spent += timing["ms"]
                 keep(actual)
                 message = None
                 try:
@@ -513,39 +593,60 @@ def run(solution_path: str, class_name: str, data: dict, emit) -> str | None:
                             raise AdapterError(
                                 "The copy reuses nodes of the original graph: clone every node."
                             )
-                        actual = adapt_result(result_kind, actual)
+                        actual = adapt_result(result_kinds.get(name, result_kind), actual)
                     if options.get("normalize"):
                         actual = plain(actual)
                 except AdapterError as exc:
                     actual, message = f"<{exc}>", str(exc)
-                record["actual"] = short_repr(actual)
                 if message is not None:
-                    record["ok"] = False
+                    ok = False
                 elif "expect" not in step:
-                    record["ok"] = True
+                    ok = True
                 elif options:
-                    record["ok"], message = compare(
-                        options, pristine, step["expect"], actual, checker
-                    )
+                    ok, message = compare(options, pristine, step["expect"], actual, checker)
                 else:
-                    record["ok"] = matches(step["expect"], actual)
-                if record["ok"] and limit and call_ms > limit:
-                    record["ok"] = False
+                    ok = matches(step["expect"], actual)
+                if ok and limit and spent > limit:
+                    ok = False
                     message = (
-                        f"Too slow: this test took {call_ms:,.0f} ms and the limit is "
+                        f"Too slow: this test took {spent:,.0f} ms and the limit is "
                         f"{limit:,} ms. The answer was right; look for a faster algorithm."
                     )
-                steps_out.append(record)
-                if not record["ok"]:
+                if not ok or index < RECORDED_STEPS:
+                    record(ok, short_repr(actual))
+                if not ok:
                     passed, failed_step = False, index
                     error = message
-                    break
+                return ok
+
+            def run_batch() -> None:
+                for index, step in enumerate(steps):
+                    if not one(index, step, True):
+                        return
+
+            steps = test["steps"] if obj is not None else []
+            limit = test.get("limit_ms")
+            if THREADS and len(steps) > 1 and (deep or limit):
+                # Handing each call to the call thread would cost more than most calls take.
+                try:
+                    call(run_batch, [], deep, limit * LIMIT_GRACE / 1000 if limit else None)
+                except TooSlow:
+                    passed, failed_step = False, None
+                    error = (
+                        f"Too slow: stopped after {limit * LIMIT_GRACE:,.0f} ms; the limit for "
+                        f"this test is {limit:,} ms. Look for a faster algorithm."
+                    )
+                    stop = error
+            else:
+                for index, step in enumerate(steps):
+                    if not one(index, step, False):
+                        break
         emit(
             {
                 "event": "end",
                 "id": test["id"],
                 "passed": passed,
-                "steps": steps_out,
+                "steps": list(steps_out),
                 "total_steps": len(test["steps"]),
                 "failed_step": failed_step,
                 "error": error,
@@ -553,6 +654,11 @@ def run(solution_path: str, class_name: str, data: dict, emit) -> str | None:
                 "ms": round((time.perf_counter() - started) * 1000, 2),
             }
         )
+
+    for test in tests:
+        if stop:
+            break
+        run_test(test)
     if stop:
         emit({"event": "stopped", "reason": stop})
         return stop

@@ -1,0 +1,37 @@
+{
+  "id": "d11_web_crawler",
+  "number": 11,
+  "title": "Web crawler",
+  "prompt": "Design a web crawler that downloads and stores a large share of the public web for a search engine to index.",
+  "hard_part": "Politeness, dedupe and freshness at billions of URLs",
+  "building_blocks": [
+    "URL frontier",
+    "Bloom filters",
+    "consistent hashing",
+    "queues",
+    "object storage"
+  ],
+  "key_points": [
+    "Built the URL frontier as priority queues feeding per-host queues, partitioned by host across nodes, so each host gets one request at a time with a pause between them",
+    "Obeyed robots.txt (cached per host, crawl-delay honored) and slowed a host down on 429, 503, errors or slow responses",
+    "Normalized URLs and checked them against a seen set sharded by host, such as a Bloom filter, and said what its false positives cost",
+    "Deduplicated content with an exact hash, and near-duplicates with a similarity fingerprint such as SimHash",
+    "Scheduled recrawls by each page's change rate and importance, with conditional GETs to skip unchanged pages",
+    "Defended against crawler traps and hostile servers: URL length and depth limits, per-host page budgets, total fetch deadlines and size caps"
+  ],
+  "foundations": [
+    "networking/dns-as-a-routing-tool",
+    "networking/http-caching",
+    "networking/rate-limiting-429-and-retry-after",
+    "data/lsm-trees",
+    "building-blocks/estimation-and-benchmarks",
+    "building-blocks/bloom-filters",
+    "building-blocks/consistent-hashing",
+    "building-blocks/partitions-and-consumer-groups",
+    "building-blocks/backpressure-and-consumer-lag",
+    "building-blocks/keys-metadata-and-lifecycle",
+    "building-blocks/token-bucket",
+    "reliability/retries-with-backoff-and-jitter",
+    "reliability/timeouts-and-deadlines"
+  ]
+}

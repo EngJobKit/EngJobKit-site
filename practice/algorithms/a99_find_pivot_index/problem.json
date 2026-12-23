@@ -1,0 +1,13 @@
+{
+  "id": "a99_find_pivot_index",
+  "number": 99,
+  "title": "Find Pivot Index",
+  "difficulty": "Easy",
+  "patterns": ["Prefix sums", "Running state"],
+  "signature": "def pivotIndex(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/prefix-sums-and-products",
+    "patterns/running-state-in-one-pass",
+    "approach/clarify-and-work-examples"
+  ]
+}

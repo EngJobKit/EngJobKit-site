@@ -1,0 +1,17 @@
+{
+  "id": "a298_online_stock_span",
+  "number": 298,
+  "title": "Online Stock Span",
+  "difficulty": "Medium",
+  "patterns": ["Design", "Monotonic stack"],
+  "class_name": "StockSpanner",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def next(self, price: int) -> int:"
+  ],
+  "foundations": [
+    "patterns/stacks-and-monotonic-stacks",
+    "complexity/amortized-analysis",
+    "data-structures/stacks-and-queues"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "a229_word_ladder",
+  "number": 229,
+  "title": "Word Ladder",
+  "difficulty": "Hard",
+  "patterns": ["BFS", "Hashing", "Graphs"],
+  "signature": "def ladderLength(self, beginWord: str, endWord: str, wordList: list[str]) -> int:",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "patterns/graph-traversal",
+    "patterns/hashing",
+    "data-structures/graphs"
+  ]
+}

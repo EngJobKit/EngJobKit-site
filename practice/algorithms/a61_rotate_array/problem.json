@@ -1,0 +1,14 @@
+{
+  "id": "a61_rotate_array",
+  "number": 61,
+  "title": "Rotate Array",
+  "difficulty": "Medium",
+  "patterns": ["Arrays", "Two pointers"],
+  "signature": "def rotate(self, nums: list[int], k: int) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "patterns/two-pointers",
+    "complexity/space-complexity"
+  ]
+}

@@ -7,6 +7,12 @@
 
 export const MAX_REPR_CHARS = 2000;
 export const MAX_STDOUT_CHARS = 20000;
+// A test records every call up to this many, then only a failing one (runner.RECORDED_STEPS).
+export const RECORDED_STEPS = 100;
+// Timing each call costs Java and C++ about a microsecond, which a class design's test of
+// thousands of tiny calls adds up against a limit scaled to a tenth of Python's: allow that much
+// per call on top of the limit.
+export const CALL_SLACK_MS = 0.002;
 
 /** Test data with {"__tuple__": [...]} markers as plain lists (the harnesses take lists). */
 export function plain(value) {
@@ -118,9 +124,11 @@ export class Judge {
     this.current = null; // {test, steps, stepIndex, stdout, started, passed, error, failedStep}
   }
 
-  /** The harness's input for the tests from `from` on: their calls and arguments only. */
+  /** The harness's input for the tests from `from` on: their calls and arguments only (and a
+   * class design's constructor arguments). */
   input(from = 0) {
     const tests = this.tests.slice(from).map((t) => ({
+      init: plain(t.init ?? []),
       steps: t.steps.map((s) => ({ call: s.call, args: plain(s.args) })),
     }));
     return `${JSON.stringify({ tests })}\n`;
@@ -142,13 +150,17 @@ export class Judge {
   onEvent(event) {
     if (event.e === "start") {
       const test = this.tests[this.next++];
-      this.current = { test, steps: [], stepIndex: 0, stdout: "", started: this.now(), passed: true, error: null, failedStep: null };
+      // spent: ms the test's calls have taken; its limit_ms covers them all.
+      this.current = { test, steps: [], stepIndex: 0, spent: 0, stdout: "", started: this.now(), passed: true, error: null, failedStep: null };
       this.post({ event: "start", id: test.id });
       return true;
     }
     const c = this.current;
     if (event.e === "call") {
-      if (c?.test.limit_ms) this.post({ event: "call", id: c.test.id, limit_ms: c.test.limit_ms });
+      // Before the test's first call only: the page's watchdog then covers the whole test.
+      if (c?.test.limit_ms && c.stepIndex === 0) {
+        this.post({ event: "call", id: c.test.id, limit_ms: c.test.limit_ms, steps: c.test.steps.length });
+      }
       return true;
     }
     if (event.e === "ctor") {
@@ -182,8 +194,11 @@ export class Judge {
     const c = this.current;
     const index = c.stepIndex++;
     const step = c.test.steps[index];
-    const record = this.record(step);
+    // Every call of a short test, and the one that fails: a class design's test can make
+    // thousands of calls, and only the shown tests' records are displayed (runner.RECORDED_STEPS).
+    const record = index < RECORDED_STEPS ? this.record(step) : {};
     const fail = (actual, error) => {
+      if (index >= RECORDED_STEPS) Object.assign(record, this.record(step));
       record.ok = false;
       record.actual = actual;
       c.steps.push(record);
@@ -198,19 +213,24 @@ export class Judge {
     }
     if (event.adapter != null) return fail(`<${event.adapter}>`, event.adapter);
     const actual = event.value;
-    record.actual = shortShow(actual);
     let ok = true;
     let message = null;
     if ("expect" in step) {
       [ok, message] = compare(this.options, plain(step.args), plain(step.expect), actual, this.checker);
     }
     const limit = c.test.limit_ms;
-    if (ok && limit && event.ms > limit) {
+    c.spent += event.ms ?? 0;
+    const slack = c.test.steps.length > 1 ? c.test.steps.length * CALL_SLACK_MS : 0;
+    if (ok && limit && c.spent > limit + slack) {
       ok = false;
-      message = `Too slow: this test took ${fmt(event.ms)} ms and the limit is ${fmt(limit)} ms. The answer was right; look for a faster algorithm.`;
+      message = `Too slow: this test took ${fmt(c.spent)} ms and the limit is ${fmt(limit)} ms. The answer was right; look for a faster algorithm.`;
     }
-    record.ok = ok;
-    c.steps.push(record);
+    if (index < RECORDED_STEPS || !ok) {
+      if (index >= RECORDED_STEPS) Object.assign(record, this.record(step));
+      record.actual = shortShow(actual);
+      record.ok = ok;
+      c.steps.push(record);
+    }
     if (!ok) {
       c.passed = false;
       c.failedStep = index;

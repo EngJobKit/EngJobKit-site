@@ -1,0 +1,14 @@
+{
+  "id": "a64_first_missing_positive",
+  "number": 64,
+  "title": "First Missing Positive",
+  "difficulty": "Hard",
+  "patterns": ["Arrays", "Hashing"],
+  "signature": "def firstMissingPositive(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/hashing",
+    "data-structures/arrays-and-strings",
+    "complexity/amortized-analysis",
+    "complexity/space-complexity"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "a180_count_complete_tree_nodes",
+  "number": 180,
+  "title": "Count Complete Tree Nodes",
+  "difficulty": "Easy",
+  "patterns": ["Trees", "Divide and conquer", "Binary search"],
+  "signature": "def countNodes(self, root: TreeNode | None) -> int:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "data-structures/trees",
+    "complexity/recursion",
+    "patterns/binary-search",
+    "data-structures/heaps"
+  ]
+}

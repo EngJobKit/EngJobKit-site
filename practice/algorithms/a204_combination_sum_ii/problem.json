@@ -1,0 +1,14 @@
+{
+  "id": "a204_combination_sum_ii",
+  "number": 204,
+  "title": "Combination Sum II",
+  "difficulty": "Medium",
+  "patterns": ["Backtracking", "Sorting"],
+  "signature": "def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:",
+  "compare": "unordered_nested",
+  "foundations": [
+    "patterns/backtracking",
+    "complexity/recursion",
+    "data-structures/sorting-and-searching"
+  ]
+}

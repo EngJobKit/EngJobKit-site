@@ -1,0 +1,14 @@
+{
+  "id": "a274_maximum_subarray",
+  "number": 274,
+  "title": "Maximum Subarray",
+  "difficulty": "Medium",
+  "patterns": ["Running state", "Dynamic programming", "Greedy"],
+  "signature": "def maxSubArray(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/running-state-in-one-pass",
+    "dynamic-programming/greedy-or-dp",
+    "dynamic-programming/one-dimensional-dp",
+    "patterns/prefix-sums-and-products"
+  ]
+}

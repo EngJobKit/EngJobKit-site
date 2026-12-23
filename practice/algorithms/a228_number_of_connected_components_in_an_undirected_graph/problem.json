@@ -1,0 +1,13 @@
+{
+  "id": "a228_number_of_connected_components_in_an_undirected_graph",
+  "number": 228,
+  "title": "Number of Connected Components in an Undirected Graph",
+  "difficulty": "Medium",
+  "patterns": ["Graphs", "DFS", "Union-find"],
+  "signature": "def countComponents(self, n: int, edges: list[list[int]]) -> int:",
+  "foundations": [
+    "patterns/graph-traversal",
+    "data-structures/graphs",
+    "data-structures/union-find"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "a249_house_robber_ii",
+  "number": 249,
+  "title": "House Robber II",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming"],
+  "signature": "def rob(self, nums: list[int]) -> int:",
+  "foundations": [
+    "dynamic-programming/one-dimensional-dp",
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/greedy-or-dp"
+  ]
+}

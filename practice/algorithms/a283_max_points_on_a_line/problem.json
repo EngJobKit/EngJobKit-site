@@ -1,0 +1,13 @@
+{
+  "id": "a283_max_points_on_a_line",
+  "number": 283,
+  "title": "Max Points on a Line",
+  "difficulty": "Hard",
+  "patterns": ["Hashing", "Math"],
+  "signature": "def maxPoints(self, points: list[list[int]]) -> int:",
+  "foundations": [
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets",
+    "approach/brute-force-first"
+  ]
+}

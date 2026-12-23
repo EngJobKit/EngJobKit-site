@@ -1,0 +1,13 @@
+{
+  "id": "a266_burst_balloons",
+  "number": 266,
+  "title": "Burst Balloons",
+  "difficulty": "Hard",
+  "patterns": ["Dynamic programming", "Divide and conquer"],
+  "signature": "def maxCoins(self, nums: list[int]) -> int:",
+  "foundations": [
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/bottom-up-tables",
+    "dynamic-programming/greedy-or-dp"
+  ]
+}

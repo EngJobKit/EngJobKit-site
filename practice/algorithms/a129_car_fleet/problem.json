@@ -1,0 +1,13 @@
+{
+  "id": "a129_car_fleet",
+  "number": 129,
+  "title": "Car Fleet",
+  "difficulty": "Medium",
+  "patterns": ["Sorting", "Monotonic stack"],
+  "signature": "def carFleet(self, target: int, position: list[int], speed: list[int]) -> int:",
+  "foundations": [
+    "patterns/stacks-and-monotonic-stacks",
+    "data-structures/sorting-and-searching",
+    "approach/clarify-and-work-examples"
+  ]
+}

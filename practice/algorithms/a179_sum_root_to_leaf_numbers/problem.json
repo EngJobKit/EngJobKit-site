@@ -1,0 +1,14 @@
+{
+  "id": "a179_sum_root_to_leaf_numbers",
+  "number": 179,
+  "title": "Sum Root to Leaf Numbers",
+  "difficulty": "Medium",
+  "patterns": ["Trees", "DFS"],
+  "signature": "def sumNumbers(self, root: TreeNode | None) -> int:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "data-structures/trees",
+    "data-structures/tree-traversals",
+    "complexity/recursion"
+  ]
+}

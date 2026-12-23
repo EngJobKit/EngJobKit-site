@@ -1,0 +1,13 @@
+{
+  "id": "a69_reverse_words_in_a_string",
+  "number": 69,
+  "title": "Reverse Words in a String",
+  "difficulty": "Medium",
+  "patterns": ["Strings", "Two pointers"],
+  "signature": "def reverseWords(self, s: str) -> str:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "patterns/two-pointers",
+    "complexity/space-complexity"
+  ]
+}

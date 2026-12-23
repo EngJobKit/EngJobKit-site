@@ -1,0 +1,19 @@
+{
+  "id": "a302_implement_trie_prefix_tree",
+  "number": 302,
+  "title": "Implement Trie (Prefix Tree)",
+  "difficulty": "Medium",
+  "patterns": ["Tries", "Design"],
+  "class_name": "Trie",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def insert(self, word: str) -> None:",
+    "def search(self, word: str) -> bool:",
+    "def startsWith(self, prefix: str) -> bool:"
+  ],
+  "foundations": [
+    "data-structures/tries",
+    "data-structures/hash-maps-and-sets",
+    "data-structures/trees"
+  ]
+}

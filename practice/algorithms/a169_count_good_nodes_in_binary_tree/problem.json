@@ -1,0 +1,14 @@
+{
+  "id": "a169_count_good_nodes_in_binary_tree",
+  "number": 169,
+  "title": "Count Good Nodes in Binary Tree",
+  "difficulty": "Medium",
+  "patterns": ["Trees", "DFS", "Running state"],
+  "signature": "def goodNodes(self, root: TreeNode) -> int:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "data-structures/tree-traversals",
+    "patterns/running-state-in-one-pass",
+    "complexity/recursion"
+  ]
+}

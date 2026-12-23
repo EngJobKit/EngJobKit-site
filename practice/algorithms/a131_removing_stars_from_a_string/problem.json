@@ -1,0 +1,14 @@
+{
+  "id": "a131_removing_stars_from_a_string",
+  "number": 131,
+  "title": "Removing Stars From a String",
+  "difficulty": "Medium",
+  "patterns": ["Stacks", "Strings"],
+  "signature": "def removeStars(self, s: str) -> str:",
+  "foundations": [
+    "patterns/stacks-and-monotonic-stacks",
+    "data-structures/stacks-and-queues",
+    "data-structures/arrays-and-strings",
+    "complexity/reading-complexity-from-code"
+  ]
+}

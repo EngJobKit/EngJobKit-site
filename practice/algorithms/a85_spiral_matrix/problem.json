@@ -1,0 +1,13 @@
+{
+  "id": "a85_spiral_matrix",
+  "number": 85,
+  "title": "Spiral Matrix",
+  "difficulty": "Medium",
+  "patterns": ["Grids", "Simulation"],
+  "signature": "def spiralOrder(self, matrix: list[list[int]]) -> list[int]:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "approach/clarify-and-work-examples",
+    "approach/test-it"
+  ]
+}

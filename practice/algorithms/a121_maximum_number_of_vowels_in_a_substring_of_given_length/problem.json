@@ -1,0 +1,13 @@
+{
+  "id": "a121_maximum_number_of_vowels_in_a_substring_of_given_length",
+  "number": 121,
+  "title": "Maximum Number of Vowels in a Substring of Given Length",
+  "difficulty": "Medium",
+  "patterns": ["Sliding window", "Strings"],
+  "signature": "def maxVowels(self, s: str, k: int) -> int:",
+  "foundations": [
+    "patterns/sliding-window",
+    "patterns/running-state-in-one-pass",
+    "data-structures/arrays-and-strings"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "a145_find_first_and_last_position_of_element_in_sorted_array",
+  "number": 145,
+  "title": "Find First and Last Position of Element in Sorted Array",
+  "difficulty": "Medium",
+  "patterns": ["Binary search"],
+  "signature": "def searchRange(self, nums: list[int], target: int) -> list[int]:",
+  "foundations": [
+    "patterns/binary-search",
+    "data-structures/sorting-and-searching",
+    "approach/test-it"
+  ]
+}

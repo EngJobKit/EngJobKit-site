@@ -1,0 +1,14 @@
+{
+  "id": "a137_longest_valid_parentheses",
+  "number": 137,
+  "title": "Longest Valid Parentheses",
+  "difficulty": "Hard",
+  "patterns": ["Stacks", "Dynamic programming", "Strings"],
+  "signature": "def longestValidParentheses(self, s: str) -> int:",
+  "foundations": [
+    "patterns/stacks-and-monotonic-stacks",
+    "data-structures/stacks-and-queues",
+    "dynamic-programming/one-dimensional-dp",
+    "approach/brute-force-first"
+  ]
+}

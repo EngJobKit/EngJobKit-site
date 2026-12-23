@@ -1,0 +1,26 @@
+{
+"_generated": "by tools/build_algo.py from cases.py and solution.py; do not edit",
+"shown": [
+{"id":"s1","name":"Example 1","args":["abbbc","ab*c"],"expect":true},
+{"id":"s2","name":"Example 2","args":["abcd","ab*c"],"expect":false},
+{"id":"s3","name":"Example 3","args":["","q*r*"],"expect":true},
+{"id":"s4","name":"Example 4","args":["aaa","a*aa"],"expect":true}
+],
+"hidden": [
+{"id":"h1","name":"both empty","args":["",""],"expect":true},
+{"id":"h2","name":"empty pattern, non-empty string","args":["a",""],"expect":false},
+{"id":"h3","name":"empty string, a letter left over","args":["","a*b"],"expect":false},
+{"id":"h4","name":"a dot matches exactly one character","args":["","."],"expect":false},
+{"id":"h5","name":"dot star matches anything","args":["xyzzy",".*"],"expect":true},
+{"id":"h6","name":"the match must cover the start too","args":["abc","bc"],"expect":false},
+{"id":"h7","name":"a star applies to one element only","args":["abab","ab*"],"expect":false},
+{"id":"h8","name":"a star taking zero copies","args":["b","a*b"],"expect":true},
+{"id":"h9","name":"dot star must give back characters","args":["abcbc","a.*bc"],"expect":true},
+{"id":"h10","name":"trailing stars","args":["a","ab*c*"],"expect":true},
+{"id":"h11","name":"the pattern needs four a's","args":["aaa","aaaaa*"],"expect":false},
+{"id":"h12","name":"long literal pattern","args":["abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc","a.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.ca.c"],"expect":true},
+{"id":"h13","name":"200 a's against twenty a*, then b","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*b"],"expect":false,"limit_ms":500},
+{"id":"h14","name":"four .* and a missing c","args":["abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",".*a.*a.*a.*a.*c"],"expect":false,"limit_ms":500},
+{"id":"h15","name":"a*b* groups, then an a* tail","args":["abababababababababababababababababababababababababcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*a*b*ca*a*a*a*a*a*a*a*a*a*aaaaaaaaaaaaaaaaaaaa"],"expect":true,"limit_ms":500}
+]
+}

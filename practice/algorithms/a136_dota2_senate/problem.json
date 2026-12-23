@@ -1,0 +1,13 @@
+{
+  "id": "a136_dota2_senate",
+  "number": 136,
+  "title": "Dota2 Senate",
+  "difficulty": "Medium",
+  "patterns": ["Greedy", "Simulation"],
+  "signature": "def predictPartyVictory(self, senate: str) -> str:",
+  "foundations": [
+    "patterns/greedy",
+    "data-structures/stacks-and-queues",
+    "approach/clarify-and-work-examples"
+  ]
+}

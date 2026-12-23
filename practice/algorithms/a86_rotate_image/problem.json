@@ -1,0 +1,14 @@
+{
+  "id": "a86_rotate_image",
+  "number": 86,
+  "title": "Rotate Image",
+  "difficulty": "Medium",
+  "patterns": ["Grids", "Math"],
+  "signature": "def rotate(self, matrix: list[list[int]]) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "patterns/two-pointers",
+    "complexity/space-complexity"
+  ]
+}

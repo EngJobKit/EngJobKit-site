@@ -1,0 +1,14 @@
+{
+  "id": "a216_minimum_interval_to_include_each_query",
+  "number": 216,
+  "title": "Minimum Interval to Include Each Query",
+  "difficulty": "Hard",
+  "patterns": ["Heaps", "Sorting", "Sweep line"],
+  "signature": "def minInterval(self, intervals: list[list[int]], queries: list[int]) -> list[int]:",
+  "foundations": [
+    "patterns/heaps-and-top-k",
+    "data-structures/heaps",
+    "patterns/intervals",
+    "data-structures/sorting-and-searching"
+  ]
+}

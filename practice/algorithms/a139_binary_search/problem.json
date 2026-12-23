@@ -1,0 +1,14 @@
+{
+  "id": "a139_binary_search",
+  "number": 139,
+  "title": "Binary Search",
+  "difficulty": "Easy",
+  "patterns": ["Binary search"],
+  "signature": "def search(self, nums: list[int], target: int) -> int:",
+  "foundations": [
+    "patterns/binary-search",
+    "data-structures/sorting-and-searching",
+    "complexity/common-complexities",
+    "approach/test-it"
+  ]
+}

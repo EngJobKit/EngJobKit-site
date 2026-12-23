@@ -1,0 +1,13 @@
+{
+  "id": "a254_domino_and_tromino_tiling",
+  "number": 254,
+  "title": "Domino and Tromino Tiling",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming"],
+  "signature": "def numTilings(self, n: int) -> int:",
+  "foundations": [
+    "dynamic-programming/one-dimensional-dp",
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/bottom-up-tables"
+  ]
+}

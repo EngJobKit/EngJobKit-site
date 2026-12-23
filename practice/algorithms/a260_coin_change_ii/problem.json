@@ -1,0 +1,13 @@
+{
+  "id": "a260_coin_change_ii",
+  "number": 260,
+  "title": "Coin Change II",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming"],
+  "signature": "def change(self, amount: int, coins: list[int]) -> int:",
+  "foundations": [
+    "dynamic-programming/knapsack-and-coin-problems",
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/bottom-up-tables"
+  ]
+}

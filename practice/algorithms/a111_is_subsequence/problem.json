@@ -1,0 +1,14 @@
+{
+  "id": "a111_is_subsequence",
+  "number": 111,
+  "title": "Is Subsequence",
+  "difficulty": "Easy",
+  "patterns": ["Two pointers", "Greedy", "Binary search"],
+  "signature": "def isSubsequence(self, s: str, t: str) -> bool:",
+  "foundations": [
+    "patterns/two-pointers",
+    "patterns/greedy",
+    "patterns/binary-search",
+    "dynamic-programming/two-sequences-and-grids"
+  ]
+}

@@ -11,8 +11,8 @@ REAL = designs.list_questions()
 
 
 class DesignCatalogueTests(unittest.TestCase):
-    def test_all_ten_questions_load_in_order(self):
-        self.assertEqual([q.number for q in REAL], list(range(1, 11)))
+    def test_all_fifteen_questions_load_in_order(self):
+        self.assertEqual([q.number for q in REAL], list(range(1, 16)))
         for q in REAL:
             self.assertEqual(q.path.name, q.id)
 

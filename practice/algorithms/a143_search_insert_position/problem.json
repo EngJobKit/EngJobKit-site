@@ -1,0 +1,13 @@
+{
+  "id": "a143_search_insert_position",
+  "number": 143,
+  "title": "Search Insert Position",
+  "difficulty": "Easy",
+  "patterns": ["Binary search"],
+  "signature": "def searchInsert(self, nums: list[int], target: int) -> int:",
+  "foundations": [
+    "patterns/binary-search",
+    "data-structures/sorting-and-searching",
+    "approach/test-it"
+  ]
+}

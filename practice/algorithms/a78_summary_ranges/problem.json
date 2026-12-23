@@ -1,0 +1,13 @@
+{
+  "id": "a78_summary_ranges",
+  "number": 78,
+  "title": "Summary Ranges",
+  "difficulty": "Easy",
+  "patterns": ["Arrays", "Two pointers", "Intervals"],
+  "signature": "def summaryRanges(self, nums: list[int]) -> list[str]:",
+  "foundations": [
+    "patterns/two-pointers",
+    "patterns/intervals",
+    "data-structures/arrays-and-strings"
+  ]
+}

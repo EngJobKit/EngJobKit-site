@@ -1,0 +1,15 @@
+{
+  "id": "a157_sort_list",
+  "number": 157,
+  "title": "Sort List",
+  "difficulty": "Medium",
+  "patterns": ["Linked lists", "Divide and conquer", "Sorting"],
+  "signature": "def sortList(self, head: ListNode | None) -> ListNode | None:",
+  "adapters": {"args": ["listnode"], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "data-structures/sorting-and-searching",
+    "complexity/recursion",
+    "complexity/space-complexity"
+  ]
+}

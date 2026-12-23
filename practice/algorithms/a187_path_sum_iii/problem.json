@@ -1,0 +1,15 @@
+{
+  "id": "a187_path_sum_iii",
+  "number": 187,
+  "title": "Path Sum III",
+  "difficulty": "Medium",
+  "patterns": ["Trees", "Prefix sums", "Hashing"],
+  "signature": "def pathSum(self, root: TreeNode | None, targetSum: int) -> int:",
+  "adapters": {"args": ["tree", null]},
+  "foundations": [
+    "patterns/prefix-sums-and-products",
+    "patterns/hashing",
+    "data-structures/tree-traversals",
+    "complexity/recursion"
+  ]
+}

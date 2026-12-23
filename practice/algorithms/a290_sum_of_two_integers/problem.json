@@ -1,0 +1,13 @@
+{
+  "id": "a290_sum_of_two_integers",
+  "number": 290,
+  "title": "Sum of Two Integers",
+  "difficulty": "Medium",
+  "patterns": ["Bit manipulation", "Math"],
+  "signature": "def getSum(self, a: int, b: int) -> int:",
+  "foundations": [
+    "data-structures/bit-manipulation",
+    "approach/clarify-and-work-examples",
+    "approach/test-it"
+  ]
+}

@@ -51,7 +51,7 @@ HIDDEN = [
     },
     {
         "name": "300 random numbers",
-        "args": ([random.Random(53).randint(0, 99) for _ in range(300)],),
+        "args": ([rng.randint(0, 99) for rng in [random.Random(53)] for _ in range(300)],),
     },
     {"name": "12,000 falling numbers", "args": (falling(12_000),), "limit_ms": 500},
     {

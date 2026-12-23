@@ -1,0 +1,13 @@
+{
+  "id": "a65_roman_to_integer",
+  "number": 65,
+  "title": "Roman to Integer",
+  "difficulty": "Easy",
+  "patterns": ["Strings", "Hashing"],
+  "signature": "def romanToInt(self, s: str) -> int:",
+  "foundations": [
+    "data-structures/hash-maps-and-sets",
+    "data-structures/arrays-and-strings",
+    "patterns/running-state-in-one-pass"
+  ]
+}

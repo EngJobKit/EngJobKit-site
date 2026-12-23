@@ -1,0 +1,14 @@
+{
+  "id": "a206_subsets_ii",
+  "number": 206,
+  "title": "Subsets II",
+  "difficulty": "Medium",
+  "patterns": ["Backtracking", "Sorting"],
+  "signature": "def subsetsWithDup(self, nums: list[int]) -> list[list[int]]:",
+  "compare": "unordered_nested",
+  "foundations": [
+    "patterns/backtracking",
+    "complexity/recursion",
+    "data-structures/sorting-and-searching"
+  ]
+}

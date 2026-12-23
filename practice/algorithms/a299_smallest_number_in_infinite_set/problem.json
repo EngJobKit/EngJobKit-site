@@ -1,0 +1,19 @@
+{
+  "id": "a299_smallest_number_in_infinite_set",
+  "number": 299,
+  "title": "Smallest Number in Infinite Set",
+  "difficulty": "Medium",
+  "patterns": ["Design", "Heaps", "Hashing"],
+  "class_name": "SmallestInfiniteSet",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def popSmallest(self) -> int:",
+    "def addBack(self, num: int) -> None:"
+  ],
+  "foundations": [
+    "data-structures/heaps",
+    "data-structures/hash-maps-and-sets",
+    "patterns/running-state-in-one-pass",
+    "approach/brute-force-first"
+  ]
+}

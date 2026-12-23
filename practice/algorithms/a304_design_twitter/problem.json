@@ -1,0 +1,21 @@
+{
+  "id": "a304_design_twitter",
+  "number": 304,
+  "title": "Design Twitter",
+  "difficulty": "Medium",
+  "patterns": ["Design", "Heaps", "K-way merge"],
+  "class_name": "Twitter",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def postTweet(self, userId: int, tweetId: int) -> None:",
+    "def getNewsFeed(self, userId: int) -> list[int]:",
+    "def follow(self, followerId: int, followeeId: int) -> None:",
+    "def unfollow(self, followerId: int, followeeId: int) -> None:"
+  ],
+  "java_returns": {"getNewsFeed": "List<Integer>"},
+  "foundations": [
+    "patterns/heaps-and-top-k",
+    "data-structures/heaps",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

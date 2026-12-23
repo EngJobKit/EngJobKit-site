@@ -1,0 +1,13 @@
+{
+  "id": "a271_best_time_to_buy_and_sell_stock_iv",
+  "number": 271,
+  "title": "Best Time to Buy and Sell Stock IV",
+  "difficulty": "Hard",
+  "patterns": ["Dynamic programming", "Running state"],
+  "signature": "def maxProfit(self, k: int, prices: list[int]) -> int:",
+  "foundations": [
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/bottom-up-tables",
+    "dynamic-programming/greedy-or-dp"
+  ]
+}

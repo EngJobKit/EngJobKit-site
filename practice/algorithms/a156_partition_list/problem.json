@@ -1,0 +1,14 @@
+{
+  "id": "a156_partition_list",
+  "number": 156,
+  "title": "Partition List",
+  "difficulty": "Medium",
+  "patterns": ["Linked lists"],
+  "signature": "def partition(self, head: ListNode | None, x: int) -> ListNode | None:",
+  "adapters": {"args": ["listnode", null], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "data-structures/linked-lists",
+    "complexity/space-complexity"
+  ]
+}

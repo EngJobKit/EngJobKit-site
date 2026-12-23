@@ -1,0 +1,13 @@
+{
+  "id": "a212_n_queens_ii",
+  "number": 212,
+  "title": "N-Queens II",
+  "difficulty": "Hard",
+  "patterns": ["Backtracking", "Bit manipulation"],
+  "signature": "def totalNQueens(self, n: int) -> int:",
+  "foundations": [
+    "patterns/backtracking",
+    "data-structures/bit-manipulation",
+    "complexity/recursion"
+  ]
+}

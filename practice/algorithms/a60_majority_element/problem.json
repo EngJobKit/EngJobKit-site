@@ -1,0 +1,13 @@
+{
+  "id": "a60_majority_element",
+  "number": 60,
+  "title": "Majority Element",
+  "difficulty": "Easy",
+  "patterns": ["Running state", "Counting"],
+  "signature": "def majorityElement(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/running-state-in-one-pass",
+    "patterns/hashing",
+    "complexity/space-complexity"
+  ]
+}

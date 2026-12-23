@@ -1,0 +1,13 @@
+{
+  "id": "a233_keys_and_rooms",
+  "number": 233,
+  "title": "Keys and Rooms",
+  "difficulty": "Medium",
+  "patterns": ["Graphs", "DFS", "BFS"],
+  "signature": "def canVisitAllRooms(self, rooms: list[list[int]]) -> bool:",
+  "foundations": [
+    "patterns/graph-traversal",
+    "data-structures/graphs",
+    "data-structures/stacks-and-queues"
+  ]
+}

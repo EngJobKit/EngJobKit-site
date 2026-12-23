@@ -1,0 +1,13 @@
+{
+  "id": "a106_encode_and_decode_strings",
+  "number": 106,
+  "title": "Encode and Decode Strings",
+  "difficulty": "Medium",
+  "patterns": ["Strings", "Parsing"],
+  "signature": "def roundTrip(self, strs: list[str]) -> list[str]:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "approach/clarify-and-work-examples",
+    "approach/test-it"
+  ]
+}

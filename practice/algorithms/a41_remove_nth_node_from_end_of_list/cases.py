@@ -10,7 +10,7 @@ SHOWN = [
     {"name": "Example 3", "args": ([1], 1), "expect": []},
 ]
 
-LONG = [random.Random(41).randint(0, 9) for _ in range(20_000)]
+LONG = [rng.randint(0, 9) for rng in [random.Random(41)] for _ in range(20_000)]
 
 HIDDEN = [
     {"name": "remove the head", "args": ([1, 2, 3, 4, 5], 5), "expect": [2, 3, 4, 5]},

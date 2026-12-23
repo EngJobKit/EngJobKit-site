@@ -1,0 +1,14 @@
+{
+  "id": "a243_cheapest_flights_within_k_stops",
+  "number": 243,
+  "title": "Cheapest Flights Within K Stops",
+  "difficulty": "Medium",
+  "patterns": ["Graphs", "Shortest paths", "Dynamic programming"],
+  "signature": "def findCheapestPrice(self, n: int, flights: list[list[int]], src: int, dst: int, k: int) -> int:",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "data-structures/graphs",
+    "dynamic-programming/bottom-up-tables",
+    "patterns/graph-traversal"
+  ]
+}

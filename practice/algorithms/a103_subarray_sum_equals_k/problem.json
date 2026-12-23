@@ -1,0 +1,14 @@
+{
+  "id": "a103_subarray_sum_equals_k",
+  "number": 103,
+  "title": "Subarray Sum Equals K",
+  "difficulty": "Medium",
+  "patterns": ["Prefix sums", "Hashing"],
+  "signature": "def subarraySum(self, nums: list[int], k: int) -> int:",
+  "foundations": [
+    "patterns/prefix-sums-and-products",
+    "patterns/hashing",
+    "patterns/sliding-window",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

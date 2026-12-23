@@ -1,0 +1,14 @@
+{
+  "id": "a170_validate_binary_search_tree",
+  "number": 170,
+  "title": "Validate Binary Search Tree",
+  "difficulty": "Medium",
+  "patterns": ["Binary search trees", "DFS"],
+  "signature": "def isValidBST(self, root: TreeNode | None) -> bool:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "data-structures/binary-search-trees",
+    "data-structures/tree-traversals",
+    "complexity/recursion"
+  ]
+}

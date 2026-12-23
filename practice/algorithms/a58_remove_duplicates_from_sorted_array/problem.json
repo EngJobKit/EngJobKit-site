@@ -1,0 +1,15 @@
+{
+  "id": "a58_remove_duplicates_from_sorted_array",
+  "number": 58,
+  "title": "Remove Duplicates from Sorted Array",
+  "difficulty": "Easy",
+  "patterns": ["Two pointers", "Arrays"],
+  "signature": "def removeDuplicates(self, nums: list[int]) -> int:",
+  "adapters": {"check": "arg0"},
+  "compare": "validator",
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/arrays-and-strings",
+    "complexity/reading-complexity-from-code"
+  ]
+}

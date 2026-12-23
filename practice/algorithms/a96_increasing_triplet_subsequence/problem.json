@@ -1,0 +1,14 @@
+{
+  "id": "a96_increasing_triplet_subsequence",
+  "number": 96,
+  "title": "Increasing Triplet Subsequence",
+  "difficulty": "Medium",
+  "patterns": ["Greedy", "Running state"],
+  "signature": "def increasingTriplet(self, nums: list[int]) -> bool:",
+  "foundations": [
+    "patterns/running-state-in-one-pass",
+    "patterns/prefix-sums-and-products",
+    "patterns/greedy",
+    "dynamic-programming/one-dimensional-dp"
+  ]
+}

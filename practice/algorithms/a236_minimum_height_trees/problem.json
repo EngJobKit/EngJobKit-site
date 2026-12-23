@@ -1,0 +1,15 @@
+{
+  "id": "a236_minimum_height_trees",
+  "number": 236,
+  "title": "Minimum Height Trees",
+  "difficulty": "Medium",
+  "patterns": ["Graphs", "Trees", "Topological sort"],
+  "signature": "def findMinHeightTrees(self, n: int, edges: list[list[int]]) -> list[int]:",
+  "compare": "unordered",
+  "foundations": [
+    "patterns/topological-sort-and-cycles",
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "data-structures/graphs",
+    "data-structures/trees"
+  ]
+}

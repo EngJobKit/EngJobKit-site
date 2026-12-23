@@ -1,0 +1,14 @@
+{
+  "id": "a167_lowest_common_ancestor_of_a_binary_search_tree",
+  "number": 167,
+  "title": "Lowest Common Ancestor of a Binary Search Tree",
+  "difficulty": "Medium",
+  "patterns": ["Binary search trees", "Trees"],
+  "signature": "def lowestCommonAncestor(self, root: TreeNode | None, p: int, q: int) -> int:",
+  "adapters": {"args": ["tree", null, null]},
+  "foundations": [
+    "data-structures/binary-search-trees",
+    "data-structures/trees",
+    "complexity/space-complexity"
+  ]
+}

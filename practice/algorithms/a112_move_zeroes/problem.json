@@ -1,0 +1,14 @@
+{
+  "id": "a112_move_zeroes",
+  "number": 112,
+  "title": "Move Zeroes",
+  "difficulty": "Easy",
+  "patterns": ["Two pointers", "Arrays"],
+  "signature": "def moveZeroes(self, nums: list[int]) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/arrays-and-strings",
+    "complexity/reading-complexity-from-code"
+  ]
+}

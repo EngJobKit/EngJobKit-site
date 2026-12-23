@@ -1,0 +1,13 @@
+{
+  "id": "a246_multiply_strings",
+  "number": 246,
+  "title": "Multiply Strings",
+  "difficulty": "Medium",
+  "patterns": ["Strings", "Math", "Simulation"],
+  "signature": "def multiply(self, num1: str, num2: str) -> str:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "approach/clarify-and-work-examples",
+    "complexity/reading-complexity-from-code"
+  ]
+}

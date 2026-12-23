@@ -1,0 +1,13 @@
+{
+  "id": "a66_integer_to_roman",
+  "number": 66,
+  "title": "Integer to Roman",
+  "difficulty": "Medium",
+  "patterns": ["Greedy", "Strings"],
+  "signature": "def intToRoman(self, num: int) -> str:",
+  "foundations": [
+    "patterns/greedy",
+    "dynamic-programming/greedy-or-dp",
+    "data-structures/arrays-and-strings"
+  ]
+}

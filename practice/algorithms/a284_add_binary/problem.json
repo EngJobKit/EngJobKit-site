@@ -1,0 +1,13 @@
+{
+  "id": "a284_add_binary",
+  "number": 284,
+  "title": "Add Binary",
+  "difficulty": "Easy",
+  "patterns": ["Strings", "Math"],
+  "signature": "def addBinary(self, a: str, b: str) -> str:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "data-structures/bit-manipulation",
+    "approach/test-it"
+  ]
+}

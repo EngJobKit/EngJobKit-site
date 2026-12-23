@@ -76,7 +76,8 @@ class SpecTests(unittest.TestCase):
         self.assertEqual(java.name("new"), "new_")
 
     def test_an_int_is_64_bits_only_where_a_test_needs_it(self):
-        spec = self.spec([case(step("add_entry", [1, "a", 2**40], True))])
+        # -2**31 still fits in 32 bits; 2**40 doesn't.
+        spec = self.spec([case(step("add_entry", [-(2**31), "a", 2**40], True))])
         java, cpp = langs.JavaGen(spec), langs.CppGen(spec)
         (add, balance) = spec.methods
         self.assertEqual(
@@ -148,6 +149,37 @@ class SpecTests(unittest.TestCase):
             langs.CppGen(spec).signature(spec.methods[0]),
             "vector<vector<int>> merge(vector<vector<int>>& intervals)",
         )
+
+    def test_a_class_design_generates_its_class_constructor_and_harness(self):
+        problem = SimpleNamespace(
+            id="x9_cache",
+            is_design=True,
+            class_name="LRUCache",
+            methods=(
+                "def __init__(self, capacity: int) -> None:",
+                "def get(self, key: int) -> int:",
+                "def put(self, key: int, value: int) -> None:",
+                "def keys(self) -> list[int]:",
+            ),
+        )
+        ops = [["LRUCache", 2], ["put", 1, 10**12], ["get", 1], ["keys"]]
+        cases = [{"ops": ops, "expect": [None, None, 10**12, [1]]}]
+        spec = langs.algo_spec(problem, cases, {"java_returns": {"keys": "List<Integer>"}})
+        self.assertTrue(spec.design)
+        java, cpp = langs.JavaGen(spec), langs.CppGen(spec)
+        starter = java.starter_code()
+        self.assertIn("class LRUCache {\n    public LRUCache(int capacity) {", starter)
+        self.assertIn("public long get(int key)", starter)  # a test needs 64 bits
+        self.assertIn("public void put(int key, long value)", starter)
+        self.assertIn("public List<Integer> keys()", starter)
+        self.assertIn("LRUCache lruCache = new LRUCache(2);", java.scratch_starter())
+        self.assertIn("create(List<Object> a)", java.harness())
+        self.assertIn("class LRUCache {\npublic:\n    LRUCache(int capacity) {", cpp.starter_code())
+        self.assertIn("LRUCache lruCache(2);", cpp.scratch_starter())
+        self.assertIn("swe::run<LRUCache>(swe_step, swe_create)", cpp.harness())
+        bundle = langs.algo_bundle(spec)
+        self.assertEqual((bundle["java"]["signature"], bundle["cpp"]["signature"]), (None, None))
+        self.assertEqual(bundle["java"]["names"], {"get": "get", "put": "put", "keys": "keys"})
 
     def test_a_java_list_of_lists_reads_with_a_lambda_parameter_for_each_depth(self):
         """A lambda's parameter can't reuse the name of the one around it: javac refuses it."""
@@ -256,8 +288,9 @@ class RealCatalogueTests(unittest.TestCase):
         for problem in algo:
             with self.subTest(problem=problem.id):
                 bundle = langs.algo_bundle(langs.for_algo(problem))
+                name = problem.class_name or "Solution"  # a class design names its class
                 for lang in langs.LANGUAGES:
-                    self.assertIn("class Solution", bundle[lang]["starter_code"])
+                    self.assertIn(f"class {name}", bundle[lang]["starter_code"])
 
 
 if __name__ == "__main__":

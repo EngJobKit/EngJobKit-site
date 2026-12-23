@@ -1,0 +1,13 @@
+{
+  "id": "a225_nearest_exit_from_entrance_in_maze",
+  "number": 225,
+  "title": "Nearest Exit from Entrance in Maze",
+  "difficulty": "Medium",
+  "patterns": ["BFS", "Grids", "Shortest paths"],
+  "signature": "def nearestExit(self, maze: list[list[str]], entrance: list[int]) -> int:",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "patterns/graph-traversal",
+    "data-structures/stacks-and-queues"
+  ]
+}

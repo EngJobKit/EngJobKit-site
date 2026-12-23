@@ -14,6 +14,8 @@
 const RUN_TIMEOUT_SECONDS = 10; // the whole run, as for Python
 const SCRATCH_TIMEOUT_SECONDS = 10;
 const LIMIT_GRACE = 1.5; // a call is stopped at 1.5 times its limit, as for Python
+// Per call of a test, on top: the judge's work between a class design's many calls (python.js).
+const STEP_SLACK_MS = 0.2;
 // Messages between the run worker and the page take a moment, and the limits are short: the
 // page stops a call only well past its limit (the worker's own timing decides "too slow").
 const WATCHDOG_SLACK_MS = 1000;
@@ -265,7 +267,7 @@ function language(lang) {
           if (e.event === "start") {
             current = e.id;
           } else if (e.event === "call") {
-            const after = Math.max(e.limit_ms * LIMIT_GRACE, e.limit_ms + WATCHDOG_SLACK_MS);
+            const after = Math.max(e.limit_ms * LIMIT_GRACE, e.limit_ms + WATCHDOG_SLACK_MS) + (e.steps ?? 1) * STEP_SLACK_MS;
             watchdog = setTimeout(() => tooSlow(e.id, e.limit_ms, after), after);
           } else if (e.event === "end") {
             run.results[e.id] = e;

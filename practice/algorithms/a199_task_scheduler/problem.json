@@ -1,0 +1,14 @@
+{
+  "id": "a199_task_scheduler",
+  "number": 199,
+  "title": "Task Scheduler",
+  "difficulty": "Medium",
+  "patterns": ["Heaps", "Greedy", "Counting"],
+  "signature": "def leastInterval(self, tasks: list[str], n: int) -> int:",
+  "foundations": [
+    "patterns/heaps-and-top-k",
+    "patterns/greedy",
+    "data-structures/stacks-and-queues",
+    "patterns/hashing"
+  ]
+}

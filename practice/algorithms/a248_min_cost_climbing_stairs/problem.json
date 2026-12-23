@@ -1,0 +1,13 @@
+{
+  "id": "a248_min_cost_climbing_stairs",
+  "number": 248,
+  "title": "Min Cost Climbing Stairs",
+  "difficulty": "Easy",
+  "patterns": ["Dynamic programming"],
+  "signature": "def minCostClimbingStairs(self, cost: list[int]) -> int:",
+  "foundations": [
+    "dynamic-programming/one-dimensional-dp",
+    "dynamic-programming/top-down-helper-plus-memo",
+    "dynamic-programming/greedy-or-dp"
+  ]
+}

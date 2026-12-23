@@ -1,0 +1,13 @@
+{
+  "id": "a146_sqrt_x",
+  "number": 146,
+  "title": "Sqrt(x)",
+  "difficulty": "Easy",
+  "patterns": ["Binary search on the answer", "Math"],
+  "signature": "def mySqrt(self, x: int) -> int:",
+  "foundations": [
+    "patterns/binary-search",
+    "complexity/input-size-tells-you-the-target",
+    "approach/test-it"
+  ]
+}

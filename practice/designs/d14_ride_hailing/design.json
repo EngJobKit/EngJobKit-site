@@ -1,0 +1,38 @@
+{
+  "id": "d14_ride_hailing",
+  "number": 14,
+  "title": "Ride hailing",
+  "prompt": "Design a ride-hailing service that matches riders with nearby drivers.",
+  "hard_part": "A flood of live locations; never giving one driver two rides",
+  "building_blocks": [
+    "in-memory geo index",
+    "offers as expiring holds",
+    "trip state machine",
+    "WebSockets",
+    "surge pricing"
+  ],
+  "key_points": [
+    "Kept live positions in an in-memory geo index sharded by city or cell, overwritten on each update with a TTL, and logged pings instead of writing them to the trip database",
+    "Found candidates in the pickup cell and its neighbors, ranked by road ETA rather than straight-line distance",
+    "Offered a ride to one driver at a time with a timeout, and made double assignment impossible with an expiring hold taken by a conditional write on the driver's status",
+    "Modeled the trip as a state machine with conditional-update transitions, and idempotency keys so retried rider and driver actions apply once",
+    "Pushed matches, status changes and the driver's position over WebSockets through a gateway tier, with the stored ride as the truth after a reconnect",
+    "Computed surge per area from recent demand and supply, locked the quoted fare into the ride, and charged at the end through payments with the ride ID as the idempotency key"
+  ],
+  "foundations": [
+    "networking/websockets",
+    "networking/scaling-websockets",
+    "networking/idempotency-keys",
+    "data/optimistic-locking",
+    "data/holds-that-expire",
+    "building-blocks/estimation-and-benchmarks",
+    "building-blocks/geohash",
+    "building-blocks/quadtrees",
+    "building-blocks/nearby-search",
+    "building-blocks/moving-objects",
+    "building-blocks/sharding-by-location",
+    "reliability/atomic-conditional-updates",
+    "reliability/distributed-locks-and-fencing-tokens",
+    "reliability/charging-a-card-exactly-once"
+  ]
+}

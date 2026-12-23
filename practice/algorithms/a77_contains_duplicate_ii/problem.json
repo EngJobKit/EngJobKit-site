@@ -1,0 +1,13 @@
+{
+  "id": "a77_contains_duplicate_ii",
+  "number": 77,
+  "title": "Contains Duplicate II",
+  "difficulty": "Easy",
+  "patterns": ["Hashing", "Sliding window"],
+  "signature": "def containsNearbyDuplicate(self, nums: list[int], k: int) -> bool:",
+  "foundations": [
+    "patterns/hashing",
+    "patterns/sliding-window",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

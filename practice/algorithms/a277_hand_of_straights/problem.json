@@ -1,0 +1,13 @@
+{
+  "id": "a277_hand_of_straights",
+  "number": 277,
+  "title": "Hand of Straights",
+  "difficulty": "Medium",
+  "patterns": ["Greedy", "Counting", "Sorting"],
+  "signature": "def isNStraightHand(self, hand: list[int], groupSize: int) -> bool:",
+  "foundations": [
+    "patterns/greedy",
+    "data-structures/hash-maps-and-sets",
+    "data-structures/sorting-and-searching"
+  ]
+}

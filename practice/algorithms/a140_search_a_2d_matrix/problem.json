@@ -1,0 +1,13 @@
+{
+  "id": "a140_search_a_2d_matrix",
+  "number": 140,
+  "title": "Search a 2D Matrix",
+  "difficulty": "Medium",
+  "patterns": ["Binary search", "Grids"],
+  "signature": "def searchMatrix(self, matrix: list[list[int]], target: int) -> bool:",
+  "foundations": [
+    "patterns/binary-search",
+    "data-structures/arrays-and-strings",
+    "approach/test-it"
+  ]
+}

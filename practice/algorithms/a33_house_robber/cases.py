@@ -22,7 +22,7 @@ HIDDEN = [
     # The plain recursion makes about 1.6^n calls: 100 houses never finish without a memo.
     {
         "name": "100 random houses",
-        "args": ([random.Random(33).randint(0, 400) for _ in range(100)],),
+        "args": ([rng.randint(0, 400) for rng in [random.Random(33)] for _ in range(100)],),
         "limit_ms": 500,
     },
     {

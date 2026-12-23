@@ -1,0 +1,14 @@
+{
+  "id": "a87_set_matrix_zeroes",
+  "number": 87,
+  "title": "Set Matrix Zeroes",
+  "difficulty": "Medium",
+  "patterns": ["Grids", "Hashing"],
+  "signature": "def setZeroes(self, matrix: list[list[int]]) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "complexity/space-complexity",
+    "patterns/hashing"
+  ]
+}

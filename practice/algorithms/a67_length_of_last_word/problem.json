@@ -1,0 +1,13 @@
+{
+  "id": "a67_length_of_last_word",
+  "number": 67,
+  "title": "Length of Last Word",
+  "difficulty": "Easy",
+  "patterns": ["Strings"],
+  "signature": "def lengthOfLastWord(self, s: str) -> int:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "complexity/space-complexity",
+    "approach/test-it"
+  ]
+}

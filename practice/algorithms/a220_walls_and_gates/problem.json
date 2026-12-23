@@ -1,0 +1,15 @@
+{
+  "id": "a220_walls_and_gates",
+  "number": 220,
+  "title": "Walls and Gates",
+  "difficulty": "Medium",
+  "patterns": ["BFS", "Grids", "Shortest paths"],
+  "signature": "def wallsAndGates(self, rooms: list[list[int]]) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "patterns/graph-traversal",
+    "data-structures/stacks-and-queues",
+    "complexity/input-size-tells-you-the-target"
+  ]
+}

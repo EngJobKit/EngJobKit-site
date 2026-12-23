@@ -1,0 +1,13 @@
+{
+  "id": "a281_candy",
+  "number": 281,
+  "title": "Candy",
+  "difficulty": "Hard",
+  "patterns": ["Greedy", "Arrays"],
+  "signature": "def candy(self, ratings: list[int]) -> int:",
+  "foundations": [
+    "patterns/greedy",
+    "patterns/prefix-sums-and-products",
+    "dynamic-programming/greedy-or-dp"
+  ]
+}

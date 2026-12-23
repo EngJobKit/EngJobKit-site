@@ -1,0 +1,13 @@
+{
+  "id": "a278_merge_triplets_to_form_target_triplet",
+  "number": 278,
+  "title": "Merge Triplets to Form Target Triplet",
+  "difficulty": "Medium",
+  "patterns": ["Greedy", "Arrays"],
+  "signature": "def mergeTriplets(self, triplets: list[list[int]], target: list[int]) -> bool:",
+  "foundations": [
+    "patterns/greedy",
+    "patterns/running-state-in-one-pass",
+    "data-structures/bit-manipulation"
+  ]
+}

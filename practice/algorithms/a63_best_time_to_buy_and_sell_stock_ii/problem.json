@@ -1,0 +1,13 @@
+{
+  "id": "a63_best_time_to_buy_and_sell_stock_ii",
+  "number": 63,
+  "title": "Best Time to Buy and Sell Stock II",
+  "difficulty": "Medium",
+  "patterns": ["Greedy", "Dynamic programming"],
+  "signature": "def maxProfit(self, prices: list[int]) -> int:",
+  "foundations": [
+    "patterns/greedy",
+    "dynamic-programming/greedy-or-dp",
+    "dynamic-programming/one-dimensional-dp"
+  ]
+}

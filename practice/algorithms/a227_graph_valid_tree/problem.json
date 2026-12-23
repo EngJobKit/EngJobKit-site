@@ -1,0 +1,14 @@
+{
+  "id": "a227_graph_valid_tree",
+  "number": 227,
+  "title": "Graph Valid Tree",
+  "difficulty": "Medium",
+  "patterns": ["Union-find", "Graphs", "DFS"],
+  "signature": "def validTree(self, n: int, edges: list[list[int]]) -> bool:",
+  "foundations": [
+    "data-structures/union-find",
+    "patterns/graph-traversal",
+    "patterns/topological-sort-and-cycles",
+    "data-structures/graphs"
+  ]
+}

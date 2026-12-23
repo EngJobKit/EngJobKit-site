@@ -1,0 +1,13 @@
+{
+  "id": "a244_happy_number",
+  "number": 244,
+  "title": "Happy Number",
+  "difficulty": "Easy",
+  "patterns": ["Hashing", "Fast and slow pointers", "Math"],
+  "signature": "def isHappy(self, n: int) -> bool:",
+  "foundations": [
+    "patterns/hashing",
+    "patterns/linked-list-techniques",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

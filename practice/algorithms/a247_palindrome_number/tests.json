@@ -1,0 +1,25 @@
+{
+"_generated": "by tools/build_algo.py from cases.py and solution.py; do not edit",
+"shown": [
+{"id":"s1","name":"Example 1","args":[4554],"expect":true},
+{"id":"s2","name":"Example 2","args":[-88],"expect":false},
+{"id":"s3","name":"Example 3","args":[560],"expect":false}
+],
+"hidden": [
+{"id":"h1","name":"zero","args":[0],"expect":true},
+{"id":"h2","name":"one digit","args":[7],"expect":true},
+{"id":"h3","name":"ten: a trailing zero","args":[10],"expect":false},
+{"id":"h4","name":"a hundred","args":[100],"expect":false},
+{"id":"h5","name":"two equal digits","args":[11],"expect":true},
+{"id":"h6","name":"zeros in the middle","args":[1001],"expect":true},
+{"id":"h7","name":"zeros in the middle, not a palindrome","args":[1000021],"expect":false},
+{"id":"h8","name":"odd length","args":[12321],"expect":true},
+{"id":"h9","name":"even length","args":[123321],"expect":true},
+{"id":"h10","name":"only the middle pair differs","args":[123421],"expect":false},
+{"id":"h11","name":"ten digits","args":[1000000001],"expect":true},
+{"id":"h12","name":"the largest palindrome that fits","args":[2147447412],"expect":true},
+{"id":"h13","name":"the largest input, 2^31 - 1","args":[2147483647],"expect":false},
+{"id":"h14","name":"its full reverse would overflow","args":[1999999999],"expect":false},
+{"id":"h15","name":"minus a palindrome","args":[-2147447412],"expect":false}
+]
+}

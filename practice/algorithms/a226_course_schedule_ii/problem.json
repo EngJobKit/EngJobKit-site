@@ -1,0 +1,15 @@
+{
+  "id": "a226_course_schedule_ii",
+  "number": 226,
+  "title": "Course Schedule II",
+  "difficulty": "Medium",
+  "patterns": ["Topological sort", "Graphs", "BFS"],
+  "signature": "def findOrder(self, numCourses: int, prerequisites: list[list[int]]) -> list[int]:",
+  "compare": "validator",
+  "foundations": [
+    "patterns/topological-sort-and-cycles",
+    "data-structures/graphs",
+    "patterns/graph-traversal",
+    "data-structures/stacks-and-queues"
+  ]
+}

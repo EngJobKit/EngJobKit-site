@@ -1,0 +1,13 @@
+{
+  "id": "a74_ransom_note",
+  "number": 74,
+  "title": "Ransom Note",
+  "difficulty": "Easy",
+  "patterns": ["Hashing", "Counting"],
+  "signature": "def canConstruct(self, ransomNote: str, magazine: str) -> bool:",
+  "foundations": [
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets",
+    "data-structures/arrays-and-strings"
+  ]
+}

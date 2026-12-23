@@ -1,0 +1,13 @@
+{
+  "id": "a95_reverse_vowels_of_a_string",
+  "number": 95,
+  "title": "Reverse Vowels of a String",
+  "difficulty": "Easy",
+  "patterns": ["Two pointers", "Strings"],
+  "signature": "def reverseVowels(self, s: str) -> str:",
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/arrays-and-strings",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

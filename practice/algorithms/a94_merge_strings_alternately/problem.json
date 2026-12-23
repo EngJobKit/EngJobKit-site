@@ -1,0 +1,13 @@
+{
+  "id": "a94_merge_strings_alternately",
+  "number": 94,
+  "title": "Merge Strings Alternately",
+  "difficulty": "Easy",
+  "patterns": ["Two pointers", "Strings"],
+  "signature": "def mergeAlternately(self, word1: str, word2: str) -> str:",
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/arrays-and-strings",
+    "complexity/amortized-analysis"
+  ]
+}

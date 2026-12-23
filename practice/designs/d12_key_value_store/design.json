@@ -1,0 +1,38 @@
+{
+  "id": "d12_key_value_store",
+  "number": 12,
+  "title": "Distributed key-value store",
+  "prompt": "Design a distributed key-value store: clients put and get values by key, and the data is spread across many machines.",
+  "hard_part": "Replicas that stay available and converge as nodes fail",
+  "building_blocks": [
+    "consistent hashing",
+    "quorum replication",
+    "version vectors",
+    "gossip and anti-entropy",
+    "LSM trees"
+  ],
+  "key_points": [
+    "Partitioned keys with consistent hashing and virtual nodes (or a fixed set of partitions), with each key's replicas on distinct nodes in different zones",
+    "Made consistency tunable per request with N = 3 and quorums (W + R > N), knew that overlap isn't linearizability, and said when a Raft leader per partition fits better",
+    "Chose a conflict policy on purpose: last-write-wins and the writes it loses, or version vectors with siblings the client merges, and tombstones for deletes",
+    "Detected failures with gossip and kept writes available with sloppy quorums and hinted handoff, treating a down node as temporary rather than moving its data",
+    "Repaired replicas at three time scales: hinted handoff, read repair, and Merkle-tree anti-entropy that finishes within the tombstone grace period",
+    "Built each node on an LSM tree (write-ahead log, memtable, SSTables with Bloom filters) and named the compaction trade-off"
+  ],
+  "foundations": [
+    "data/consistent-hashing",
+    "data/hot-keys",
+    "data/leaderless-replication-and-quorums",
+    "data/how-raft-works",
+    "data/cap-and-pacelc",
+    "data/picking-a-guarantee-per-operation",
+    "data/last-write-wins",
+    "data/version-vectors-and-siblings",
+    "data/crdts",
+    "data/lsm-trees",
+    "building-blocks/estimation-and-benchmarks",
+    "building-blocks/virtual-nodes",
+    "building-blocks/bloom-filters",
+    "reliability/split-brain-and-quorums"
+  ]
+}

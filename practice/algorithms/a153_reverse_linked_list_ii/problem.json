@@ -1,0 +1,13 @@
+{
+  "id": "a153_reverse_linked_list_ii",
+  "number": 153,
+  "title": "Reverse Linked List II",
+  "difficulty": "Medium",
+  "patterns": ["Linked lists"],
+  "signature": "def reverseBetween(self, head: ListNode | None, left: int, right: int) -> ListNode | None:",
+  "adapters": {"args": ["listnode", null, null], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "data-structures/linked-lists"
+  ]
+}

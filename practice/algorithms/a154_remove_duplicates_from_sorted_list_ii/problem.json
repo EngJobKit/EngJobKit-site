@@ -1,0 +1,14 @@
+{
+  "id": "a154_remove_duplicates_from_sorted_list_ii",
+  "number": 154,
+  "title": "Remove Duplicates from Sorted List II",
+  "difficulty": "Medium",
+  "patterns": ["Linked lists", "Two pointers"],
+  "signature": "def deleteDuplicates(self, head: ListNode | None) -> ListNode | None:",
+  "adapters": {"args": ["listnode"], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "patterns/two-pointers",
+    "data-structures/linked-lists"
+  ]
+}

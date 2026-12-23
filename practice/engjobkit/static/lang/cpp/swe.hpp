@@ -2,8 +2,10 @@
 // drives it). A problem's generated main.cpp includes the solution, then this file, and calls
 // swe::run with a function that calls the method a test step names.
 //
-// stdin holds the tests as JSON: {"tests": [{"steps": [{"call": "...", "args": [...]}]}]}. For
-// each test, a fresh instance; each event goes to the page through the imported swe.emit:
+// stdin holds the tests as JSON: {"tests": [{"init": [...], "steps": [{"call": "...", "args":
+// [...]}]}]}. For each test, a fresh instance (made by `create` from the "init" arguments, a
+// class design's constructor arguments); each event goes to the page through the imported
+// swe.emit:
 //
 //   {"e":"start"}                          a test begins
 //   {"e":"call"}                           a step's call is about to start
@@ -596,13 +598,13 @@ struct Step {
     }
 };
 
-template <class T, class F>
-int run(F step_fn) {
+template <class T, class F, class C>
+int run(F step_fn, C create) {
     std::string input((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
     Json data = parse(input);
     for (const Json& test : data.get("tests").items) {
         emit("{\"e\":\"start\"}");
-        T* self = new T();  // never freed: each test gets a fresh one, and the run is short
+        T* self = create(test.get("init"));  // never freed: each test gets a fresh one, and the run is short
         for (const Json& step : test.get("steps").items) {
             Step s;
             step_fn(*self, step.get("call").text, step.get("args"), s);

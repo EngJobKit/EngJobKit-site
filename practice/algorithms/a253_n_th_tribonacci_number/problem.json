@@ -1,0 +1,13 @@
+{
+  "id": "a253_n_th_tribonacci_number",
+  "number": 253,
+  "title": "N-th Tribonacci Number",
+  "difficulty": "Easy",
+  "patterns": ["Dynamic programming", "Memoization"],
+  "signature": "def tribonacci(self, n: int) -> int:",
+  "foundations": [
+    "dynamic-programming/top-down-helper-plus-memo",
+    "dynamic-programming/bottom-up-tables",
+    "complexity/recursion"
+  ]
+}

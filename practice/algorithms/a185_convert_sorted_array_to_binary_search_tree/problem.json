@@ -1,0 +1,16 @@
+{
+  "id": "a185_convert_sorted_array_to_binary_search_tree",
+  "number": 185,
+  "title": "Convert Sorted Array to Binary Search Tree",
+  "difficulty": "Easy",
+  "patterns": ["Binary search trees", "Divide and conquer"],
+  "signature": "def sortedArrayToBST(self, nums: list[int]) -> TreeNode | None:",
+  "adapters": {"result": "tree"},
+  "compare": "validator",
+  "foundations": [
+    "data-structures/binary-search-trees",
+    "complexity/recursion",
+    "data-structures/tree-traversals",
+    "patterns/binary-search"
+  ]
+}

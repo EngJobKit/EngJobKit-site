@@ -1,0 +1,15 @@
+{
+  "id": "a222_surrounded_regions",
+  "number": 222,
+  "title": "Surrounded Regions",
+  "difficulty": "Medium",
+  "patterns": ["Grids", "DFS", "Graphs"],
+  "signature": "def solve(self, board: list[list[str]]) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "patterns/graph-traversal",
+    "data-structures/graphs",
+    "data-structures/union-find",
+    "approach/brute-force-first"
+  ]
+}

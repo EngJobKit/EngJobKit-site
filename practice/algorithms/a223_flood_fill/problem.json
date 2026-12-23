@@ -1,0 +1,15 @@
+{
+  "id": "a223_flood_fill",
+  "number": 223,
+  "title": "Flood Fill",
+  "difficulty": "Easy",
+  "patterns": ["Grids", "DFS"],
+  "signature": "def floodFill(self, image: list[list[int]], sr: int, sc: int, color: int) -> list[list[int]]:",
+  "java_return": "int[][]",
+  "foundations": [
+    "patterns/graph-traversal",
+    "data-structures/arrays-and-strings",
+    "data-structures/stacks-and-queues",
+    "complexity/space-complexity"
+  ]
+}

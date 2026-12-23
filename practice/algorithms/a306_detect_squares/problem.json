@@ -1,0 +1,18 @@
+{
+  "id": "a306_detect_squares",
+  "number": 306,
+  "title": "Detect Squares",
+  "difficulty": "Medium",
+  "patterns": ["Design", "Hashing", "Counting"],
+  "class_name": "DetectSquares",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def add(self, point: list[int]) -> None:",
+    "def count(self, point: list[int]) -> int:"
+  ],
+  "foundations": [
+    "data-structures/hash-maps-and-sets",
+    "patterns/hashing",
+    "approach/brute-force-first"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "a224_zero_one_matrix",
+  "number": 224,
+  "title": "01 Matrix",
+  "difficulty": "Medium",
+  "patterns": ["BFS", "Grids", "Dynamic programming"],
+  "signature": "def updateMatrix(self, mat: list[list[int]]) -> list[list[int]]:",
+  "java_return": "int[][]",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "dynamic-programming/two-sequences-and-grids",
+    "data-structures/stacks-and-queues",
+    "complexity/input-size-tells-you-the-target"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "a262_interleaving_string",
+  "number": 262,
+  "title": "Interleaving String",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Strings"],
+  "signature": "def isInterleave(self, s1: str, s2: str, s3: str) -> bool:",
+  "foundations": [
+    "dynamic-programming/two-sequences-and-grids",
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/bottom-up-tables"
+  ]
+}

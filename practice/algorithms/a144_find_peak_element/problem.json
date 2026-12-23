@@ -1,0 +1,14 @@
+{
+  "id": "a144_find_peak_element",
+  "number": 144,
+  "title": "Find Peak Element",
+  "difficulty": "Medium",
+  "patterns": ["Binary search"],
+  "signature": "def findPeakElement(self, nums: list[int]) -> int:",
+  "compare": "validator",
+  "foundations": [
+    "patterns/binary-search",
+    "approach/clarify-and-work-examples",
+    "approach/test-it"
+  ]
+}

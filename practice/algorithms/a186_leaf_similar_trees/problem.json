@@ -1,0 +1,14 @@
+{
+  "id": "a186_leaf_similar_trees",
+  "number": 186,
+  "title": "Leaf-Similar Trees",
+  "difficulty": "Easy",
+  "patterns": ["Trees", "DFS", "Stacks"],
+  "signature": "def leafSimilar(self, root1: TreeNode | None, root2: TreeNode | None) -> bool:",
+  "adapters": {"args": ["tree", "tree"]},
+  "foundations": [
+    "data-structures/tree-traversals",
+    "data-structures/stacks-and-queues",
+    "data-structures/trees"
+  ]
+}

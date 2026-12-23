@@ -1,0 +1,15 @@
+{
+  "id": "a197_k_closest_points_to_origin",
+  "number": 197,
+  "title": "K Closest Points to Origin",
+  "difficulty": "Medium",
+  "patterns": ["Heaps", "Quickselect", "Math"],
+  "signature": "def kClosest(self, points: list[list[int]], k: int) -> list[list[int]]:",
+  "java_return": "int[][]",
+  "compare": "unordered",
+  "foundations": [
+    "patterns/heaps-and-top-k",
+    "data-structures/heaps",
+    "data-structures/sorting-and-searching"
+  ]
+}

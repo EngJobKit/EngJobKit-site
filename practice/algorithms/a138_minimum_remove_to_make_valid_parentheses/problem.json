@@ -1,0 +1,14 @@
+{
+  "id": "a138_minimum_remove_to_make_valid_parentheses",
+  "number": 138,
+  "title": "Minimum Remove to Make Valid Parentheses",
+  "difficulty": "Medium",
+  "patterns": ["Stacks", "Strings"],
+  "signature": "def minRemoveToMakeValid(self, s: str) -> str:",
+  "compare": "validator",
+  "foundations": [
+    "patterns/stacks-and-monotonic-stacks",
+    "data-structures/stacks-and-queues",
+    "complexity/reading-complexity-from-code"
+  ]
+}

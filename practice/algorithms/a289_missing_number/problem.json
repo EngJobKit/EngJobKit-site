@@ -1,0 +1,13 @@
+{
+  "id": "a289_missing_number",
+  "number": 289,
+  "title": "Missing Number",
+  "difficulty": "Easy",
+  "patterns": ["Math", "Bit manipulation"],
+  "signature": "def missingNumber(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/running-state-in-one-pass",
+    "data-structures/bit-manipulation",
+    "complexity/space-complexity"
+  ]
+}

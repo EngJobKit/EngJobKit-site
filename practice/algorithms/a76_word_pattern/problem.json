@@ -1,0 +1,13 @@
+{
+  "id": "a76_word_pattern",
+  "number": 76,
+  "title": "Word Pattern",
+  "difficulty": "Easy",
+  "patterns": ["Hashing", "Strings"],
+  "signature": "def wordPattern(self, pattern: str, s: str) -> bool:",
+  "foundations": [
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets",
+    "data-structures/arrays-and-strings"
+  ]
+}

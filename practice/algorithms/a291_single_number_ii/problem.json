@@ -1,0 +1,13 @@
+{
+  "id": "a291_single_number_ii",
+  "number": 291,
+  "title": "Single Number II",
+  "difficulty": "Medium",
+  "patterns": ["Bit manipulation", "Counting"],
+  "signature": "def singleNumber(self, nums: list[int]) -> int:",
+  "foundations": [
+    "data-structures/bit-manipulation",
+    "data-structures/hash-maps-and-sets",
+    "complexity/space-complexity"
+  ]
+}

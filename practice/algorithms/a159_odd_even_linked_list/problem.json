@@ -1,0 +1,14 @@
+{
+  "id": "a159_odd_even_linked_list",
+  "number": 159,
+  "title": "Odd Even Linked List",
+  "difficulty": "Medium",
+  "patterns": ["Linked lists"],
+  "signature": "def oddEvenList(self, head: ListNode | None) -> ListNode | None:",
+  "adapters": {"args": ["listnode"], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "data-structures/linked-lists",
+    "complexity/space-complexity"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "a194_path_sum_ii",
+  "number": 194,
+  "title": "Path Sum II",
+  "difficulty": "Medium",
+  "patterns": ["Trees", "DFS", "Backtracking"],
+  "signature": "def pathSum(self, root: TreeNode | None, targetSum: int) -> list[list[int]]:",
+  "adapters": {"args": ["tree", null]},
+  "compare": "unordered",
+  "foundations": [
+    "patterns/backtracking",
+    "data-structures/tree-traversals",
+    "complexity/recursion"
+  ]
+}

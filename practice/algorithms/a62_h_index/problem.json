@@ -1,0 +1,13 @@
+{
+  "id": "a62_h_index",
+  "number": 62,
+  "title": "H-Index",
+  "difficulty": "Medium",
+  "patterns": ["Counting", "Bucket sort", "Sorting"],
+  "signature": "def hIndex(self, citations: list[int]) -> int:",
+  "foundations": [
+    "data-structures/sorting-and-searching",
+    "patterns/prefix-sums-and-products",
+    "approach/clarify-and-work-examples"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "a164_diameter_of_binary_tree",
+  "number": 164,
+  "title": "Diameter of Binary Tree",
+  "difficulty": "Easy",
+  "patterns": ["Trees", "DFS"],
+  "signature": "def diameterOfBinaryTree(self, root: TreeNode | None) -> int:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "data-structures/trees",
+    "data-structures/tree-traversals",
+    "complexity/recursion"
+  ]
+}

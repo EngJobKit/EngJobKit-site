@@ -1,0 +1,13 @@
+{
+  "id": "a79_longest_palindrome",
+  "number": 79,
+  "title": "Longest Palindrome",
+  "difficulty": "Easy",
+  "patterns": ["Hashing", "Counting", "Greedy"],
+  "signature": "def longestPalindrome(self, s: str) -> int:",
+  "foundations": [
+    "patterns/hashing",
+    "patterns/greedy",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

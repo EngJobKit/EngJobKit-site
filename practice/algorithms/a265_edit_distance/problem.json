@@ -1,0 +1,13 @@
+{
+  "id": "a265_edit_distance",
+  "number": 265,
+  "title": "Edit Distance",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Strings"],
+  "signature": "def minDistance(self, word1: str, word2: str) -> int:",
+  "foundations": [
+    "dynamic-programming/two-sequences-and-grids",
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/bottom-up-tables"
+  ]
+}

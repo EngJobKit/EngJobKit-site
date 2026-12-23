@@ -1,0 +1,15 @@
+{
+  "id": "a142_median_of_two_sorted_arrays",
+  "number": 142,
+  "title": "Median of Two Sorted Arrays",
+  "difficulty": "Hard",
+  "patterns": ["Binary search", "Arrays"],
+  "signature": "def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:",
+  "compare": "validator",
+  "foundations": [
+    "patterns/binary-search",
+    "patterns/two-pointers",
+    "complexity/common-complexities",
+    "approach/test-it"
+  ]
+}

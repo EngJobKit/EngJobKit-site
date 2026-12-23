@@ -1,0 +1,13 @@
+{
+  "id": "a231_snakes_and_ladders",
+  "number": 231,
+  "title": "Snakes and Ladders",
+  "difficulty": "Medium",
+  "patterns": ["BFS", "Shortest paths", "Grids"],
+  "signature": "def snakesAndLadders(self, board: list[list[int]]) -> int:",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "patterns/graph-traversal",
+    "data-structures/arrays-and-strings"
+  ]
+}

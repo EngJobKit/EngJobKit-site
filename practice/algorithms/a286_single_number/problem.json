@@ -1,0 +1,13 @@
+{
+  "id": "a286_single_number",
+  "number": 286,
+  "title": "Single Number",
+  "difficulty": "Easy",
+  "patterns": ["Bit manipulation", "Hashing"],
+  "signature": "def singleNumber(self, nums: list[int]) -> int:",
+  "foundations": [
+    "data-structures/bit-manipulation",
+    "patterns/hashing",
+    "complexity/space-complexity"
+  ]
+}

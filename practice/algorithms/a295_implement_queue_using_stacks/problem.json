@@ -1,0 +1,20 @@
+{
+  "id": "a295_implement_queue_using_stacks",
+  "number": 295,
+  "title": "Implement Queue using Stacks",
+  "difficulty": "Easy",
+  "patterns": ["Design", "Stacks"],
+  "class_name": "MyQueue",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def push(self, x: int) -> None:",
+    "def pop(self) -> int:",
+    "def peek(self) -> int:",
+    "def empty(self) -> bool:"
+  ],
+  "foundations": [
+    "data-structures/stacks-and-queues",
+    "complexity/amortized-analysis",
+    "approach/brute-force-first"
+  ]
+}

@@ -11,6 +11,10 @@
 const RUN_TIMEOUT_SECONDS = 10; // the whole run, as config.RUN_TIMEOUT_SECONDS
 const SCRATCH_TIMEOUT_SECONDS = 10;
 const LIMIT_GRACE = 1.5; // runner.LIMIT_GRACE: a call is stopped at 1.5 times its limit_ms
+// The watchdog covers a test's calls and, for a class design's test of thousands of calls, the
+// runner's work between them: this much per call on top. (The runner still fails a test whose
+// calls themselves take longer than its limit.)
+const STEP_SLACK_MS = 0.2;
 const BOOT_TIMEOUT_SECONDS = 180; // the first load downloads Pyodide
 
 const STACK_NOTE = `Python ran out of stack and stopped. In the browser, recursion that passes
@@ -139,7 +143,7 @@ export async function runTests({ code, className, tests, options }) {
         } else if (e.event === "start") {
           current = e.id;
         } else if (e.event === "call") {
-          watchdog = setTimeout(() => tooSlow(e.id, e.limit_ms), e.limit_ms * LIMIT_GRACE);
+          watchdog = setTimeout(() => tooSlow(e.id, e.limit_ms), e.limit_ms * LIMIT_GRACE + (e.steps ?? 1) * STEP_SLACK_MS);
         } else if (e.event === "end") {
           run.results[e.id] = e;
           current = null;

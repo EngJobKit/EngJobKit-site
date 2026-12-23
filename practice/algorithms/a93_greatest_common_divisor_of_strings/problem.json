@@ -1,0 +1,13 @@
+{
+  "id": "a93_greatest_common_divisor_of_strings",
+  "number": 93,
+  "title": "Greatest Common Divisor of Strings",
+  "difficulty": "Easy",
+  "patterns": ["Strings", "Math"],
+  "signature": "def gcdOfStrings(self, str1: str, str2: str) -> str:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "approach/brute-force-first",
+    "approach/clarify-and-work-examples"
+  ]
+}

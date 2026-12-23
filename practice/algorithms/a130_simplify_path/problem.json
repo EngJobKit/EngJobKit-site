@@ -1,0 +1,14 @@
+{
+  "id": "a130_simplify_path",
+  "number": 130,
+  "title": "Simplify Path",
+  "difficulty": "Medium",
+  "patterns": ["Stacks", "Strings", "Parsing"],
+  "signature": "def simplifyPath(self, path: str) -> str:",
+  "foundations": [
+    "patterns/stacks-and-monotonic-stacks",
+    "data-structures/stacks-and-queues",
+    "data-structures/arrays-and-strings",
+    "approach/clarify-and-work-examples"
+  ]
+}

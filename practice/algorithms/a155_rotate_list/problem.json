@@ -1,0 +1,14 @@
+{
+  "id": "a155_rotate_list",
+  "number": 155,
+  "title": "Rotate List",
+  "difficulty": "Medium",
+  "patterns": ["Linked lists"],
+  "signature": "def rotateRight(self, head: ListNode | None, k: int) -> ListNode | None:",
+  "adapters": {"args": ["listnode", null], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "data-structures/linked-lists",
+    "approach/clarify-and-work-examples"
+  ]
+}

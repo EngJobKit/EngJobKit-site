@@ -1,0 +1,14 @@
+{
+  "id": "a120_maximum_average_subarray_i",
+  "number": 120,
+  "title": "Maximum Average Subarray I",
+  "difficulty": "Easy",
+  "patterns": ["Sliding window", "Arrays"],
+  "signature": "def findMaxAverage(self, nums: list[int], k: int) -> float:",
+  "compare": "validator",
+  "foundations": [
+    "patterns/sliding-window",
+    "approach/brute-force-first",
+    "patterns/prefix-sums-and-products"
+  ]
+}

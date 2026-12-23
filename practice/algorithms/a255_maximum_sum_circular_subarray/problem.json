@@ -1,0 +1,13 @@
+{
+  "id": "a255_maximum_sum_circular_subarray",
+  "number": 255,
+  "title": "Maximum Sum Circular Subarray",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Running state", "Prefix sums"],
+  "signature": "def maxSubarraySumCircular(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/running-state-in-one-pass",
+    "dynamic-programming/one-dimensional-dp",
+    "patterns/prefix-sums-and-products"
+  ]
+}

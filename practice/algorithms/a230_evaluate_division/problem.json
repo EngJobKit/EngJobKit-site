@@ -1,0 +1,15 @@
+{
+  "id": "a230_evaluate_division",
+  "number": 230,
+  "title": "Evaluate Division",
+  "difficulty": "Medium",
+  "patterns": ["Graphs", "BFS", "Union-find"],
+  "signature": "def calcEquation(self, equations: list[list[str]], values: list[float], queries: list[list[str]]) -> list[float]:",
+  "compare": "validator",
+  "foundations": [
+    "patterns/graph-traversal",
+    "data-structures/graphs",
+    "data-structures/union-find",
+    "patterns/backtracking"
+  ]
+}

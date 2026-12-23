@@ -1,0 +1,14 @@
+{
+  "id": "a84_game_of_life",
+  "number": 84,
+  "title": "Game of Life",
+  "difficulty": "Medium",
+  "patterns": ["Grids", "Simulation", "Bit manipulation"],
+  "signature": "def gameOfLife(self, board: list[list[int]]) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "data-structures/bit-manipulation",
+    "complexity/space-complexity"
+  ]
+}

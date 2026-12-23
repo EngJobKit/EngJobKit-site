@@ -1,0 +1,13 @@
+{
+  "id": "a68_longest_common_prefix",
+  "number": 68,
+  "title": "Longest Common Prefix",
+  "difficulty": "Easy",
+  "patterns": ["Strings", "Arrays"],
+  "signature": "def longestCommonPrefix(self, strs: list[str]) -> str:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "data-structures/tries",
+    "approach/clarify-and-work-examples"
+  ]
+}

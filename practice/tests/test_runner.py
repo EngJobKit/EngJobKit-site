@@ -280,6 +280,12 @@ class AlgorithmOptionsTests(TempDirCase):
         self.assertNotIn("T2", run.results)
         self.assertTrue(run.stopped.startswith("Too slow"))
 
+    def test_a_timed_test_runs_with_the_garbage_collector_off(self):
+        code = "import gc\n\n\nclass Solution:\n    def f(self):\n        return gc.isenabled()\n"
+        run = self.run_code(code, _calls(([], False, 1000), ([], True)))
+        self.assertTrue(run.results["T0"]["passed"], run.results["T0"])  # timed: off
+        self.assertTrue(run.results["T1"]["passed"], run.results["T1"])  # untimed: back on
+
 
 class CallTimingTests(unittest.TestCase):
     def test_timing_counts_the_call_but_not_starting_its_thread(self):

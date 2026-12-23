@@ -1,0 +1,21 @@
+{
+  "id": "a294_min_stack",
+  "number": 294,
+  "title": "Min Stack",
+  "difficulty": "Medium",
+  "patterns": ["Design", "Stacks", "Running state"],
+  "class_name": "MinStack",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def push(self, val: int) -> None:",
+    "def pop(self) -> None:",
+    "def top(self) -> int:",
+    "def getMin(self) -> int:"
+  ],
+  "foundations": [
+    "data-structures/stacks-and-queues",
+    "patterns/running-state-in-one-pass",
+    "patterns/stacks-and-monotonic-stacks",
+    "approach/brute-force-first"
+  ]
+}

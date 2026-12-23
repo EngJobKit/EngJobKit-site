@@ -1,0 +1,13 @@
+{
+  "id": "a100_squares_of_a_sorted_array",
+  "number": 100,
+  "title": "Squares of a Sorted Array",
+  "difficulty": "Easy",
+  "patterns": ["Two pointers", "Sorting"],
+  "signature": "def sortedSquares(self, nums: list[int]) -> list[int]:",
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/sorting-and-searching",
+    "complexity/common-complexities"
+  ]
+}

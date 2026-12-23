@@ -1,0 +1,14 @@
+{
+  "id": "a162_palindrome_linked_list",
+  "number": 162,
+  "title": "Palindrome Linked List",
+  "difficulty": "Easy",
+  "patterns": ["Linked lists", "Fast and slow pointers", "Two pointers"],
+  "signature": "def isPalindrome(self, head: ListNode | None) -> bool:",
+  "adapters": {"args": ["listnode"]},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "data-structures/linked-lists",
+    "complexity/space-complexity"
+  ]
+}

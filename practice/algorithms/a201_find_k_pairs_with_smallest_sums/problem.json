@@ -1,0 +1,14 @@
+{
+  "id": "a201_find_k_pairs_with_smallest_sums",
+  "number": 201,
+  "title": "Find K Pairs with Smallest Sums",
+  "difficulty": "Medium",
+  "patterns": ["Heaps", "K-way merge"],
+  "signature": "def kSmallestPairs(self, nums1: list[int], nums2: list[int], k: int) -> list[list[int]]:",
+  "compare": "validator",
+  "foundations": [
+    "patterns/heaps-and-top-k",
+    "data-structures/heaps",
+    "complexity/input-size-tells-you-the-target"
+  ]
+}

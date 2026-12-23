@@ -40,7 +40,7 @@ HIDDEN = [
     {"name": "the best rectangle ends at the last bar", "args": ([1, 0, 4, 6, 5],), "expect": 12},
     {
         "name": "300 random bars",
-        "args": ([random.Random(54).randint(20, 60) for _ in range(300)],),
+        "args": ([rng.randint(20, 60) for rng in [random.Random(54)] for _ in range(300)],),
     },
     {"name": "20,000 bars, a rising staircase", "args": (staircase(20_000),), "limit_ms": 500},
     {

@@ -1,0 +1,15 @@
+{
+  "id": "a245_pow_x_n",
+  "number": 245,
+  "title": "Pow(x, n)",
+  "difficulty": "Medium",
+  "patterns": ["Math", "Divide and conquer", "Bit manipulation"],
+  "signature": "def myPow(self, x: float, n: int) -> float:",
+  "compare": "validator",
+  "foundations": [
+    "complexity/recursion",
+    "data-structures/bit-manipulation",
+    "complexity/common-complexities",
+    "approach/test-it"
+  ]
+}

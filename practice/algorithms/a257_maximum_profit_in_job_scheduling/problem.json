@@ -1,0 +1,14 @@
+{
+  "id": "a257_maximum_profit_in_job_scheduling",
+  "number": 257,
+  "title": "Maximum Profit in Job Scheduling",
+  "difficulty": "Hard",
+  "patterns": ["Dynamic programming", "Binary search", "Sorting"],
+  "signature": "def jobScheduling(self, startTime: list[int], endTime: list[int], profit: list[int]) -> int:",
+  "foundations": [
+    "dynamic-programming/one-dimensional-dp",
+    "patterns/binary-search",
+    "patterns/intervals",
+    "dynamic-programming/greedy-or-dp"
+  ]
+}

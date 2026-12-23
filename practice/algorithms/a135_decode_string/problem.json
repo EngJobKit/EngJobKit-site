@@ -1,0 +1,14 @@
+{
+  "id": "a135_decode_string",
+  "number": 135,
+  "title": "Decode String",
+  "difficulty": "Medium",
+  "patterns": ["Stacks", "Parsing", "Strings"],
+  "signature": "def decodeString(self, s: str) -> str:",
+  "foundations": [
+    "patterns/stacks-and-monotonic-stacks",
+    "data-structures/stacks-and-queues",
+    "data-structures/arrays-and-strings",
+    "complexity/amortized-analysis"
+  ]
+}

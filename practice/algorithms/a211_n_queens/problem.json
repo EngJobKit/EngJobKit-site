@@ -1,0 +1,14 @@
+{
+  "id": "a211_n_queens",
+  "number": 211,
+  "title": "N-Queens",
+  "difficulty": "Hard",
+  "patterns": ["Backtracking", "Grids"],
+  "signature": "def solveNQueens(self, n: int) -> list[list[str]]:",
+  "compare": "unordered",
+  "foundations": [
+    "patterns/backtracking",
+    "complexity/recursion",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

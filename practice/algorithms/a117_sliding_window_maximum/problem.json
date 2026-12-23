@@ -1,0 +1,14 @@
+{
+  "id": "a117_sliding_window_maximum",
+  "number": 117,
+  "title": "Sliding Window Maximum",
+  "difficulty": "Hard",
+  "patterns": ["Sliding window", "Monotonic queue"],
+  "signature": "def maxSlidingWindow(self, nums: list[int], k: int) -> list[int]:",
+  "foundations": [
+    "patterns/sliding-window",
+    "patterns/stacks-and-monotonic-stacks",
+    "data-structures/stacks-and-queues",
+    "complexity/amortized-analysis"
+  ]
+}

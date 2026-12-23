@@ -1,0 +1,14 @@
+{
+  "id": "a56_merge_sorted_array",
+  "number": 56,
+  "title": "Merge Sorted Array",
+  "difficulty": "Easy",
+  "patterns": ["Two pointers", "Arrays"],
+  "signature": "def merge(self, nums1: list[int], m: int, nums2: list[int], n: int) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/arrays-and-strings",
+    "complexity/space-complexity"
+  ]
+}

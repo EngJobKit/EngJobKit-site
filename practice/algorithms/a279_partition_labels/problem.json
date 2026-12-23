@@ -1,0 +1,13 @@
+{
+  "id": "a279_partition_labels",
+  "number": 279,
+  "title": "Partition Labels",
+  "difficulty": "Medium",
+  "patterns": ["Greedy", "Hashing", "Intervals"],
+  "signature": "def partitionLabels(self, s: str) -> list[int]:",
+  "foundations": [
+    "patterns/greedy",
+    "patterns/intervals",
+    "patterns/running-state-in-one-pass"
+  ]
+}

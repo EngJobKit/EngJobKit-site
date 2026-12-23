@@ -1,0 +1,38 @@
+{
+  "id": "d13_file_sync",
+  "number": 13,
+  "title": "File storage and sync",
+  "prompt": "Design a file storage service that keeps a user's files in sync across all their devices.",
+  "hard_part": "Moving only changed bytes; syncing devices without losing an edit",
+  "building_blocks": [
+    "object storage",
+    "content-hashed chunks",
+    "change journal and cursors",
+    "long polling",
+    "conflicted copies"
+  ],
+  "key_points": [
+    "Split files into chunks named by their content hash, so uploads resume chunk by chunk, an edit moves only the changed chunks and identical chunks are stored once, and said when content-defined chunking beats fixed-size",
+    "Kept the file tree, versions and chunk lists in a strongly consistent metadata database sharded by namespace, and the bytes in object storage, committing a version only once all its chunks are stored",
+    "Recorded every change in a per-namespace journal with increasing sequence numbers, in the same transaction as the change, and had devices sync by cursor: fetch the changes after it, apply them, then save it",
+    "Used long polling or a push channel only to say that something changed, so a lost notification costs seconds, never data",
+    "Detected conflicting edits with a base revision on every commit and kept the losing edit as a conflicted copy, instead of overwriting it or merging opaque files",
+    "Made a shared folder its own namespace mounted into each member's tree, checked permissions on commits and chunk downloads, and handled a hot shared folder or storage cost (cold tiers, garbage collection of unreferenced chunks)"
+  ],
+  "foundations": [
+    "networking/long-polling",
+    "networking/websockets",
+    "networking/idempotency-keys",
+    "data/metadata-and-blobs",
+    "data/choosing-a-partition-key",
+    "data/optimistic-locking",
+    "data/version-vectors-and-siblings",
+    "data/hot-keys",
+    "building-blocks/estimation-and-benchmarks",
+    "building-blocks/presigned-url-uploads",
+    "building-blocks/multipart-and-resumable-uploads",
+    "building-blocks/keys-metadata-and-lifecycle",
+    "building-blocks/change-data-capture",
+    "reliability/naturally-idempotent-operations"
+  ]
+}

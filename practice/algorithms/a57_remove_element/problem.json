@@ -1,0 +1,15 @@
+{
+  "id": "a57_remove_element",
+  "number": 57,
+  "title": "Remove Element",
+  "difficulty": "Easy",
+  "patterns": ["Two pointers", "Arrays"],
+  "signature": "def removeElement(self, nums: list[int], val: int) -> int:",
+  "adapters": {"check": "arg0"},
+  "compare": "validator",
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/arrays-and-strings",
+    "complexity/reading-complexity-from-code"
+  ]
+}

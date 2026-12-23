@@ -1,0 +1,13 @@
+{
+  "id": "a273_best_time_to_buy_and_sell_stock_with_transaction_fee",
+  "number": 273,
+  "title": "Best Time to Buy and Sell Stock with Transaction Fee",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Running state"],
+  "signature": "def maxProfit(self, prices: list[int], fee: int) -> int:",
+  "foundations": [
+    "dynamic-programming/choosing-the-memo-key",
+    "patterns/running-state-in-one-pass",
+    "dynamic-programming/greedy-or-dp"
+  ]
+}

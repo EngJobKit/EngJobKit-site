@@ -1,0 +1,13 @@
+{
+  "id": "a91_kids_with_the_greatest_number_of_candies",
+  "number": 91,
+  "title": "Kids With the Greatest Number of Candies",
+  "difficulty": "Easy",
+  "patterns": ["Arrays"],
+  "signature": "def kidsWithCandies(self, candies: list[int], extraCandies: int) -> list[bool]:",
+  "foundations": [
+    "complexity/reading-complexity-from-code",
+    "approach/brute-force-first",
+    "data-structures/arrays-and-strings"
+  ]
+}

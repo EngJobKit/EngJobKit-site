@@ -1,0 +1,14 @@
+{
+  "id": "a215_meeting_rooms_ii",
+  "number": 215,
+  "title": "Meeting Rooms II",
+  "difficulty": "Medium",
+  "patterns": ["Intervals", "Heaps", "Sweep line"],
+  "signature": "def minMeetingRooms(self, intervals: list[list[int]]) -> int:",
+  "foundations": [
+    "patterns/intervals",
+    "data-structures/heaps",
+    "patterns/heaps-and-top-k",
+    "data-structures/sorting-and-searching"
+  ]
+}

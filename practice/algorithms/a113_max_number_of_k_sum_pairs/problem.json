@@ -1,0 +1,14 @@
+{
+  "id": "a113_max_number_of_k_sum_pairs",
+  "number": 113,
+  "title": "Max Number of K-Sum Pairs",
+  "difficulty": "Medium",
+  "patterns": ["Hashing", "Counting", "Two pointers"],
+  "signature": "def maxOperations(self, nums: list[int], k: int) -> int:",
+  "foundations": [
+    "patterns/hashing",
+    "patterns/two-pointers",
+    "patterns/greedy",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "a239_reconstruct_itinerary",
+  "number": 239,
+  "title": "Reconstruct Itinerary",
+  "difficulty": "Hard",
+  "patterns": ["Graphs", "DFS", "Backtracking"],
+  "signature": "def findItinerary(self, tickets: list[list[str]]) -> list[str]:",
+  "foundations": [
+    "patterns/graph-traversal",
+    "data-structures/graphs",
+    "patterns/backtracking",
+    "complexity/recursion"
+  ]
+}

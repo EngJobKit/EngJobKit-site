@@ -1,0 +1,13 @@
+{
+  "id": "a104_largest_number",
+  "number": 104,
+  "title": "Largest Number",
+  "difficulty": "Medium",
+  "patterns": ["Sorting", "Greedy", "Strings"],
+  "signature": "def largestNumber(self, nums: list[int]) -> str:",
+  "foundations": [
+    "patterns/greedy",
+    "data-structures/sorting-and-searching",
+    "data-structures/arrays-and-strings"
+  ]
+}

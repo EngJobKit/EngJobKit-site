@@ -1,0 +1,14 @@
+{
+  "id": "a110_trapping_rain_water",
+  "number": 110,
+  "title": "Trapping Rain Water",
+  "difficulty": "Hard",
+  "patterns": ["Two pointers", "Prefix sums", "Monotonic stack"],
+  "signature": "def trap(self, height: list[int]) -> int:",
+  "foundations": [
+    "patterns/two-pointers",
+    "patterns/running-state-in-one-pass",
+    "patterns/stacks-and-monotonic-stacks",
+    "patterns/prefix-sums-and-products"
+  ]
+}

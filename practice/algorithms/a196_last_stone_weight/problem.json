@@ -1,0 +1,13 @@
+{
+  "id": "a196_last_stone_weight",
+  "number": 196,
+  "title": "Last Stone Weight",
+  "difficulty": "Easy",
+  "patterns": ["Heaps", "Simulation"],
+  "signature": "def lastStoneWeight(self, stones: list[int]) -> int:",
+  "foundations": [
+    "data-structures/heaps",
+    "patterns/heaps-and-top-k",
+    "complexity/reading-complexity-from-code"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "a184_minimum_absolute_difference_in_bst",
+  "number": 184,
+  "title": "Minimum Absolute Difference in BST",
+  "difficulty": "Easy",
+  "patterns": ["Binary search trees", "DFS", "Running state"],
+  "signature": "def getMinimumDifference(self, root: TreeNode | None) -> int:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "data-structures/binary-search-trees",
+    "data-structures/tree-traversals",
+    "patterns/running-state-in-one-pass"
+  ]
+}

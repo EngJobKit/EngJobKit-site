@@ -1,0 +1,13 @@
+{
+  "id": "a293_minimum_flips_to_make_a_or_b_equal_to_c",
+  "number": 293,
+  "title": "Minimum Flips to Make a OR b Equal to c",
+  "difficulty": "Medium",
+  "patterns": ["Bit manipulation", "Greedy"],
+  "signature": "def minFlips(self, a: int, b: int, c: int) -> int:",
+  "foundations": [
+    "data-structures/bit-manipulation",
+    "approach/clarify-and-work-examples",
+    "patterns/greedy"
+  ]
+}

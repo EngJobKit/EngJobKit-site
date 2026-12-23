@@ -1,9 +1,10 @@
 # Algorithm problems
 
 Interview-style data structures and algorithms problems. Each one is a timed session: you write a
-`Solution` class in the editor, **Run** checks it against the examples, and **Submit** also runs
-the hidden tests. The review afterwards shows the hints and a full explanation with diagrams,
-which includes the commented reference solution.
+`Solution` class (or, for a class design, the class the problem names) in the editor, **Run**
+checks it against the examples, and **Submit** also runs the hidden tests. The review afterwards
+shows the hints and a full explanation with diagrams, which includes the commented reference
+solution.
 
 `foundations/` holds the study pages (approach, complexity, data structures, patterns, dynamic
 programming). [docs/writing-content.md](../docs/writing-content.md) covers the markdown, links
@@ -60,12 +61,12 @@ checks the markdown's diagrams.
 
 | Key | Meaning |
 |---|---|
-| `id` | the folder name: `a` + two-digit number + `_` + snake_case title |
+| `id` | the folder name: `a` + the number, at least two digits (`a07`, `a42`, `a215`) + `_` + snake_case title |
 | `number` | position in the list |
 | `difficulty` | `Easy`, `Medium` or `Hard`. Sets the time target: 20, 30 or 40 minutes |
 | `minutes` | optional: override the time target |
 | `patterns` | short tags shown on the card ("Hashing", "Two pointers", "Dynamic programming") |
-| `signature` | the method the solver writes, exactly as it appears in the Python starter code. The Java and C++ versions are generated from its types, so use only `int`, `float`, `bool`, `str`, `list[...]`, `tuple[...]`, `X \| None`, `ListNode`, `TreeNode` and `Node` (built-in spellings: not `typing.List`/`Optional`, which the linter flags) |
+| `signature` | the method the solver writes (a class design lists `methods` instead: see "Class designs"), exactly as it appears in the Python starter code. The Java and C++ versions are generated from its types, so use only `int`, `float`, `bool`, `str`, `list[...]`, `tuple[...]`, `X \| None`, `ListNode`, `TreeNode` and `Node` (built-in spellings: not `typing.List`/`Optional`, which the linter flags) |
 | `java_return` | optional: the Java return type, when the generated one isn't the usual choice. A list of numbers returns an array and other lists a `List`, so interval problems set `"int[][]"` |
 | `records` | optional: a Java record for each tuple type, which Java doesn't have: `{"tuple[int, list[str]]": "Sample(timestamp, stack)"}`. C++ uses `pair` and `tuple`. The build says when one is missing |
 | `adapters` | optional: linked list, tree and graph arguments (below) |
@@ -206,6 +207,85 @@ def naive(values):
   test without a `limit_ms`, so a large test without a limit needs a `brute()` that finishes on
   it (polynomial, not exponential).
 - Values must be JSON: lists, numbers, strings, booleans, `None`. Tuples become lists.
+
+## Class designs
+
+Some problems ask for a whole class instead of one method: LRU Cache, Min Stack, Implement Trie.
+problem.json names the class and lists every method's signature, `__init__` first, in place of
+`signature` (and without `adapters` or `java_return`):
+
+```json
+{
+  "id": "a294_min_stack",
+  "number": 294,
+  "title": "Min Stack",
+  "difficulty": "Medium",
+  "patterns": ["Design", "Stacks"],
+  "class_name": "MinStack",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def push(self, val: int) -> None:",
+    "def pop(self) -> None:",
+    "def top(self) -> int:",
+    "def getMin(self) -> int:"
+  ],
+  "foundations": ["data-structures/stacks-and-queues"]
+}
+```
+
+- Annotate every parameter and give every return type (`-> None` when it returns nothing): the
+  Java and C++ classes are generated from them. Arguments and results are plain values (numbers,
+  strings, lists of them); a `ListNode`, `TreeNode` or `Node` argument is built from its list
+  form, as for a single method.
+- `java_returns` is optional: `{"method": "Java type"}`, like `java_return` for one method (an
+  interval list as `"int[][]"`).
+- Each call's result is compared exactly.
+
+A test is a sequence of calls on one new object, written as LeetCode writes them: the first call
+constructs the class, and `expect` has one entry per call, `None` for the constructor and for
+methods that return nothing.
+
+```python
+SHOWN = [
+    {
+        "name": "Example 1",
+        "ops": [["MinStack"], ["push", 5], ["push", 2], ["getMin"], ["pop"], ["getMin"]],
+        "expect": [None, None, None, 2, None, 5],
+    },
+]
+
+HIDDEN = [
+    [["MinStack"], ["push", -1], ["top"], ["getMin"]],  # a bare list of calls works too
+    {"name": "20,000 calls", "ops": many_calls(20_000, seed=1), "limit_ms": 1000},
+]
+
+
+def random_cases(rng: random.Random):
+    """Short random call sequences (yield lists of calls), each checked against Brute."""
+    for _ in range(200):
+        yield many_calls(rng.randint(1, 30), seed=rng.random())
+
+
+class Brute:
+    """Obviously correct, slow is fine: the same methods, the simplest way."""
+
+    ...
+
+
+class Naive:
+    """Optional: the plausible but too-slow class. Every limit_ms test must reject it (without
+    Naive, Brute is used)."""
+
+    ...
+```
+
+- A test's `limit_ms` covers the time all its calls take together.
+- A call sequence must be valid: no `pop()` on an empty stack unless the statement says what
+  happens. Generate sequences that track the state, as the solver's class would.
+- Keep a time-limited test to about 20,000 to 30,000 calls (LeetCode's usual bound), and its JSON
+  under about 100 KB like any other test.
+- The session's examples table lists each call with its expected result, and a failing test
+  shows each call's result next to the expected one.
 
 ## The markdown files
 

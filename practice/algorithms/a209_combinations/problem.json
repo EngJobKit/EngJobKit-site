@@ -1,0 +1,14 @@
+{
+  "id": "a209_combinations",
+  "number": 209,
+  "title": "Combinations",
+  "difficulty": "Medium",
+  "patterns": ["Backtracking"],
+  "signature": "def combine(self, n: int, k: int) -> list[list[int]]:",
+  "compare": "unordered_nested",
+  "foundations": [
+    "patterns/backtracking",
+    "complexity/recursion",
+    "complexity/common-complexities"
+  ]
+}

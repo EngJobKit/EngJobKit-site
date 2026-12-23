@@ -1,0 +1,15 @@
+{
+  "id": "a242_alien_dictionary",
+  "number": 242,
+  "title": "Alien Dictionary",
+  "difficulty": "Hard",
+  "patterns": ["Graphs", "Topological sort", "Strings"],
+  "signature": "def alienOrder(self, words: list[str]) -> str:",
+  "compare": "validator",
+  "foundations": [
+    "patterns/topological-sort-and-cycles",
+    "data-structures/graphs",
+    "patterns/graph-traversal",
+    "data-structures/arrays-and-strings"
+  ]
+}

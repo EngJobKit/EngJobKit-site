@@ -1,0 +1,13 @@
+{
+  "id": "a88_equal_row_and_column_pairs",
+  "number": 88,
+  "title": "Equal Row and Column Pairs",
+  "difficulty": "Medium",
+  "patterns": ["Hashing", "Counting", "Grids"],
+  "signature": "def equalPairs(self, grid: list[list[int]]) -> int:",
+  "foundations": [
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets",
+    "complexity/reading-complexity-from-code"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "a241_swim_in_rising_water",
+  "number": 241,
+  "title": "Swim in Rising Water",
+  "difficulty": "Hard",
+  "patterns": ["Shortest paths", "Heaps", "Binary search on the answer"],
+  "signature": "def swimInWater(self, grid: list[list[int]]) -> int:",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "patterns/binary-search",
+    "data-structures/heaps",
+    "data-structures/union-find"
+  ]
+}

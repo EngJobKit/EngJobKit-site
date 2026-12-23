@@ -1,0 +1,13 @@
+{
+  "id": "a80_unique_number_of_occurrences",
+  "number": 80,
+  "title": "Unique Number of Occurrences",
+  "difficulty": "Easy",
+  "patterns": ["Hashing", "Counting"],
+  "signature": "def uniqueOccurrences(self, arr: list[int]) -> bool:",
+  "foundations": [
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets",
+    "complexity/input-size-tells-you-the-target"
+  ]
+}

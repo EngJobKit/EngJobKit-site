@@ -1,0 +1,13 @@
+{
+  "id": "a141_find_minimum_in_rotated_sorted_array",
+  "number": 141,
+  "title": "Find Minimum in Rotated Sorted Array",
+  "difficulty": "Medium",
+  "patterns": ["Binary search"],
+  "signature": "def findMin(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/binary-search",
+    "data-structures/sorting-and-searching",
+    "approach/test-it"
+  ]
+}

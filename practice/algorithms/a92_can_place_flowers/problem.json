@@ -1,0 +1,13 @@
+{
+  "id": "a92_can_place_flowers",
+  "number": 92,
+  "title": "Can Place Flowers",
+  "difficulty": "Easy",
+  "patterns": ["Greedy", "Arrays"],
+  "signature": "def canPlaceFlowers(self, flowerbed: list[int], n: int) -> bool:",
+  "foundations": [
+    "patterns/greedy",
+    "patterns/running-state-in-one-pass",
+    "approach/clarify-and-work-examples"
+  ]
+}

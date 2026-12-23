@@ -1,0 +1,13 @@
+{
+  "id": "a232_minimum_genetic_mutation",
+  "number": 232,
+  "title": "Minimum Genetic Mutation",
+  "difficulty": "Medium",
+  "patterns": ["BFS", "Hashing", "Strings"],
+  "signature": "def minMutation(self, startGene: str, endGene: str, bank: list[str]) -> int:",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "patterns/graph-traversal",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

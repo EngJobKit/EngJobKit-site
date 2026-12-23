@@ -1,0 +1,13 @@
+{
+  "id": "a70_zigzag_conversion",
+  "number": 70,
+  "title": "Zigzag Conversion",
+  "difficulty": "Medium",
+  "patterns": ["Strings", "Simulation"],
+  "signature": "def convert(self, s: str, numRows: int) -> str:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "approach/clarify-and-work-examples",
+    "approach/test-it"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "a235_reorder_routes_to_make_all_paths_lead_to_the_city_zero",
+  "number": 235,
+  "title": "Reorder Routes to Make All Paths Lead to the City Zero",
+  "difficulty": "Medium",
+  "patterns": ["Graphs", "BFS", "Trees"],
+  "signature": "def minReorder(self, n: int, connections: list[list[int]]) -> int:",
+  "foundations": [
+    "patterns/graph-traversal",
+    "data-structures/graphs",
+    "patterns/bfs-by-levels-and-shortest-paths"
+  ]
+}

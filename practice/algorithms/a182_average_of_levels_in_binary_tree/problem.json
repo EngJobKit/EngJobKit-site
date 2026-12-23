@@ -1,0 +1,15 @@
+{
+  "id": "a182_average_of_levels_in_binary_tree",
+  "number": 182,
+  "title": "Average of Levels in Binary Tree",
+  "difficulty": "Easy",
+  "patterns": ["Trees", "BFS"],
+  "signature": "def averageOfLevels(self, root: TreeNode | None) -> list[float]:",
+  "adapters": {"args": ["tree"]},
+  "compare": "validator",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "data-structures/tree-traversals",
+    "data-structures/stacks-and-queues"
+  ]
+}

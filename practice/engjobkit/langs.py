@@ -20,6 +20,11 @@ A problem can name its tuple types for Java, which has none: problem.json's
 sku, int qty)` (C++ uses std::pair and std::tuple). An algorithm problem can also set
 `"java_return"` to the Java return type when the usual one (an array for a list of numbers, a List
 otherwise) isn't the conventional choice, e.g. `"int[][]"` for interval lists.
+
+An algorithm problem can instead be a class design (LRU Cache, Min Stack): problem.json names the
+class and lists its methods' signatures, `__init__` first, and each test constructs the class and
+calls its methods in turn. `"java_returns": {"getNewsFeed": "List<Integer>"}` sets a method's Java
+return type there.
 """
 
 from __future__ import annotations
@@ -137,7 +142,7 @@ def mark_wide(t: Type, value) -> None:
     if isinstance(value, dict) and set(value) == {"__tuple__"}:
         value = value["__tuple__"]
     if t.kind == "int" and isinstance(value, int) and not isinstance(value, bool):
-        t.wide = t.wide or abs(value) > INT32_MAX
+        t.wide = t.wide or not -INT32_MAX - 1 <= value <= INT32_MAX
     elif t.kind == "optional":
         mark_wide(t.args[0], value)
     elif t.kind == "list" and isinstance(value, list):
@@ -201,22 +206,32 @@ class Spec:
     check_arg0: bool = False  # algo: compare the first argument after the call
     first_test: dict | None = None  # the example scratch starts from
     levels: tuple[int, ...] = ()
+    ctor: Method | None = None  # a class design's constructor (its tests pass "init" arguments)
+    java_returns: dict[str, str] = field(default_factory=dict)  # a class design's Java returns
 
     def methods_up_to(self, level: int | None) -> list[Method]:
         return [m for m in self.methods if level is None or (m.level or 0) <= level]
 
     @property
+    def design(self) -> bool:
+        return self.ctor is not None
+
+    @property
+    def all_methods(self) -> list[Method]:
+        return ([self.ctor] if self.ctor else []) + self.methods
+
+    @property
     def node_kinds(self) -> list[str]:
         """The node types the problem uses, in a fixed order."""
-        used = {t.kind for m in self.methods for p in m.params for t in walk(p.type)}
-        used |= {t.kind for m in self.methods for t in walk(m.ret)}
+        used = {t.kind for m in self.all_methods for p in m.params for t in walk(p.type)}
+        used |= {t.kind for m in self.all_methods for t in walk(m.ret)}
         return [k for k in ("listnode", "treenode", "node") if k in used]
 
     @property
     def tuple_types(self) -> list[Type]:
         """Each distinct tuple type, innermost first, by its Python spelling."""
         seen: dict[str, Type] = {}
-        for m in self.methods:
+        for m in self.all_methods:
             for t in [*(p.type for p in m.params), m.ret]:
                 for sub in reversed(list(walk(t))):
                     if sub.kind == "tuple":
@@ -264,8 +279,55 @@ def coding_spec(problem, stubs: dict, tests: list[dict], meta: dict) -> Spec:
     return spec
 
 
+def _constructor(signature: str) -> Method:
+    """A class design's __init__, which has no return annotation."""
+    node = ast.parse(signature.strip() + "\n    pass\n").body[0]
+    if not isinstance(node, ast.FunctionDef) or node.name != "__init__":
+        raise LangError(f"a class design's first method must be __init__: {signature!r}")
+    params = []
+    for arg in node.args.args[1:]:
+        if arg.annotation is None:
+            raise LangError(f"__init__: parameter {arg.arg} has no type annotation")
+        params.append(Param(arg.arg, parse_type(ast.unparse(arg.annotation))))
+    return Method("__init__", params, Type("none"))
+
+
+def design_spec(problem, cases: list[dict], meta: dict) -> Spec:
+    """A class design: its constructor and methods, and its test cases (shown first), each a
+    list of calls [[ClassName, *init args], [method, *args], ...] with results [None, ...]."""
+    init, *rest = problem.methods
+    ctor = _constructor(init)
+    methods = _methods_from_source("".join(sig.strip() + "\n    pass\n" for sig in rest), None)
+    by_name = {m.name: m for m in methods}
+    for case in cases:
+        (_, *init_args), *calls = case["ops"]
+        for param, value in zip(ctor.params, init_args, strict=False):
+            mark_wide(param.type, value)
+        for (name, *args), expect in zip(calls, case["expect"][1:], strict=False):
+            method = by_name.get(name)
+            if method is None:
+                raise LangError(f"{problem.id}: a test calls {name}, which the class doesn't have")
+            for param, value in zip(method.params, args, strict=False):
+                mark_wide(param.type, value)
+            mark_wide(method.ret, expect)
+    spec = Spec(
+        track="algo",
+        id=problem.id,
+        class_name=problem.class_name,
+        methods=methods,
+        records=_records(meta.get("records")),
+        java_returns=dict(meta.get("java_returns") or {}),
+        first_test=cases[0] if cases else None,
+        ctor=ctor,
+    )
+    _check_records(spec)
+    return spec
+
+
 def algo_spec(problem, cases: list[dict], meta: dict) -> Spec:
     """An algorithm problem: one method on Solution, and its test cases (shown first)."""
+    if getattr(problem, "is_design", False):
+        return design_spec(problem, cases, meta)
     (method,) = _methods_from_source(problem.signature.strip() + "\n    pass\n", None)
     kinds = list((problem.adapters or {}).get("args") or [])
     for param, kind in zip(method.params, kinds, strict=False):
@@ -320,6 +382,12 @@ def ident(name: str, keywords: frozenset[str]) -> str:
 def obj_name(class_name: str) -> str:
     """FileStore -> fileStore (the variable the scratch and tests views use)."""
     return class_name[:1].lower() + class_name[1:]
+
+
+def design_var(class_name: str) -> str:
+    """A class design's scratch variable: MinStack -> minStack, LRUCache -> lruCache."""
+    first, *rest = re.split(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", class_name)
+    return first.lower() + "".join(rest)
 
 
 def decode(value):
@@ -494,7 +562,9 @@ class JavaGen:
         return t.kind in SCALARS or t.is_node or (t.kind == "list" and self.arrayable(t.args[0]))
 
     def ret_type(self, m: Method) -> str:
-        if self.spec.java_return:
+        if m.name in self.spec.java_returns:
+            return self.spec.java_returns[m.name]
+        if self.spec.java_return and not self.spec.design:
             return self.spec.java_return
         return self.type(m.ret, "return")
 
@@ -543,6 +613,10 @@ class JavaGen:
         if spec.track == "coding":
             out += [f"    public {spec.class_name}() {{", "    }", ""]
             out.append(self.level_stubs(1).rstrip("\n"))
+        elif spec.design:
+            params = ", ".join(f"{self.type(p.type)} {self.name(p.name)}" for p in spec.ctor.params)
+            out += [f"    public {spec.class_name}({params}) {{", "    }"]
+            out += ["\n" + self.method_stub(m).rstrip("\n") for m in spec.methods]
         else:
             (m,) = spec.methods
             out += [f"    {self.signature(m)} {{", f"        {JAVA_STUB_BODY}", "    }"]
@@ -620,6 +694,27 @@ class JavaGen:
                     )
                 else:
                     body.append(f"        {call};")
+        elif spec.design and first:
+            by_name = {m.name: m for m in spec.methods}
+            (_, *init), *calls = first["ops"]
+            body.append(
+                "        // The first example. Until you implement the methods, they throw."
+            )
+            values = ", ".join(
+                self.literal(p.type, a) for p, a in zip(spec.ctor.params, init, strict=True)
+            )
+            obj = design_var(spec.class_name)
+            body.append(f"        {spec.class_name} {obj} = new {spec.class_name}({values});")
+            for (name, *args), expect in zip(calls, first["expect"][1:], strict=True):
+                m = by_name[name]
+                call = self.call(obj, m, args)
+                if m.ret.kind == "none":
+                    body.append(f"        {call};")
+                else:
+                    shown = json.dumps(decode(expect))
+                    body.append(
+                        f"        System.out.println(Helpers.show({call}));  // expected: {shown}"
+                    )
         elif spec.track == "algo" and first:
             (m,) = spec.methods
             for p, value in zip(m.params, first["args"], strict=True):
@@ -858,7 +953,17 @@ class JavaGen:
                 lines.append(f"{pad}return {JAVA_PLAIN.get(m.ret.kind, '')}(r);")
             lines.append("                }")
             cases.append("\n".join(lines))
-        return JAVA_HARNESS.format(cls=spec.class_name, cases="\n".join(cases))
+        create = [f"                return new {spec.class_name}();"]
+        if spec.design:
+            create = [
+                f"                {self.type(p.type)} a{i} = {self.decoder(p.type, 'param', f'a.get({i})')};"
+                for i, p in enumerate(spec.ctor.params)
+            ]
+            args = ", ".join(f"a{i}" for i in range(len(spec.ctor.params)))
+            create.append(f"                return new {spec.class_name}({args});")
+        return JAVA_HARNESS.format(
+            cls=spec.class_name, cases="\n".join(cases), create="\n".join(create)
+        )
 
 
 JAVA_LIST_ADAPT = """    static ListNode toList(Object v) {
@@ -977,8 +1082,8 @@ JAVA_HARNESS = """import java.util.*;
 public class SweMain {{
     public static void main(String[] args) {{
         SweRun.run(new SweRun.Target() {{
-            public Object create() {{
-                return new {cls}();
+            public Object create(List<Object> a) {{
+{create}
             }}
 
             public Object step(Object self, String name, List<Object> a, SweRun.Clock clock) {{
@@ -1113,6 +1218,11 @@ class CppGen:
         if spec.track == "coding":
             out += [f"    {spec.class_name}() {{", "    }", ""]
             out.append(self.level_stubs(1).rstrip("\n"))
+        elif spec.design:
+            params = ", ".join(self.param(p) for p in spec.ctor.params)
+            out += [f"    {spec.class_name}({params}) {{", "    }"]
+            for m in spec.methods:
+                out += ["", *self.body(m)]
         else:
             out += self.body(spec.methods[0])
         out.append("};")
@@ -1183,6 +1293,41 @@ class CppGen:
                     body.append(f"    cout << show({call}) << endl;  // expected: {expect}")
                 else:
                     body.append(f"    {call};")
+        elif spec.design and first:
+            by_name = {m.name: m for m in spec.methods}
+            (_, *init), *calls = first["ops"]
+            body.append(
+                "    // The first example. The stubs return empty values until you write them."
+            )
+            taken: set[str] = set()
+
+            def values(params: list[Param], args: list) -> str:
+                # A list argument is a `vector<...>&`, which a braced list can't bind to: name it.
+                out = []
+                for p, a in zip(params, args, strict=True):
+                    if p.type.kind != "list":
+                        out.append(self.arg(p.type, a))
+                        continue
+                    var, n = self.name(p.name), 2
+                    while var in taken:
+                        var, n = f"{self.name(p.name)}{n}", n + 1
+                    taken.add(var)
+                    body.append(f"    {self.type(p.type)} {var} = {self.literal(p.type, a)};")
+                    out.append(var)
+                return ", ".join(out)
+
+            obj = design_var(spec.class_name)
+            taken.add(obj)
+            made = values(spec.ctor.params, init)
+            body.append(f"    {spec.class_name} {obj}{'(' + made + ')' if made else ''};")
+            for (name, *args), expect in zip(calls, first["expect"][1:], strict=True):
+                m = by_name[name]
+                call = f"{obj}.{self.name(m.name)}({values(m.params, args)})"
+                if m.ret.kind == "none":
+                    body.append(f"    {call};")
+                else:
+                    shown = json.dumps(decode(expect))
+                    body.append(f"    cout << show({call}) << endl;  // expected: {shown}")
         elif spec.track == "algo" and first:
             (m,) = spec.methods
             for p, value in zip(m.params, first["args"], strict=True):
@@ -1276,7 +1421,17 @@ class CppGen:
                 lines.append(f"        return step.call([&] {{ return {call}; }});")
             lines.append("    }")
             cases.append("\n".join(lines))
-        return CPP_HARNESS.format(cls=spec.class_name, cases="\n".join(cases))
+        create = [f"    return new {spec.class_name}();"]
+        if spec.design:
+            create = []
+            for i, p in enumerate(spec.ctor.params):
+                cpp = self.std_type(p.type)
+                create.append(f"    {cpp} a{i} = swe::from_json<{cpp}>(a[{i}]);")
+            args = ", ".join(f"a{i}" for i in range(len(spec.ctor.params)))
+            create.append(f"    return new {spec.class_name}({args});")
+        return CPP_HARNESS.format(
+            cls=spec.class_name, cases="\n".join(cases), create="\n".join(create)
+        )
 
 
 CPP_HARNESS = """// The test harness (generated): swe::run reads the tests and calls swe_step for each call.
@@ -1289,8 +1444,13 @@ static void swe_step({cls}& o, const std::string& name, const swe::Json& a, swe:
     step.unknown(name);
 }}
 
+// A fresh instance for each test, made with the test's "init" arguments (a class design's).
+static {cls}* swe_create([[maybe_unused]] const swe::Json& a) {{
+{create}
+}}
+
 int main() {{
-    return swe::run<{cls}>(swe_step);
+    return swe::run<{cls}>(swe_step, swe_create);
 }}
 """
 
@@ -1317,14 +1477,14 @@ def coding_bundle(spec: Spec, shown_by_level: dict[int, list[dict]]) -> dict:
 
 def algo_bundle(spec: Spec) -> dict:
     out = {}
-    (m,) = spec.methods
     for lang, gen in generators(spec).items():
         out[lang] = {
             "file": gen.file_name,
             "starter_code": gen.starter_code(),
             "scratch_starter": gen.scratch_starter(),
-            "signature": gen.signature(m),
-            "names": {m.name: gen.name(m.name)},
+            # The method to write; a class design shows its class instead (the starter has it).
+            "signature": None if spec.design else gen.signature(spec.methods[0]),
+            "names": {m.name: gen.name(m.name) for m in spec.methods},
         }
     return out
 

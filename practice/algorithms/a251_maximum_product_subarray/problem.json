@@ -1,0 +1,13 @@
+{
+  "id": "a251_maximum_product_subarray",
+  "number": 251,
+  "title": "Maximum Product Subarray",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Running state"],
+  "signature": "def maxProduct(self, nums: list[int]) -> int:",
+  "foundations": [
+    "dynamic-programming/one-dimensional-dp",
+    "patterns/running-state-in-one-pass",
+    "dynamic-programming/choosing-the-memo-key"
+  ]
+}

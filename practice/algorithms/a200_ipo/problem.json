@@ -1,0 +1,14 @@
+{
+  "id": "a200_ipo",
+  "number": 200,
+  "title": "IPO",
+  "difficulty": "Hard",
+  "patterns": ["Heaps", "Greedy", "Sorting"],
+  "signature": "def findMaximizedCapital(self, k: int, w: int, profits: list[int], capital: list[int]) -> int:",
+  "foundations": [
+    "patterns/heaps-and-top-k",
+    "patterns/greedy",
+    "data-structures/heaps",
+    "data-structures/sorting-and-searching"
+  ]
+}

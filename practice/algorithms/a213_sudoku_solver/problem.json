@@ -1,0 +1,15 @@
+{
+  "id": "a213_sudoku_solver",
+  "number": 213,
+  "title": "Sudoku Solver",
+  "difficulty": "Hard",
+  "patterns": ["Backtracking", "Hashing", "Grids"],
+  "signature": "def solveSudoku(self, board: list[list[str]]) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "patterns/backtracking",
+    "data-structures/hash-maps-and-sets",
+    "data-structures/bit-manipulation",
+    "complexity/recursion"
+  ]
+}

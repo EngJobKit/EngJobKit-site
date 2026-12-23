@@ -1,0 +1,14 @@
+{
+  "id": "a90_next_permutation",
+  "number": 90,
+  "title": "Next Permutation",
+  "difficulty": "Medium",
+  "patterns": ["Two pointers", "Arrays"],
+  "signature": "def nextPermutation(self, nums: list[int]) -> None:",
+  "adapters": {"check": "arg0"},
+  "foundations": [
+    "patterns/two-pointers",
+    "patterns/backtracking",
+    "approach/clarify-and-work-examples"
+  ]
+}

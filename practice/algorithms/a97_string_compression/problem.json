@@ -1,0 +1,15 @@
+{
+  "id": "a97_string_compression",
+  "number": 97,
+  "title": "String Compression",
+  "difficulty": "Medium",
+  "patterns": ["Two pointers", "Strings"],
+  "signature": "def compress(self, chars: list[str]) -> int:",
+  "adapters": {"check": "arg0"},
+  "compare": "validator",
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/arrays-and-strings",
+    "complexity/space-complexity"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "a174_serialize_and_deserialize_binary_tree",
+  "number": 174,
+  "title": "Serialize and Deserialize Binary Tree",
+  "difficulty": "Hard",
+  "patterns": ["Trees", "DFS", "Parsing"],
+  "signature": "def roundTrip(self, root: TreeNode | None) -> TreeNode | None:",
+  "adapters": {"args": ["tree"], "result": "tree"},
+  "foundations": [
+    "data-structures/tree-traversals",
+    "complexity/recursion",
+    "complexity/reading-complexity-from-code",
+    "data-structures/stacks-and-queues"
+  ]
+}

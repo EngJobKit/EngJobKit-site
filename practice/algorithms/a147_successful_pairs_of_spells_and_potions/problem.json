@@ -1,0 +1,13 @@
+{
+  "id": "a147_successful_pairs_of_spells_and_potions",
+  "number": 147,
+  "title": "Successful Pairs of Spells and Potions",
+  "difficulty": "Medium",
+  "patterns": ["Sorting", "Binary search", "Two pointers"],
+  "signature": "def successfulPairs(self, spells: list[int], potions: list[int], success: int) -> list[int]:",
+  "foundations": [
+    "patterns/binary-search",
+    "data-structures/sorting-and-searching",
+    "complexity/input-size-tells-you-the-target"
+  ]
+}

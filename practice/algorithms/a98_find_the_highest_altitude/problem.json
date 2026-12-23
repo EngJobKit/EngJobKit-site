@@ -1,0 +1,13 @@
+{
+  "id": "a98_find_the_highest_altitude",
+  "number": 98,
+  "title": "Find the Highest Altitude",
+  "difficulty": "Easy",
+  "patterns": ["Prefix sums", "Running state"],
+  "signature": "def largestAltitude(self, gain: list[int]) -> int:",
+  "foundations": [
+    "patterns/prefix-sums-and-products",
+    "patterns/running-state-in-one-pass",
+    "complexity/reading-complexity-from-code"
+  ]
+}

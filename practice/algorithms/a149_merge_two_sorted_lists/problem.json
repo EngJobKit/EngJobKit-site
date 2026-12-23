@@ -1,0 +1,14 @@
+{
+  "id": "a149_merge_two_sorted_lists",
+  "number": 149,
+  "title": "Merge Two Sorted Lists",
+  "difficulty": "Easy",
+  "patterns": ["Linked lists", "Two pointers"],
+  "signature": "def mergeTwoLists(self, list1: ListNode | None, list2: ListNode | None) -> ListNode | None:",
+  "adapters": {"args": ["listnode", "listnode"], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "patterns/two-pointers",
+    "data-structures/linked-lists"
+  ]
+}

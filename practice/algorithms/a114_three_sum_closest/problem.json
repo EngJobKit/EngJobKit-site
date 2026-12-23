@@ -1,0 +1,13 @@
+{
+  "id": "a114_three_sum_closest",
+  "number": 114,
+  "title": "3Sum Closest",
+  "difficulty": "Medium",
+  "patterns": ["Two pointers", "Sorting"],
+  "signature": "def threeSumClosest(self, nums: list[int], target: int) -> int:",
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/sorting-and-searching",
+    "approach/brute-force-first"
+  ]
+}

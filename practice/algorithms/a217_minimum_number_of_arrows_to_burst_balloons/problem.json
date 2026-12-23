@@ -1,0 +1,13 @@
+{
+  "id": "a217_minimum_number_of_arrows_to_burst_balloons",
+  "number": 217,
+  "title": "Minimum Number of Arrows to Burst Balloons",
+  "difficulty": "Medium",
+  "patterns": ["Intervals", "Greedy", "Sorting"],
+  "signature": "def findMinArrowShots(self, points: list[list[int]]) -> int:",
+  "foundations": [
+    "patterns/intervals",
+    "patterns/greedy",
+    "data-structures/sorting-and-searching"
+  ]
+}

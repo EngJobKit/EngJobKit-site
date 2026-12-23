@@ -1,0 +1,31 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+class Solution {
+public:
+    int maximalSquare(vector<vector<string>>& matrix) {
+        // side(r, c) = the side of the largest all-"1" square whose bottom-right corner is (r, c):
+        // 1 + min(above, left, up-left) for a "1" cell, 0 for a "0" cell.
+        // One row of values is enough. side[c + 1] holds column c (side[0] is a zero column left
+        // of the grid); before it is overwritten it is the value above, side[c] is already the
+        // value to the left, and upLeft is the old side[c], saved before it changed.
+        int cols = matrix[0].size();
+        vector<int> side(cols + 1, 0);
+        int best = 0;
+
+        for (const vector<string>& row : matrix) {
+            int upLeft = 0;  // left of column 0 is outside the grid
+            for (int c = 0; c < cols; c++) {
+                int above = side[c + 1];
+                if (row[c] == "1") {
+                    side[c + 1] = 1 + min({above, side[c], upLeft});
+                    best = max(best, side[c + 1]);
+                } else {
+                    side[c + 1] = 0;
+                }
+                upLeft = above;
+            }
+        }
+        return best * best;  // the area, not the side
+    }
+};

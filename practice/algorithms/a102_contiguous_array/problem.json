@@ -1,0 +1,13 @@
+{
+  "id": "a102_contiguous_array",
+  "number": 102,
+  "title": "Contiguous Array",
+  "difficulty": "Medium",
+  "patterns": ["Prefix sums", "Hashing"],
+  "signature": "def findMaxLength(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/prefix-sums-and-products",
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

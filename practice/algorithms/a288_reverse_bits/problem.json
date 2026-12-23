@@ -1,0 +1,13 @@
+{
+  "id": "a288_reverse_bits",
+  "number": 288,
+  "title": "Reverse Bits",
+  "difficulty": "Easy",
+  "patterns": ["Bit manipulation"],
+  "signature": "def reverseBits(self, n: int) -> int:",
+  "foundations": [
+    "data-structures/bit-manipulation",
+    "approach/clarify-and-work-examples",
+    "approach/test-it"
+  ]
+}

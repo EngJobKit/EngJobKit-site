@@ -1,0 +1,14 @@
+{
+  "id": "a72_text_justification",
+  "number": 72,
+  "title": "Text Justification",
+  "difficulty": "Hard",
+  "patterns": ["Strings", "Greedy", "Simulation"],
+  "signature": "def fullJustify(self, words: list[str], maxWidth: int) -> list[str]:",
+  "foundations": [
+    "patterns/greedy",
+    "data-structures/arrays-and-strings",
+    "approach/clarify-and-work-examples",
+    "approach/test-it"
+  ]
+}

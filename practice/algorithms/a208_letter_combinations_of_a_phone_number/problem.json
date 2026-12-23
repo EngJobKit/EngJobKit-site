@@ -1,0 +1,14 @@
+{
+  "id": "a208_letter_combinations_of_a_phone_number",
+  "number": 208,
+  "title": "Letter Combinations of a Phone Number",
+  "difficulty": "Medium",
+  "patterns": ["Backtracking", "Strings"],
+  "signature": "def letterCombinations(self, digits: str) -> list[str]:",
+  "compare": "unordered",
+  "foundations": [
+    "patterns/backtracking",
+    "complexity/recursion",
+    "data-structures/arrays-and-strings"
+  ]
+}

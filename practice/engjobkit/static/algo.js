@@ -47,6 +47,8 @@ function py(value) {
 // Test data as the session's language writes it: Python's repr, else [1, 2], "text", null, true.
 const valueText = (language, value) => (language === "python" ? py(value) : literal(value));
 const argsText = (language, params, args) => args.map((a, i) => `${params[i] ?? `arg${i + 1}`} = ${valueText(language, a)}`).join(", ");
+// One call of a class design's test, [name, ...args], as name(args).
+const callText = (language, [name, ...args]) => `${name}(${args.map((a) => valueText(language, a)).join(", ")})`;
 
 function resultLabel(part, limit) {
   if (part.solved) return '<span class="pass">✓ Solved</span>';
@@ -339,7 +341,7 @@ export async function renderAlgoSession(sessionId) {
         <div class="scroll" data-statement>
           <div class="statement">
             <div class="level-meta">#${p.number} · ${p.minutes}-minute session · implement
-              <code>${esc(session.signature ?? `Solution.${p.method}`)}</code> in class <code>Solution</code></div>
+              ${p.design ? `class <code>${esc(p.method)}</code>` : `<code>${esc(session.signature ?? `Solution.${p.method}`)}</code> in class <code>Solution</code>`}</div>
             <h2>${esc(p.title)}</h2>
             ${languageNote(language)}
             <div class="md">${session.statement_html}</div>
@@ -613,10 +615,27 @@ export async function renderAlgoSession(sessionId) {
 
   function renderExamples() {
     const intro = "<kbd>Ctrl+↵</kbd> <strong>Run</strong> checks these examples in full. <kbd>Ctrl+⇧+↵</kbd> <strong>Submit</strong> adds the hidden tests (counts only); pass them all to solve it.";
+    if (p.design) {
+      // Each example is a sequence of calls on one object, the first one constructing it.
+      const tables = session.examples.map((e) => `<div class="block-label">${esc(e.name)}</div>${callsTable(e)}`).join("");
+      return `<p class="faint" style="margin:0 0 10px">${intro}</p>${tables}`;
+    }
     const rows = session.examples.map((e) => `<tr><td>${esc(e.name)}</td>
       <td class="call">${esc(args(e.args))}</td><td>${esc(valueText(language, e.expect))}</td></tr>`).join("");
     return `<p class="faint" style="margin:0 0 10px">${intro}</p>
       <table class="steps"><tr><th>Example</th><th>Input</th><th>Expected</th></tr>${rows}</table>`;
+  }
+
+  // A class design's example as a table of calls, with each call's result once a run has one.
+  function callsTable(ex, result) {
+    const rows = (ex?.ops ?? []).map((op, i) => {
+      if (i === 0) return `<tr><td class="call">${esc(callText(language, op))}</td><td class="faint">constructs it</td>${result ? "<td></td>" : ""}</tr>`;
+      const step = result?.steps?.[i - 1];
+      const got = !result ? "" : step ? `<td>${esc(step.actual ?? "")}</td>` : '<td class="faint">not run</td>';
+      return `<tr class="${step && !step.ok ? "bad" : ""}"><td class="call">${esc(callText(language, op))}</td>
+        <td>${esc(valueText(language, ex.expect[i]))}</td>${got}</tr>`;
+    }).join("");
+    return `<table class="steps"><tr><th>Call</th><th>Expected</th>${result ? "<th>Got</th>" : ""}</tr>${rows}</table>`;
   }
 
   function renderTestResult(r) {
@@ -654,11 +673,11 @@ export async function renderAlgoSession(sessionId) {
           <span class="faint mono" style="font-size:12px">${t.ms != null ? `${t.ms} ms` : ""}</span></summary>
         <div class="body">
           ${t.error ? `<div class="callout bad"><pre>${esc(t.error)}</pre></div>` : ""}
-          <table class="steps">
+          ${p.design ? callsTable(ex, t.ran ? { steps: t.steps ?? [] } : { steps: [] }) : `<table class="steps">
             <tr><th>Input</th><td class="call">${esc(args(ex?.args ?? []))}</td></tr>
             <tr><th>Expected</th><td>${esc(valueText(language, ex?.expect))}</td></tr>
             <tr class="${t.passed ? "" : "bad"}"><th>Got</th><td>${t.ran ? esc(t.actual ?? "") : '<span class="faint">not run</span>'}</td></tr>
-          </table>
+          </table>`}
           ${t.stdout ? `<div class="block-label">stdout</div><pre class="out">${esc(t.stdout)}</pre>` : ""}
         </div></details>`);
     }
@@ -693,7 +712,7 @@ export async function renderAlgoSession(sessionId) {
   function renderScratch() {
     const o = st.scratchOut;
     if (!o) {
-      return `<div class="empty"><code>${esc(files.scratch)}</code> calls your method on the first example.
+      return `<div class="empty"><code>${esc(files.scratch)}</code> ${p.design ? "makes the first example's calls on your class" : "calls your method on the first example"}.
         Add inputs and prints, then <strong>Run scratch</strong>.</div>`;
     }
     return `<div class="summary-row"><strong>${esc(files.scratch)}</strong>

@@ -1,0 +1,13 @@
+{
+  "id": "a107_valid_palindrome",
+  "number": 107,
+  "title": "Valid Palindrome",
+  "difficulty": "Easy",
+  "patterns": ["Two pointers", "Strings"],
+  "signature": "def isPalindrome(self, s: str) -> bool:",
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/arrays-and-strings",
+    "complexity/space-complexity"
+  ]
+}

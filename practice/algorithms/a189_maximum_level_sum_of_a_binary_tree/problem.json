@@ -1,0 +1,14 @@
+{
+  "id": "a189_maximum_level_sum_of_a_binary_tree",
+  "number": 189,
+  "title": "Maximum Level Sum of a Binary Tree",
+  "difficulty": "Medium",
+  "patterns": ["Trees", "BFS"],
+  "signature": "def maxLevelSum(self, root: TreeNode | None) -> int:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "data-structures/tree-traversals",
+    "data-structures/stacks-and-queues"
+  ]
+}

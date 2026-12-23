@@ -1,0 +1,14 @@
+{
+  "id": "a108_two_sum_ii_input_array_is_sorted",
+  "number": 108,
+  "title": "Two Sum II - Input Array Is Sorted",
+  "difficulty": "Medium",
+  "patterns": ["Two pointers", "Binary search"],
+  "signature": "def twoSum(self, numbers: list[int], target: int) -> list[int]:",
+  "foundations": [
+    "patterns/two-pointers",
+    "patterns/binary-search",
+    "complexity/space-complexity",
+    "approach/optimize"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "a119_substring_with_concatenation_of_all_words",
+  "number": 119,
+  "title": "Substring with Concatenation of All Words",
+  "difficulty": "Hard",
+  "patterns": ["Sliding window", "Hashing", "Strings"],
+  "signature": "def findSubstring(self, s: str, words: list[str]) -> list[int]:",
+  "compare": "unordered",
+  "foundations": [
+    "patterns/sliding-window",
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets",
+    "complexity/amortized-analysis"
+  ]
+}

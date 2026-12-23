@@ -1,0 +1,13 @@
+{
+  "id": "a115_backspace_string_compare",
+  "number": 115,
+  "title": "Backspace String Compare",
+  "difficulty": "Easy",
+  "patterns": ["Two pointers", "Stacks", "Strings"],
+  "signature": "def backspaceCompare(self, s: str, t: str) -> bool:",
+  "foundations": [
+    "patterns/two-pointers",
+    "data-structures/stacks-and-queues",
+    "complexity/space-complexity"
+  ]
+}

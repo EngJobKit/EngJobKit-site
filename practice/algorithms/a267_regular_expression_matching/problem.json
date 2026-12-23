@@ -1,0 +1,13 @@
+{
+  "id": "a267_regular_expression_matching",
+  "number": 267,
+  "title": "Regular Expression Matching",
+  "difficulty": "Hard",
+  "patterns": ["Dynamic programming", "Strings", "Memoization"],
+  "signature": "def isMatch(self, s: str, p: str) -> bool:",
+  "foundations": [
+    "dynamic-programming/two-sequences-and-grids",
+    "dynamic-programming/top-down-helper-plus-memo",
+    "dynamic-programming/bottom-up-tables"
+  ]
+}

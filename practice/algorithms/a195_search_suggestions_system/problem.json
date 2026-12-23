@@ -1,0 +1,13 @@
+{
+  "id": "a195_search_suggestions_system",
+  "number": 195,
+  "title": "Search Suggestions System",
+  "difficulty": "Medium",
+  "patterns": ["Sorting", "Binary search", "Tries"],
+  "signature": "def suggestedProducts(self, products: list[str], searchWord: str) -> list[list[str]]:",
+  "foundations": [
+    "data-structures/sorting-and-searching",
+    "patterns/binary-search",
+    "data-structures/tries"
+  ]
+}

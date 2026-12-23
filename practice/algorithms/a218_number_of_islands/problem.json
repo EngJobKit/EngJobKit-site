@@ -1,0 +1,14 @@
+{
+  "id": "a218_number_of_islands",
+  "number": 218,
+  "title": "Number of Islands",
+  "difficulty": "Medium",
+  "patterns": ["Graphs", "Grids", "DFS"],
+  "signature": "def numIslands(self, grid: list[list[str]]) -> int:",
+  "foundations": [
+    "patterns/graph-traversal",
+    "data-structures/graphs",
+    "data-structures/union-find",
+    "complexity/space-complexity"
+  ]
+}

@@ -15,6 +15,10 @@ For each problem it:
    time limit), runs the starter code (it must fail something) and runs the scratch starter;
 6. checks the markdown renders without diagram errors.
 
+A class design's case is its calls instead of arguments: {"ops": [["MinStack"], ["push", 3],
+["top"]]}, or the bare list. Its brute and naive are classes with the design's methods (Brute,
+Naive), and random_cases() yields lists of calls.
+
 The format is described in algorithms/README.md.
 """
 
@@ -30,7 +34,9 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -89,7 +95,9 @@ def jsonable(value):
         raise BuildError(f"not JSON-serialisable: {value!r} ({exc})") from None
 
 
-def normalize_case(case, where: str) -> dict:
+def normalize_case(case, where: str, design: Problem | None = None) -> dict:
+    if design is not None:
+        return normalize_design_case(case, where, design)
     if isinstance(case, tuple):
         case = {"args": case}
     if not isinstance(case, dict) or not isinstance(case.get("args"), (tuple, list)):
@@ -107,19 +115,60 @@ def normalize_case(case, where: str) -> dict:
     return out
 
 
+def normalize_design_case(case, where: str, prob: Problem) -> dict:
+    """A class design's case: {"ops": [[class, *args], [method, *args], ...], ...} or the list."""
+    if isinstance(case, (list, tuple)):
+        case = {"ops": case}
+    if not isinstance(case, dict) or not isinstance(case.get("ops"), (list, tuple)):
+        raise BuildError(
+            f"{where}: a class design's case is its list of calls, or a dict with 'ops' (that "
+            'list): [["MinStack"], ["push", 3], ["top"]]'
+        )
+    unknown = set(case) - {"ops", "name", "expect", "limit_ms"}
+    if unknown:
+        raise BuildError(f"{where}: unknown keys {sorted(unknown)}")
+    ops = jsonable([list(op) for op in case["ops"]])
+    if not ops or not ops[0] or ops[0][0] != prob.class_name:
+        raise BuildError(f"{where}: the first call constructs the class: [{prob.class_name!r}]")
+    for i, op in enumerate(ops):
+        name = "__init__" if i == 0 else (op[0] if op else None)
+        if name not in prob.params or (i and name == "__init__"):
+            raise BuildError(f"{where}: call {i} {op!r} names no method of {prob.class_name}")
+        if len(op) - 1 != len(prob.params[name]):
+            raise BuildError(
+                f"{where}: call {i} {op!r} passes {len(op) - 1} arguments; {name} takes "
+                f"{len(prob.params[name])}"
+            )
+    out = {"ops": ops}
+    for key in ("name", "expect", "limit_ms"):
+        if key in case:
+            out[key] = case[key]
+    if "expect" in out and len(out["expect"]) != len(ops):
+        raise BuildError(f"{where}: expect needs one entry per call (None for the constructor)")
+    return out
+
+
+DEF = r"\s*def\s+\w+\s*\(\s*self\b.*\)\s*(->.*)?:\s*$"
+
+
 def validate_meta(path: Path) -> dict:
     missing = [n for n in (*algorithms.REQUIRED, "cases.py") if not (path / n).exists()]
     if missing:
         raise BuildError(f"missing files: {', '.join(missing)}")
     meta = json.loads((path / "problem.json").read_text(encoding="utf-8"))
-    for key in ("id", "number", "title", "difficulty", "signature", "patterns"):
+    design = "methods" in meta
+    needed = ("class_name", "methods") if design else ("signature",)
+    for key in ("id", "number", "title", "difficulty", "patterns", *needed):
         if key not in meta:
             raise BuildError(f"problem.json needs {key!r}")
     if meta["id"] != path.name:
         raise BuildError(f"problem.json id {meta['id']!r} must equal the folder name")
     if meta["difficulty"] not in config.ALGO_MINUTES:
         raise BuildError(f"difficulty must be one of {config.ALGO_DIFFICULTIES}")
-    if not re.match(r"\s*def\s+\w+\s*\(\s*self\b.*\)\s*(->.*)?:\s*$", meta["signature"]):
+    if design:
+        validate_design(meta)
+        return meta
+    if not re.match(DEF, meta["signature"]):
         raise BuildError("signature must look like 'def name(self, a: int) -> int:'")
     adapters = meta.get("adapters") or {}
     if set(adapters) - {"args", "result", "check"}:
@@ -143,6 +192,36 @@ def validate_meta(path: Path) -> dict:
     return meta
 
 
+def validate_design(meta: dict) -> None:
+    """A class design: class_name, methods (__init__ first), no signature or adapters; results
+    compared exactly."""
+    if not re.fullmatch(r"[A-Z]\w*", meta["class_name"]) or meta["class_name"] == "Solution":
+        raise BuildError("class_name is the class to write, like 'MinStack'")
+    methods = meta["methods"]
+    if not methods or not all(isinstance(m, str) and re.match(DEF, m) for m in methods):
+        raise BuildError("methods are signatures like 'def push(self, val: int) -> None:'")
+    names = [algorithms.method_name(m) for m in methods]
+    if names[0] != "__init__" or "__init__" in names[1:] or len(set(names)) != len(names):
+        raise BuildError("methods lists __init__ first, then each method once")
+    for m in methods:
+        for name, annotation in algorithms._params(m):
+            if not annotation:
+                raise BuildError(f"{m.strip()}: annotate {name}; the other languages need types")
+        if "->" not in m:
+            raise BuildError(f"{m.strip()}: give the return type (-> None if nothing)")
+    for key in ("signature", "adapters", "java_return"):
+        if key in meta:
+            raise BuildError(
+                f"a class design has no {key!r}: the methods' annotations say it all"
+                + (" (java_returns maps a method to its Java type)" if key == "java_return" else "")
+            )
+    if meta.get("compare", "exact") != "exact":
+        raise BuildError("a class design compares each call's result exactly")
+    returns = meta.get("java_returns") or {}
+    if set(returns) - set(names[1:]):
+        raise BuildError("java_returns maps method names to Java return types")
+
+
 class Problem:
     """One problem folder being built."""
 
@@ -151,7 +230,14 @@ class Problem:
         self.meta = validate_meta(path)
         self.adapters = self.meta.get("adapters") or {}
         self.arg_kinds = list(self.adapters.get("args") or [])
-        self.method = re.match(r"\s*def\s+(\w+)", self.meta["signature"]).group(1)
+        self.is_design = "methods" in self.meta
+        if self.is_design:
+            self.class_name = self.meta["class_name"]
+            methods = tuple(self.meta["methods"])
+            self.params = {algorithms.method_name(m): algorithms._params(m) for m in methods}
+            self.design = algorithms.design_adapters(SimpleNamespace(methods=methods))
+        else:
+            self.method = algorithms.method_name(self.meta["signature"])
         tag = path.name
         self.reference = load_module(path / "solution.py", f"_ref_{tag}")
         self.cases = load_module(path / "cases.py", f"_cases_{tag}")
@@ -163,7 +249,42 @@ class Problem:
             exec(compile(source, str(path / "checker.py"), "exec"), ns)
             self.checker = ns["check"]
 
+    def case(self, raw, where: str) -> dict:
+        return normalize_case(raw, where, self if self.is_design else None)
+
+    def inputs(self, case: dict) -> list:
+        """What run_reference and brute take: the arguments, or [the calls] for a design."""
+        return [case["ops"]] if self.is_design else case["args"]
+
+    def run_ops(self, cls, ops: list, module) -> tuple[list, float]:
+        """Make the calls on a new `cls`: (each call's result, None for the constructor; ms the
+        method calls took, which a design's limit_ms covers)."""
+        kinds, results = self.design.get("methods", {}), self.design.get("results", {})
+
+        def adapt(name, args):
+            ks = kinds.get(name, [])
+            return [
+                runner.adapt_arg(ks[i] if i < len(ks) else None, a, module)
+                for i, a in enumerate(copy.deepcopy(args))
+            ]
+
+        def go():
+            obj = cls(*adapt("__init__", ops[0][1:]))
+            out, spent = [None], 0.0
+            for name, *args in ops[1:]:
+                adapted = adapt(name, args)
+                started = time.perf_counter()
+                result = getattr(obj, name)(*adapted)
+                spent += (time.perf_counter() - started) * 1000
+                out.append(runner.plain(runner.adapt_result(results.get(name), result)))
+            return out, spent
+
+        out, spent = runner.call(go, [], deep=True)
+        return jsonable(out), spent
+
     def run_reference(self, args: list):
+        if self.is_design:
+            return self.run_ops(getattr(self.reference, self.class_name), args[0], self.reference)
         kinds = self.arg_kinds
         adapted = [
             runner.adapt_arg(kinds[i] if i < len(kinds) else None, a, self.reference)
@@ -182,6 +303,12 @@ class Problem:
     def agree(self, args, expect, actual) -> tuple[bool, str | None]:
         return runner.compare(self.options, copy.deepcopy(args), expect, actual, self.checker)
 
+    def run_brute(self, brute, args: list):
+        """brute() on the inputs; for a class design, the calls made on a new Brute."""
+        if self.is_design:
+            return self.run_ops(brute, args[0], self.cases)[0]
+        return jsonable(runner.plain(brute(*copy.deepcopy(args))))
+
 
 def build(path: Path, write: bool) -> list[str]:
     """Build one problem. Returns warnings; raises BuildError on a problem."""
@@ -195,10 +322,11 @@ def build(path: Path, write: bool) -> list[str]:
     def expand(cases, prefix: str, default_name: str) -> list[dict]:
         out = []
         for i, raw in enumerate(cases, 1):
-            case = normalize_case(raw, f"{prefix}{i}")
-            got, ms = prob.run_reference(case["args"])
+            case = prob.case(raw, f"{prefix}{i}")
+            args = prob.inputs(case)
+            got, ms = prob.run_reference(args)
             if "expect" in case:
-                ok, why = prob.agree(case["args"], jsonable(case["expect"]), got)
+                ok, why = prob.agree(args, jsonable(case["expect"]), got)
                 if not ok:
                     raise BuildError(
                         f"{prefix}{i} ({case.get('name', '')}): the reference returned {got!r} "
@@ -213,14 +341,15 @@ def build(path: Path, write: bool) -> list[str]:
             for _ in range(2):
                 if not limit or ms * 10 <= limit:
                     break
-                ms = min(ms, prob.run_reference(case["args"])[1])
+                ms = min(ms, prob.run_reference(args)[1])
             if limit and ms * 10 > limit:
                 warnings.append(
                     f"{prefix}{i}: the reference took {ms:.0f} ms; keep it under a tenth of "
                     f"limit_ms={limit} so slower machines pass"
                 )
             test = {"id": f"{prefix}{i}", "name": case.get("name") or f"{default_name} {i}"}
-            test.update({"args": case["args"], "expect": expect})
+            key = "ops" if prob.is_design else "args"
+            test.update({key: case[key], "expect": expect})
             if limit:
                 test["limit_ms"] = limit
             out.append(test)
@@ -233,18 +362,23 @@ def build(path: Path, write: bool) -> list[str]:
     hidden_src = sorted(hidden_src, key=lambda c: isinstance(c, dict) and "limit_ms" in c)
     hidden = expand(hidden_src, "h", "Hidden")
 
-    brute = getattr(prob.cases, "brute", None)
+    brute_name, naive_name = ("Brute", "Naive") if prob.is_design else ("brute", "naive")
+    brute = getattr(prob.cases, brute_name, None)
     checked = 0
     if brute is not None:
         rng = random.Random(RANDOM_SEED)
+        made = getattr(prob.cases, "random_cases", lambda r: [])(rng)
         random_args = [
-            jsonable(list(a)) for a in (getattr(prob.cases, "random_cases", lambda r: [])(rng))
+            prob.inputs(prob.case(a, "random_cases()")) if prob.is_design else jsonable(list(a))
+            for a in made
         ]
-        pool = [(t["id"], t["args"], t["expect"]) for t in shown + hidden if not t.get("limit_ms")]
+        pool = [
+            (t["id"], prob.inputs(t), t["expect"]) for t in shown + hidden if not t.get("limit_ms")
+        ]
         for n, args in enumerate(random_args, 1):
             pool.append((f"random #{n}", args, prob.run_reference(args)[0]))
         for label, args, ref_out in pool:
-            want = jsonable(runner.plain(brute(*copy.deepcopy(args))))
+            want = prob.run_brute(brute, args)
             ok, why = prob.agree(args, want, ref_out)
             if not ok:
                 raise BuildError(
@@ -253,21 +387,25 @@ def build(path: Path, write: bool) -> list[str]:
                 )
             checked += 1
     else:
-        warnings.append("no brute(): the reference is not cross-checked")
+        warnings.append(f"no {brute_name}: the reference is not cross-checked")
 
     # Each time-limited test must reject the slow approach: naive() if cases.py has one (the
-    # plausible-but-slow solution), otherwise brute().
-    slow_name = "naive" if hasattr(prob.cases, "naive") else "brute"
+    # plausible-but-slow solution), otherwise brute(). For a design, the classes Naive and Brute.
+    slow_name = naive_name if hasattr(prob.cases, naive_name) else brute_name
     if hasattr(prob.cases, slow_name):
         for t in hidden:
             if t.get("limit_ms"):
-                fast = slow_finishes(path, slow_name, t["args"], t["limit_ms"])
+                fast = slow_finishes(path, slow_name, prob.inputs(t), t["limit_ms"], prob)
                 if fast is not None:
                     warnings.append(
                         f"{t['id']} ({t['name']}): {slow_name}() finishes in {fast:.0f} ms, "
                         f"inside limit_ms={t['limit_ms']}, so the test doesn't reject it. Make "
                         "the input larger or harder"
-                        + ("" if slow_name == "naive" else ", or add naive() if brute() is fast")
+                        + (
+                            ""
+                            if slow_name == naive_name
+                            else f", or add {naive_name} if {brute_name} is fast"
+                        )
                         + "."
                     )
 
@@ -308,16 +446,51 @@ worker.start()
 worker.join()
 """
 
+# A class design's Naive or Brute: the calls on one instance, timing the method calls only.
+# Arguments are built as for the reference (argv[4]: each method's adapter kinds).
+SLOW_DESIGN_TIMER = """
+import importlib.util, json, sys, threading, time
+sys.setrecursionlimit(200_000)
+threading.stack_size(64 * 1024 * 1024)
+sys.path.insert(0, sys.argv[5])
+from engjobkit import runner
+spec = importlib.util.spec_from_file_location("cases", sys.argv[1])
+cases = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cases)
+(ops,) = json.load(open(sys.argv[2], encoding="utf-8"))
+kinds = json.loads(sys.argv[4])
+def adapt(name, args):
+    ks = kinds.get(name, [])
+    return [runner.adapt_arg(ks[i] if i < len(ks) else None, a, cases) for i, a in enumerate(args)]
+def go():
+    obj = getattr(cases, sys.argv[3])(*adapt("__init__", ops[0][1:]))
+    spent = 0.0
+    for name, *args in ops[1:]:
+        adapted = adapt(name, args)
+        t = time.perf_counter()
+        getattr(obj, name)(*adapted)
+        spent += time.perf_counter() - t
+    print(spent * 1000)
+worker = threading.Thread(target=go)
+worker.start()
+worker.join()
+"""
 
-def slow_finishes(path: Path, name: str, args: list, limit_ms: int) -> float | None:
+
+def slow_finishes(
+    path: Path, name: str, args: list, limit_ms: int, prob: Problem | None = None
+) -> float | None:
     """The time naive() or brute() takes on a large test, in ms, if it finishes inside the
     limit; else None. Runs in a subprocess so a slow one can be killed."""
+    design = prob is not None and prob.is_design
+    timer = SLOW_DESIGN_TIMER if design else SLOW_TIMER
+    extra = [json.dumps(prob.design.get("methods", {})), str(ROOT)] if design else []
     with tempfile.TemporaryDirectory() as tmp:
         args_file = Path(tmp) / "args.json"
         args_file.write_text(json.dumps(args), encoding="utf-8")
         try:
             proc = subprocess.run(
-                [sys.executable, "-c", SLOW_TIMER, str(path / "cases.py"), str(args_file), name],
+                [sys.executable, "-c", timer, str(path / "cases.py"), str(args_file), name, *extra],
                 capture_output=True,
                 text=True,
                 timeout=1 + limit_ms * 3 / 1000,
@@ -325,7 +498,7 @@ def slow_finishes(path: Path, name: str, args: list, limit_ms: int) -> float | N
         except subprocess.TimeoutExpired:
             return None
     if proc.returncode != 0:
-        raise BuildError(f"{name}() fails on a large test: {proc.stderr[-500:]}")
+        raise BuildError(f"{name} fails on a large test: {proc.stderr[-500:]}")
     ms = float(proc.stdout.strip().splitlines()[-1])
     return ms if ms <= limit_ms else None
 
@@ -336,7 +509,7 @@ def verify_with_runner(problem: algorithms.Problem, warnings: list[str]) -> None
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         run = execution.run_tests(
-            work / "ref", algorithms.solution_code(problem), "Solution", tests, options
+            work / "ref", algorithms.solution_code(problem), problem.class_name, tests, options
         )
         if run.import_error or run.crashed or run.timed_out or run.stopped:
             why = run.import_error or run.crashed or run.stopped or "timeout"
@@ -353,7 +526,7 @@ def verify_with_runner(problem: algorithms.Problem, warnings: list[str]) -> None
             warnings.append(f"the slowest test takes {slowest:.0f} ms in the runner")
 
         stub = execution.run_tests(
-            work / "stub", algorithms.starter_code(problem), "Solution", tests, options
+            work / "stub", algorithms.starter_code(problem), problem.class_name, tests, options
         )
         if stub.import_error:
             raise BuildError(f"the starter code doesn't import: {stub.import_error}")

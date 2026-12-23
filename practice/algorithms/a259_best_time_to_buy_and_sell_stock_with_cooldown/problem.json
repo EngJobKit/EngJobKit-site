@@ -1,0 +1,14 @@
+{
+  "id": "a259_best_time_to_buy_and_sell_stock_with_cooldown",
+  "number": 259,
+  "title": "Best Time to Buy and Sell Stock with Cooldown",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Running state"],
+  "signature": "def maxProfit(self, prices: list[int]) -> int:",
+  "foundations": [
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/bottom-up-tables",
+    "dynamic-programming/top-down-helper-plus-memo",
+    "patterns/running-state-in-one-pass"
+  ]
+}

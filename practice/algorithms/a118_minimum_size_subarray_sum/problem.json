@@ -1,0 +1,13 @@
+{
+  "id": "a118_minimum_size_subarray_sum",
+  "number": 118,
+  "title": "Minimum Size Subarray Sum",
+  "difficulty": "Medium",
+  "patterns": ["Sliding window", "Prefix sums", "Binary search"],
+  "signature": "def minSubArrayLen(self, target: int, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/sliding-window",
+    "patterns/prefix-sums-and-products",
+    "patterns/binary-search"
+  ]
+}

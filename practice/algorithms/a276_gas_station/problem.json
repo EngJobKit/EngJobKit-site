@@ -1,0 +1,13 @@
+{
+  "id": "a276_gas_station",
+  "number": 276,
+  "title": "Gas Station",
+  "difficulty": "Medium",
+  "patterns": ["Greedy", "Running state", "Prefix sums"],
+  "signature": "def canCompleteCircuit(self, gas: list[int], cost: list[int]) -> int:",
+  "foundations": [
+    "patterns/greedy",
+    "patterns/running-state-in-one-pass",
+    "patterns/prefix-sums-and-products"
+  ]
+}

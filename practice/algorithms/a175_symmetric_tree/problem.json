@@ -1,0 +1,14 @@
+{
+  "id": "a175_symmetric_tree",
+  "number": 175,
+  "title": "Symmetric Tree",
+  "difficulty": "Easy",
+  "patterns": ["Trees", "DFS", "BFS"],
+  "signature": "def isSymmetric(self, root: TreeNode | None) -> bool:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "data-structures/trees",
+    "data-structures/tree-traversals",
+    "complexity/recursion"
+  ]
+}

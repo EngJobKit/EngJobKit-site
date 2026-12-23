@@ -1,0 +1,14 @@
+{
+  "id": "a238_network_delay_time",
+  "number": 238,
+  "title": "Network Delay Time",
+  "difficulty": "Medium",
+  "patterns": ["Shortest paths", "Heaps", "Graphs"],
+  "signature": "def networkDelayTime(self, times: list[list[int]], n: int, k: int) -> int:",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "data-structures/heaps",
+    "data-structures/graphs",
+    "patterns/heaps-and-top-k"
+  ]
+}

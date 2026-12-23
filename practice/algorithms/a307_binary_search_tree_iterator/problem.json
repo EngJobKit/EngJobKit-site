@@ -1,0 +1,19 @@
+{
+  "id": "a307_binary_search_tree_iterator",
+  "number": 307,
+  "title": "Binary Search Tree Iterator",
+  "difficulty": "Medium",
+  "patterns": ["Design", "Binary search trees", "Stacks"],
+  "class_name": "BSTIterator",
+  "methods": [
+    "def __init__(self, root: TreeNode | None) -> None:",
+    "def next(self) -> int:",
+    "def hasNext(self) -> bool:"
+  ],
+  "foundations": [
+    "data-structures/tree-traversals",
+    "data-structures/binary-search-trees",
+    "data-structures/stacks-and-queues",
+    "complexity/amortized-analysis"
+  ]
+}

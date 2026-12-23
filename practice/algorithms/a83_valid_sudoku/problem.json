@@ -1,0 +1,14 @@
+{
+  "id": "a83_valid_sudoku",
+  "number": 83,
+  "title": "Valid Sudoku",
+  "difficulty": "Medium",
+  "patterns": ["Hashing", "Grids"],
+  "signature": "def isValidSudoku(self, board: list[list[str]]) -> bool:",
+  "foundations": [
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets",
+    "data-structures/arrays-and-strings",
+    "data-structures/bit-manipulation"
+  ]
+}

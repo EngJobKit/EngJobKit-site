@@ -1,0 +1,17 @@
+{
+  "id": "a297_kth_largest_element_in_a_stream",
+  "number": 297,
+  "title": "Kth Largest Element in a Stream",
+  "difficulty": "Easy",
+  "patterns": ["Design", "Heaps"],
+  "class_name": "KthLargest",
+  "methods": [
+    "def __init__(self, k: int, nums: list[int]) -> None:",
+    "def add(self, val: int) -> int:"
+  ],
+  "foundations": [
+    "data-structures/heaps",
+    "patterns/heaps-and-top-k",
+    "approach/brute-force-first"
+  ]
+}

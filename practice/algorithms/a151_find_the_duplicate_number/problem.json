@@ -1,0 +1,13 @@
+{
+  "id": "a151_find_the_duplicate_number",
+  "number": 151,
+  "title": "Find the Duplicate Number",
+  "difficulty": "Medium",
+  "patterns": ["Fast and slow pointers", "Arrays"],
+  "signature": "def findDuplicate(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "patterns/binary-search",
+    "complexity/space-complexity"
+  ]
+}

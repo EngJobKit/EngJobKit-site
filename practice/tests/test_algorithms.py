@@ -8,7 +8,7 @@ import unittest
 
 from support import EnvCase
 
-from engjobkit import algorithms, config, pages
+from engjobkit import algorithms, config, execution, pages
 
 REAL = algorithms.list_problems()  # loaded before any test patches config.ALGO_DIR
 
@@ -43,6 +43,7 @@ class LoaderTests(EnvCase):
                 "patterns": ["Hashing"],
                 "minutes": 20,
                 "method": "pairSum",
+                "design": False,
             },
         )
         self.assertEqual(pair.time_limit, 20 * 60)
@@ -116,6 +117,153 @@ class LoaderTests(EnvCase):
         )
         folder = algorithms.foundations_dir()
         self.assertEqual(pages.links(folder, "#/algo/learn", ["basics/nope", "nope"]), [])
+
+
+MIN_STACK = """class MinStack:
+    def __init__(self, cap: int) -> None:
+        self.items = []
+
+    def push(self, val: int) -> None:
+        self.items.append((val, min(val, self.items[-1][1]) if self.items else val))
+
+    def pop(self) -> None:
+        self.items.pop()
+
+    def getMin(self) -> int:
+        return self.items[-1][1]
+"""
+
+
+class DesignTests(EnvCase):
+    """A class design: a class with several methods, each test a sequence of calls."""
+
+    def setUp(self):
+        super().setUp()
+        folder = config.ALGO_DIR / "x03_min_stack"
+        folder.mkdir()
+        meta = {
+            "id": "x03_min_stack",
+            "number": 3,
+            "title": "Min Stack (test fixture)",
+            "difficulty": "Medium",
+            "patterns": ["Design"],
+            "class_name": "MinStack",
+            "methods": [
+                "def __init__(self, cap: int) -> None:",
+                "def push(self, val: int) -> None:",
+                "def pop(self) -> None:",
+                "def getMin(self) -> int:",
+            ],
+        }
+        (folder / "problem.json").write_text(json.dumps(meta), encoding="utf-8")
+        for name in ("statement.md", "hints.md", "explanation.md"):
+            (folder / name).write_text("Text.\n", encoding="utf-8")
+        (folder / "solution.py").write_text(MIN_STACK, encoding="utf-8")
+        ops = [["MinStack", 9], ["push", 5], ["push", 2], ["getMin"], ["pop"], ["getMin"]]
+        tests = {
+            "shown": [
+                {
+                    "id": "s1",
+                    "name": "Example 1",
+                    "ops": ops,
+                    "expect": [None, None, None, 2, None, 5],
+                }
+            ],
+            "hidden": [
+                {
+                    "id": "h1",
+                    "name": "Hidden 1",
+                    "ops": [["MinStack", 1], ["push", -4], ["getMin"]],
+                    "expect": [None, None, -4],
+                    "limit_ms": 1000,
+                }
+            ],
+        }
+        (folder / "tests.json").write_text(json.dumps(tests), encoding="utf-8")
+        self.problem = algorithms.get("x03_min_stack")
+
+    def test_the_class_and_its_methods_replace_the_signature(self):
+        p = self.problem
+        self.assertTrue(p.is_design)
+        self.assertEqual((p.public()["method"], p.public()["design"]), ("MinStack", True))
+        self.assertEqual(algorithms.param_names(p), ["cap"])
+        self.assertNotIn("adapters", p.runner_options())  # plain values only
+
+    def test_each_test_constructs_then_calls(self):
+        test = algorithms.tests(self.problem, include_hidden=True)[0]
+        self.assertEqual(test["init"], [9])
+        self.assertEqual(
+            [(s["call"], s["args"], s["expect"]) for s in test["steps"]],
+            [
+                ("push", [5], None),
+                ("push", [2], None),
+                ("getMin", [], 2),
+                ("pop", [], None),
+                ("getMin", [], 5),
+            ],
+        )
+        self.assertIn("ops", algorithms.shown_cases(self.problem)[0])
+
+    def test_starter_and_scratch(self):
+        starter = algorithms.starter_code(self.problem)
+        self.assertTrue(starter.startswith("class MinStack:\n    def __init__(self, cap: int)"))
+        self.assertIn("    def getMin(self) -> int:\n        pass\n", starter)
+        compile(starter, "starter", "exec")
+        scratch = algorithms.scratch_starter(self.problem)
+        self.assertIn("min_stack = MinStack(9)\nmin_stack.push(5)\n", scratch)
+        self.assertIn("print(min_stack.getMin())  # expected: 2", scratch)
+
+    def test_a_tree_argument_gets_its_adapter_from_the_annotation(self):
+        methods = ("def __init__(self, root: TreeNode | None) -> None:", "def next(self) -> int:")
+        problem = algorithms.Problem(
+            id="x",
+            number=1,
+            title="x",
+            difficulty="Easy",
+            patterns=(),
+            signature="",
+            path=config.ALGO_DIR,
+            class_name="BSTIterator",
+            methods=methods,
+        )
+        self.assertEqual(algorithms.design_adapters(problem), {"methods": {"__init__": ["tree"]}})
+        self.assertIn("class TreeNode:", algorithms.starter_code(problem))
+
+    def test_the_runner_makes_the_calls_on_one_object(self):
+        tests = algorithms.tests(self.problem, include_hidden=True)
+        options = self.problem.runner_options()
+        run = execution.run_tests(self.tmp_path / "ok", MIN_STACK, "MinStack", tests, options)
+        self.assertTrue(all(r["passed"] for r in run.results.values()), run.results)
+        wrong = MIN_STACK.replace("return self.items[-1][1]", "return self.items[0][0]")
+        run = execution.run_tests(self.tmp_path / "bad", wrong, "MinStack", tests, options)
+        result = run.results["s1"]
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["failed_step"], 2)  # the first getMin returns 5, not 2
+        self.assertEqual([s["ok"] for s in result["steps"]], [True, True, False])
+        self.assertEqual(
+            (result["steps"][2]["call"], result["steps"][2]["actual"]), ("getMin", "5")
+        )
+
+    def test_a_tests_limit_covers_all_its_calls(self):
+        slow = MIN_STACK.replace(
+            "    def push(self, val: int) -> None:\n",
+            "    def push(self, val: int) -> None:\n        __import__('time').sleep(0.03)\n",
+        )
+        ops = [["MinStack", 1]] + [["push", i] for i in range(4)]
+        tests = [
+            {
+                "id": "h1",
+                "name": "slow",
+                "init": [1],
+                "limit_ms": 100,
+                "steps": [{"call": "push", "args": [i], "expect": None} for i in range(4)],
+            }
+        ]
+        self.assertEqual(len(ops), 5)
+        run = execution.run_tests(self.tmp_path / "slow", slow, "MinStack", tests, {})
+        result = run.results["h1"]
+        self.assertFalse(result["passed"])  # each call is fast; together they are not
+        self.assertTrue(result["error"].startswith("Too slow"), result["error"])
 
 
 class RealCatalogueTests(unittest.TestCase):

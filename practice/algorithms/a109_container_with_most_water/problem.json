@@ -1,0 +1,13 @@
+{
+  "id": "a109_container_with_most_water",
+  "number": 109,
+  "title": "Container With Most Water",
+  "difficulty": "Medium",
+  "patterns": ["Two pointers", "Greedy"],
+  "signature": "def maxArea(self, height: list[int]) -> int:",
+  "foundations": [
+    "patterns/two-pointers",
+    "patterns/greedy",
+    "approach/brute-force-first"
+  ]
+}

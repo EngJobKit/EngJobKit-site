@@ -1,0 +1,14 @@
+{
+  "id": "a101_top_k_frequent_words",
+  "number": 101,
+  "title": "Top K Frequent Words",
+  "difficulty": "Medium",
+  "patterns": ["Hashing", "Heaps", "Sorting"],
+  "signature": "def topKFrequent(self, words: list[str], k: int) -> list[str]:",
+  "foundations": [
+    "patterns/heaps-and-top-k",
+    "data-structures/heaps",
+    "patterns/hashing",
+    "data-structures/sorting-and-searching"
+  ]
+}

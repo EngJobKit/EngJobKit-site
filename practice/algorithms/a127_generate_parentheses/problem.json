@@ -1,0 +1,14 @@
+{
+  "id": "a127_generate_parentheses",
+  "number": 127,
+  "title": "Generate Parentheses",
+  "difficulty": "Medium",
+  "patterns": ["Backtracking", "Strings"],
+  "signature": "def generateParenthesis(self, n: int) -> list[str]:",
+  "compare": "unordered",
+  "foundations": [
+    "patterns/backtracking",
+    "complexity/recursion",
+    "approach/brute-force-first"
+  ]
+}

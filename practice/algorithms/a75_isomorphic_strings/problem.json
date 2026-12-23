@@ -1,0 +1,13 @@
+{
+  "id": "a75_isomorphic_strings",
+  "number": 75,
+  "title": "Isomorphic Strings",
+  "difficulty": "Easy",
+  "patterns": ["Hashing", "Strings"],
+  "signature": "def isIsomorphic(self, s: str, t: str) -> bool:",
+  "foundations": [
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets",
+    "data-structures/arrays-and-strings"
+  ]
+}

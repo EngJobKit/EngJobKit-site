@@ -1,0 +1,14 @@
+{
+  "id": "a165_balanced_binary_tree",
+  "number": 165,
+  "title": "Balanced Binary Tree",
+  "difficulty": "Easy",
+  "patterns": ["Trees", "DFS"],
+  "signature": "def isBalanced(self, root: TreeNode | None) -> bool:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "data-structures/trees",
+    "data-structures/tree-traversals",
+    "complexity/recursion"
+  ]
+}

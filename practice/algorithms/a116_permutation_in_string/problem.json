@@ -1,0 +1,13 @@
+{
+  "id": "a116_permutation_in_string",
+  "number": 116,
+  "title": "Permutation in String",
+  "difficulty": "Medium",
+  "patterns": ["Sliding window", "Counting"],
+  "signature": "def checkInclusion(self, s1: str, s2: str) -> bool:",
+  "foundations": [
+    "patterns/sliding-window",
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

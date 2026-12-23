@@ -1,0 +1,14 @@
+{
+  "id": "a150_add_two_numbers",
+  "number": 150,
+  "title": "Add Two Numbers",
+  "difficulty": "Medium",
+  "patterns": ["Linked lists", "Math"],
+  "signature": "def addTwoNumbers(self, l1: ListNode | None, l2: ListNode | None) -> ListNode | None:",
+  "adapters": {"args": ["listnode", "listnode"], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "patterns/running-state-in-one-pass",
+    "data-structures/linked-lists"
+  ]
+}

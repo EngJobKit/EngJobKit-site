@@ -1,0 +1,14 @@
+{
+  "id": "a152_reverse_nodes_in_k_group",
+  "number": 152,
+  "title": "Reverse Nodes in k-Group",
+  "difficulty": "Hard",
+  "patterns": ["Linked lists"],
+  "signature": "def reverseKGroup(self, head: ListNode | None, k: int) -> ListNode | None:",
+  "adapters": {"args": ["listnode", null], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "data-structures/linked-lists",
+    "complexity/space-complexity"
+  ]
+}

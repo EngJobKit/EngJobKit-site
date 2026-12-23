@@ -1,0 +1,14 @@
+{
+  "id": "a163_swap_nodes_in_pairs",
+  "number": 163,
+  "title": "Swap Nodes in Pairs",
+  "difficulty": "Medium",
+  "patterns": ["Linked lists"],
+  "signature": "def swapPairs(self, head: ListNode | None) -> ListNode | None:",
+  "adapters": {"args": ["listnode"], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "data-structures/linked-lists",
+    "complexity/space-complexity"
+  ]
+}

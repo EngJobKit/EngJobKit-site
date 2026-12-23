@@ -1,0 +1,13 @@
+{
+  "id": "a252_partition_equal_subset_sum",
+  "number": 252,
+  "title": "Partition Equal Subset Sum",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Memoization"],
+  "signature": "def canPartition(self, nums: list[int]) -> bool:",
+  "foundations": [
+    "dynamic-programming/knapsack-and-coin-problems",
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/bottom-up-tables"
+  ]
+}

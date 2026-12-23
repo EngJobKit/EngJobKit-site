@@ -1,0 +1,14 @@
+{
+  "id": "a82_find_the_difference_of_two_arrays",
+  "number": 82,
+  "title": "Find the Difference of Two Arrays",
+  "difficulty": "Easy",
+  "patterns": ["Hashing", "Arrays"],
+  "signature": "def findDifference(self, nums1: list[int], nums2: list[int]) -> list[list[int]]:",
+  "compare": "validator",
+  "foundations": [
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets",
+    "complexity/input-size-tells-you-the-target"
+  ]
+}

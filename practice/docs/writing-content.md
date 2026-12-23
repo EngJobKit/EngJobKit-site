@@ -294,7 +294,7 @@ bold label, in this order: `**Requirements.**`, `**Estimates.**`, `**API.**`, `*
 variant) can sit between them. `tests/test_designs.py` checks the labels and their order.
 
 It draws the design as it grows. It needs at least one Mermaid diagram
-(`tools/check_content.py` reports one without), and the ten questions follow this pattern:
+(`tools/check_content.py` reports one without), and the fifteen questions follow this pattern:
 
 - **Requirements**: a map of the requirements paragraph, as a `flowchart LR` three columns wide.
   Actors are circles, each with a solid arrow to the operations they perform. Each non-functional

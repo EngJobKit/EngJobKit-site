@@ -1,0 +1,14 @@
+{
+  "id": "a237_bus_routes",
+  "number": 237,
+  "title": "Bus Routes",
+  "difficulty": "Hard",
+  "patterns": ["BFS", "Graphs", "Hashing"],
+  "signature": "def numBusesToDestination(self, routes: list[list[int]], source: int, target: int) -> int:",
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "patterns/graph-traversal",
+    "data-structures/hash-maps-and-sets",
+    "data-structures/graphs"
+  ]
+}

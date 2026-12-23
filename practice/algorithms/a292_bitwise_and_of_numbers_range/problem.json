@@ -1,0 +1,13 @@
+{
+  "id": "a292_bitwise_and_of_numbers_range",
+  "number": 292,
+  "title": "Bitwise AND of Numbers Range",
+  "difficulty": "Medium",
+  "patterns": ["Bit manipulation", "Math"],
+  "signature": "def rangeBitwiseAnd(self, left: int, right: int) -> int:",
+  "foundations": [
+    "data-structures/bit-manipulation",
+    "complexity/input-size-tells-you-the-target",
+    "approach/brute-force-first"
+  ]
+}

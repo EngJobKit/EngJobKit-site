@@ -1,0 +1,13 @@
+{
+  "id": "a123_longest_subarray_of_1s_after_deleting_one_element",
+  "number": 123,
+  "title": "Longest Subarray of 1s After Deleting One Element",
+  "difficulty": "Medium",
+  "patterns": ["Sliding window", "Running state"],
+  "signature": "def longestSubarray(self, nums: list[int]) -> int:",
+  "foundations": [
+    "patterns/sliding-window",
+    "patterns/running-state-in-one-pass",
+    "approach/clarify-and-work-examples"
+  ]
+}

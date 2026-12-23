@@ -1,0 +1,13 @@
+{
+  "id": "a282_factorial_trailing_zeroes",
+  "number": 282,
+  "title": "Factorial Trailing Zeroes",
+  "difficulty": "Medium",
+  "patterns": ["Math"],
+  "signature": "def trailingZeroes(self, n: int) -> int:",
+  "foundations": [
+    "approach/brute-force-first",
+    "approach/optimize",
+    "complexity/common-complexities"
+  ]
+}

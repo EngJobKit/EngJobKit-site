@@ -1,0 +1,13 @@
+{
+  "id": "a250_palindromic_substrings",
+  "number": 250,
+  "title": "Palindromic Substrings",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Expand around center", "Strings"],
+  "signature": "def countSubstrings(self, s: str) -> int:",
+  "foundations": [
+    "dynamic-programming/bottom-up-tables",
+    "dynamic-programming/two-sequences-and-grids",
+    "patterns/two-pointers"
+  ]
+}

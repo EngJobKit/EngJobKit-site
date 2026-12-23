@@ -1,0 +1,14 @@
+{
+  "id": "a190_search_in_a_binary_search_tree",
+  "number": 190,
+  "title": "Search in a Binary Search Tree",
+  "difficulty": "Easy",
+  "patterns": ["Binary search trees", "Trees"],
+  "signature": "def searchBST(self, root: TreeNode | None, val: int) -> TreeNode | None:",
+  "adapters": {"args": ["tree", null], "result": "tree"},
+  "foundations": [
+    "data-structures/binary-search-trees",
+    "data-structures/trees",
+    "patterns/binary-search"
+  ]
+}

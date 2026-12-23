@@ -1,0 +1,14 @@
+{
+  "id": "a166_subtree_of_another_tree",
+  "number": 166,
+  "title": "Subtree of Another Tree",
+  "difficulty": "Easy",
+  "patterns": ["Trees", "DFS", "Hashing"],
+  "signature": "def isSubtree(self, root: TreeNode | None, subRoot: TreeNode | None) -> bool:",
+  "adapters": {"args": ["tree", "tree"]},
+  "foundations": [
+    "data-structures/trees",
+    "data-structures/tree-traversals",
+    "patterns/hashing"
+  ]
+}

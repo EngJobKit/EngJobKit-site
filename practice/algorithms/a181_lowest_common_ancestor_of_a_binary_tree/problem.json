@@ -1,0 +1,14 @@
+{
+  "id": "a181_lowest_common_ancestor_of_a_binary_tree",
+  "number": 181,
+  "title": "Lowest Common Ancestor of a Binary Tree",
+  "difficulty": "Medium",
+  "patterns": ["Trees", "DFS"],
+  "signature": "def lowestCommonAncestor(self, root: TreeNode, p: int, q: int) -> int:",
+  "adapters": {"args": ["tree", null, null]},
+  "foundations": [
+    "data-structures/trees",
+    "data-structures/tree-traversals",
+    "complexity/recursion"
+  ]
+}

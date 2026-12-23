@@ -1,0 +1,14 @@
+{
+  "id": "a160_maximum_twin_sum_of_a_linked_list",
+  "number": 160,
+  "title": "Maximum Twin Sum of a Linked List",
+  "difficulty": "Medium",
+  "patterns": ["Linked lists", "Fast and slow pointers", "Two pointers"],
+  "signature": "def pairSum(self, head: ListNode | None) -> int:",
+  "adapters": {"args": ["listnode"]},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "data-structures/linked-lists",
+    "complexity/space-complexity"
+  ]
+}

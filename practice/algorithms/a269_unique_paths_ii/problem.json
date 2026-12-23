@@ -1,0 +1,13 @@
+{
+  "id": "a269_unique_paths_ii",
+  "number": 269,
+  "title": "Unique Paths II",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Grids"],
+  "signature": "def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:",
+  "foundations": [
+    "dynamic-programming/two-sequences-and-grids",
+    "dynamic-programming/bottom-up-tables",
+    "dynamic-programming/top-down-helper-plus-memo"
+  ]
+}

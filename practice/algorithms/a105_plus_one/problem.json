@@ -1,0 +1,13 @@
+{
+  "id": "a105_plus_one",
+  "number": 105,
+  "title": "Plus One",
+  "difficulty": "Easy",
+  "patterns": ["Arrays", "Math", "Simulation"],
+  "signature": "def plusOne(self, digits: list[int]) -> list[int]:",
+  "foundations": [
+    "data-structures/arrays-and-strings",
+    "approach/clarify-and-work-examples",
+    "complexity/amortized-analysis"
+  ]
+}

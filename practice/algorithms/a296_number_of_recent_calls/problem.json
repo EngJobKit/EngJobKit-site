@@ -1,0 +1,17 @@
+{
+  "id": "a296_number_of_recent_calls",
+  "number": 296,
+  "title": "Number of Recent Calls",
+  "difficulty": "Easy",
+  "patterns": ["Design", "Sliding window"],
+  "class_name": "RecentCounter",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def ping(self, t: int) -> int:"
+  ],
+  "foundations": [
+    "data-structures/stacks-and-queues",
+    "patterns/sliding-window",
+    "complexity/amortized-analysis"
+  ]
+}

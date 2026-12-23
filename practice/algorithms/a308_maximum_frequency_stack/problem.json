@@ -1,0 +1,18 @@
+{
+  "id": "a308_maximum_frequency_stack",
+  "number": 308,
+  "title": "Maximum Frequency Stack",
+  "difficulty": "Hard",
+  "patterns": ["Design", "Stacks", "Hashing"],
+  "class_name": "FreqStack",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def push(self, val: int) -> None:",
+    "def pop(self) -> int:"
+  ],
+  "foundations": [
+    "data-structures/stacks-and-queues",
+    "data-structures/hash-maps-and-sets",
+    "patterns/heaps-and-top-k"
+  ]
+}

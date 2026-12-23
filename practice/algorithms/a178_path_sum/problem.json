@@ -1,0 +1,14 @@
+{
+  "id": "a178_path_sum",
+  "number": 178,
+  "title": "Path Sum",
+  "difficulty": "Easy",
+  "patterns": ["Trees", "DFS"],
+  "signature": "def hasPathSum(self, root: TreeNode | None, targetSum: int) -> bool:",
+  "adapters": {"args": ["tree", null]},
+  "foundations": [
+    "data-structures/trees",
+    "data-structures/tree-traversals",
+    "complexity/recursion"
+  ]
+}

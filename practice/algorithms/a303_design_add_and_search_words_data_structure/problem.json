@@ -1,0 +1,18 @@
+{
+  "id": "a303_design_add_and_search_words_data_structure",
+  "number": 303,
+  "title": "Design Add and Search Words Data Structure",
+  "difficulty": "Medium",
+  "patterns": ["Tries", "Design", "DFS"],
+  "class_name": "WordDictionary",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def addWord(self, word: str) -> None:",
+    "def search(self, word: str) -> bool:"
+  ],
+  "foundations": [
+    "data-structures/tries",
+    "patterns/backtracking",
+    "data-structures/hash-maps-and-sets"
+  ]
+}

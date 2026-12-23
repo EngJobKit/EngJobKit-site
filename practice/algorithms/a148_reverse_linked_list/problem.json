@@ -1,0 +1,14 @@
+{
+  "id": "a148_reverse_linked_list",
+  "number": 148,
+  "title": "Reverse Linked List",
+  "difficulty": "Easy",
+  "patterns": ["Linked lists"],
+  "signature": "def reverseList(self, head: ListNode | None) -> ListNode | None:",
+  "adapters": {"args": ["listnode"], "result": "listnode"},
+  "foundations": [
+    "patterns/linked-list-techniques",
+    "data-structures/linked-lists",
+    "complexity/space-complexity"
+  ]
+}

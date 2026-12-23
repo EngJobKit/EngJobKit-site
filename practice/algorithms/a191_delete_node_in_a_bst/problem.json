@@ -1,0 +1,15 @@
+{
+  "id": "a191_delete_node_in_a_bst",
+  "number": 191,
+  "title": "Delete Node in a BST",
+  "difficulty": "Medium",
+  "patterns": ["Binary search trees", "Trees"],
+  "signature": "def deleteNode(self, root: TreeNode | None, key: int) -> TreeNode | None:",
+  "adapters": {"args": ["tree", null], "result": "tree"},
+  "compare": "validator",
+  "foundations": [
+    "data-structures/binary-search-trees",
+    "data-structures/tree-traversals",
+    "complexity/recursion"
+  ]
+}

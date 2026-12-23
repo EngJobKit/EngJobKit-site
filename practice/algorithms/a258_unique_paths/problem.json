@@ -1,0 +1,13 @@
+{
+  "id": "a258_unique_paths",
+  "number": 258,
+  "title": "Unique Paths",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Grids", "Math"],
+  "signature": "def uniquePaths(self, m: int, n: int) -> int:",
+  "foundations": [
+    "dynamic-programming/two-sequences-and-grids",
+    "dynamic-programming/top-down-helper-plus-memo",
+    "dynamic-programming/bottom-up-tables"
+  ]
+}

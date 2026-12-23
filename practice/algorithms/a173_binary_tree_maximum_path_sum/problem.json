@@ -1,0 +1,15 @@
+{
+  "id": "a173_binary_tree_maximum_path_sum",
+  "number": 173,
+  "title": "Binary Tree Maximum Path Sum",
+  "difficulty": "Hard",
+  "patterns": ["Trees", "DFS", "Dynamic programming"],
+  "signature": "def maxPathSum(self, root: TreeNode | None) -> int:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "data-structures/tree-traversals",
+    "complexity/recursion",
+    "patterns/running-state-in-one-pass",
+    "dynamic-programming/when-to-use-dp"
+  ]
+}

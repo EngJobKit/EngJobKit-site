@@ -1,0 +1,14 @@
+{
+  "id": "a234_number_of_provinces",
+  "number": 234,
+  "title": "Number of Provinces",
+  "difficulty": "Medium",
+  "patterns": ["Graphs", "DFS", "Union-find"],
+  "signature": "def findCircleNum(self, isConnected: list[list[int]]) -> int:",
+  "foundations": [
+    "patterns/graph-traversal",
+    "data-structures/graphs",
+    "data-structures/union-find",
+    "complexity/input-size-tells-you-the-target"
+  ]
+}

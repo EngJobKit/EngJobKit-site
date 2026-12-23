@@ -1,0 +1,14 @@
+{
+  "id": "a205_permutations",
+  "number": 205,
+  "title": "Permutations",
+  "difficulty": "Medium",
+  "patterns": ["Backtracking"],
+  "signature": "def permute(self, nums: list[int]) -> list[list[int]]:",
+  "compare": "unordered",
+  "foundations": [
+    "patterns/backtracking",
+    "complexity/recursion",
+    "complexity/common-complexities"
+  ]
+}

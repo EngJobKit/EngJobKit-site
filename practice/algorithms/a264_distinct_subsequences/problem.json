@@ -1,0 +1,13 @@
+{
+  "id": "a264_distinct_subsequences",
+  "number": 264,
+  "title": "Distinct Subsequences",
+  "difficulty": "Hard",
+  "patterns": ["Dynamic programming", "Strings"],
+  "signature": "def numDistinct(self, s: str, t: str) -> int:",
+  "foundations": [
+    "dynamic-programming/two-sequences-and-grids",
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/bottom-up-tables"
+  ]
+}

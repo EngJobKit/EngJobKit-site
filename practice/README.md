@@ -48,16 +48,19 @@ To add your own, see [Developing](#developing).
 ### Algorithms
 
 The algorithms section practices the classic data structures and algorithms round. You get one
-problem and write a `Solution` class in Python, Java or C++. The clock is 20 minutes for Easy, 30
-for Medium and 40 for Hard. **Run** checks your code against the examples. **Submit** adds hidden
-tests, from edge cases to inputs big enough that only an efficient algorithm finishes in time. So
-a correct brute force still fails. Afterwards the review shows hints and an explanation with
-diagrams, which includes the commented reference solution in each language.
+problem and write a `Solution` class (or, for a class design, the class it names) in Python, Java
+or C++. The clock is 20 minutes for Easy, 30 for Medium and 40 for Hard. **Run** checks your code
+against the examples. **Submit** adds hidden tests, from edge cases to inputs big enough that only
+an efficient algorithm finishes in time. So a correct brute force still fails. Afterwards the
+review shows hints and an explanation with diagrams, which includes the commented reference
+solution in each language.
 
-It comes with 55 problems (11 Easy, 38 Medium, 6 Hard) on hashing, two pointers, sliding windows,
-binary search, intervals, linked lists, stacks and monotonic stacks, heaps, trees, tries, graphs,
-union-find, backtracking, bit manipulation, greedy choices and dynamic programming. Filter them by
-difficulty, pattern or status, or start a random one.
+It comes with 308 problems (74 Easy, 196 Medium, 38 Hard), the ones asked most often in interviews,
+on hashing, strings, two pointers, sliding windows, binary search, intervals, linked lists, stacks
+and monotonic stacks, heaps, trees, tries, graphs, shortest paths, union-find, backtracking, math,
+bit manipulation, greedy choices and dynamic programming. Fifteen are class designs, such as an LRU
+cache: you write the class, and each test creates one object and calls its methods in order.
+Filter them by difficulty, pattern or status, or start a random one.
 
 ### Foundations
 
@@ -88,7 +91,7 @@ questions or asks its own, and you can record yourself talking it through (sound
 Afterwards you compare your board with a reference design and tick a self-review checklist: that is
 your score. The interviewer can also write feedback on the board and what you said.
 
-It comes with ten questions. Each has hints, key points to check yourself against and a reference
+It comes with fifteen questions. Each has hints, key points to check yourself against and a reference
 design:
 
 - URL shortener
@@ -101,6 +104,11 @@ design:
 - Video upload and streaming
 - Notification system
 - Search autocomplete
+- Web crawler
+- Distributed key-value store
+- File storage and sync
+- Ride hailing
+- Ad click aggregator
 
 A framework guide (System design > Read the framework guide) explains what each step should
 produce, what interviewers grade and the common mistakes, with a worked example.

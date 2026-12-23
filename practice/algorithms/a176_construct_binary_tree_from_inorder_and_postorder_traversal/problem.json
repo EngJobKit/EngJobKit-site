@@ -1,0 +1,15 @@
+{
+  "id": "a176_construct_binary_tree_from_inorder_and_postorder_traversal",
+  "number": 176,
+  "title": "Construct Binary Tree from Inorder and Postorder Traversal",
+  "difficulty": "Medium",
+  "patterns": ["Trees", "Divide and conquer", "Hashing"],
+  "signature": "def buildTree(self, inorder: list[int], postorder: list[int]) -> TreeNode | None:",
+  "adapters": {"result": "tree"},
+  "foundations": [
+    "data-structures/tree-traversals",
+    "data-structures/hash-maps-and-sets",
+    "complexity/recursion",
+    "complexity/reading-complexity-from-code"
+  ]
+}

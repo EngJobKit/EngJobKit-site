@@ -19,7 +19,7 @@ HIDDEN = [
     {"name": "100 nodes", "args": (list(range(100)),)},
     {
         "name": "30,001 nodes",
-        "args": ([random.Random(40).randint(1, 9) for _ in range(30_001)],),
+        "args": ([rng.randint(1, 9) for rng in [random.Random(40)] for _ in range(30_001)],),
         "limit_ms": 500,
     },
 ]

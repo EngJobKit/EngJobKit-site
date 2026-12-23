@@ -1,0 +1,14 @@
+{
+  "id": "a192_maximum_width_of_binary_tree",
+  "number": 192,
+  "title": "Maximum Width of Binary Tree",
+  "difficulty": "Medium",
+  "patterns": ["Trees", "BFS"],
+  "signature": "def widthOfBinaryTree(self, root: TreeNode | None) -> int:",
+  "adapters": {"args": ["tree"]},
+  "foundations": [
+    "patterns/bfs-by-levels-and-shortest-paths",
+    "data-structures/trees",
+    "data-structures/heaps"
+  ]
+}

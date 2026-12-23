@@ -1,0 +1,13 @@
+{
+  "id": "a125_find_k_closest_elements",
+  "number": 125,
+  "title": "Find K Closest Elements",
+  "difficulty": "Medium",
+  "patterns": ["Binary search", "Two pointers", "Sliding window"],
+  "signature": "def findClosestElements(self, arr: list[int], k: int, x: int) -> list[int]:",
+  "foundations": [
+    "patterns/binary-search",
+    "patterns/two-pointers",
+    "patterns/heaps-and-top-k"
+  ]
+}

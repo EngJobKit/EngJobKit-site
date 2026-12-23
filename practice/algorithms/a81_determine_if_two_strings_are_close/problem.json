@@ -1,0 +1,14 @@
+{
+  "id": "a81_determine_if_two_strings_are_close",
+  "number": 81,
+  "title": "Determine if Two Strings Are Close",
+  "difficulty": "Medium",
+  "patterns": ["Hashing", "Counting", "Sorting"],
+  "signature": "def closeStrings(self, word1: str, word2: str) -> bool:",
+  "foundations": [
+    "patterns/hashing",
+    "data-structures/hash-maps-and-sets",
+    "data-structures/sorting-and-searching",
+    "approach/clarify-and-work-examples"
+  ]
+}

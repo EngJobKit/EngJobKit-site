@@ -5,8 +5,9 @@ import java.util.*;
 
 /**
  * The test loop (static/lang-runner.js drives it). The first line of stdin is the tests as JSON:
- * {"tests": [{"steps": [{"call": "add_file", "args": [...]}, ...]}, ...]}. For each test it
- * makes a fresh instance and calls the steps in turn, writing one JSON line per event to stdout:
+ * {"tests": [{"init": [...], "steps": [{"call": "add_file", "args": [...]}, ...]}, ...]}. For
+ * each test it makes a fresh instance (with the "init" arguments, a class design's constructor
+ * arguments) and calls the steps in turn, writing one JSON line per event to stdout:
  *
  *   {"e":"start"}                          a test begins
  *   {"e":"ctor","raised":"..."}            the constructor threw (the test ends)
@@ -24,7 +25,7 @@ final class SweRun {
     private SweRun() {}
 
     interface Target {
-        Object create();
+        Object create(List<Object> args);
 
         Object step(Object self, String name, List<Object> args, Clock clock);
     }
@@ -53,7 +54,8 @@ final class SweRun {
             emit("{\"e\":\"start\"}");
             Object self;
             try {
-                self = target.create();
+                Object init = map(raw).get("init");
+                self = target.create(init == null ? new ArrayList<>() : SweJson.list(init));
             } catch (Throwable t) {
                 emit("{\"e\":\"ctor\",\"raised\":" + SweJson.quote(describe(t)) + "}");
                 emit("{\"e\":\"end\"}");

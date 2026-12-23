@@ -1,0 +1,14 @@
+{
+  "id": "a261_target_sum",
+  "number": 261,
+  "title": "Target Sum",
+  "difficulty": "Medium",
+  "patterns": ["Dynamic programming", "Memoization", "Math"],
+  "signature": "def findTargetSumWays(self, nums: list[int], target: int) -> int:",
+  "foundations": [
+    "dynamic-programming/knapsack-and-coin-problems",
+    "dynamic-programming/choosing-the-memo-key",
+    "dynamic-programming/top-down-helper-plus-memo",
+    "patterns/backtracking"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "a263_longest_increasing_path_in_a_matrix",
+  "number": 263,
+  "title": "Longest Increasing Path in a Matrix",
+  "difficulty": "Hard",
+  "patterns": ["Dynamic programming", "Grids", "Topological sort"],
+  "signature": "def longestIncreasingPath(self, matrix: list[list[int]]) -> int:",
+  "foundations": [
+    "dynamic-programming/top-down-helper-plus-memo",
+    "patterns/graph-traversal",
+    "patterns/topological-sort-and-cycles",
+    "dynamic-programming/bottom-up-tables"
+  ]
+}

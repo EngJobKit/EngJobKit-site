@@ -1,0 +1,18 @@
+{
+  "id": "a305_find_median_from_data_stream",
+  "number": 305,
+  "title": "Find Median from Data Stream",
+  "difficulty": "Hard",
+  "patterns": ["Design", "Heaps"],
+  "class_name": "MedianFinder",
+  "methods": [
+    "def __init__(self) -> None:",
+    "def addNum(self, num: int) -> None:",
+    "def findMedian(self) -> float:"
+  ],
+  "foundations": [
+    "data-structures/heaps",
+    "patterns/heaps-and-top-k",
+    "patterns/running-state-in-one-pass"
+  ]
+}

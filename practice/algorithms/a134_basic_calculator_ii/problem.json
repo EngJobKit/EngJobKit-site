@@ -1,0 +1,13 @@
+{
+  "id": "a134_basic_calculator_ii",
+  "number": 134,
+  "title": "Basic Calculator II",
+  "difficulty": "Medium",
+  "patterns": ["Stacks", "Parsing", "Running state"],
+  "signature": "def calculate(self, s: str) -> int:",
+  "foundations": [
+    "patterns/stacks-and-monotonic-stacks",
+    "patterns/running-state-in-one-pass",
+    "data-structures/stacks-and-queues"
+  ]
+}

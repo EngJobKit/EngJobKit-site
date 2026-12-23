@@ -1127,13 +1127,17 @@ export function createBackend(deps) {
       counts[`${test.visibility}_passed`] += passed ? 1 : 0;
       counts.too_slow += tooSlow(result) ? 1 : 0;
       if (test.visibility === "shown") {
-        const step = result?.steps?.[0] ?? {};
+        const steps = result?.steps ?? [];
+        // A class design's test is many calls: keep each one's result, and say which failed.
+        const design = "init" in test;
+        const bad = steps.find((s) => s.ok === false);
         shown.push({
           id: test.id,
           name: test.name,
           passed,
           ran: result !== null,
-          actual: step.actual ?? null,
+          actual: design ? (bad ? `${bad.call}(${bad.args}) returned ${bad.actual}` : null) : (steps[0]?.actual ?? null),
+          ...(design && { steps: steps.map((s) => ({ ok: s.ok !== false, actual: s.actual ?? null })) }),
           error: result?.error ?? null,
           stdout: result?.stdout ?? "",
           ms: result?.ms ?? null,
